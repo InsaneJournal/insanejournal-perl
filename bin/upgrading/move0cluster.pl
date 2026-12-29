@@ -249,13 +249,17 @@ my $alloc_id = sub {
 
     # slow version
     $dbh->{'RaiseError'} = 0;
+    # newid counts up per (area, userid). The table used to rely on
+    # MyISAM's per-group AUTO_INCREMENT for that, which InnoDB lacks.
+    my $next = $dbh->selectrow_array("SELECT IFNULL(MAX(newid),0)+1 FROM oldids " .
+                                     "WHERE area='$area' AND userid=$userid");
     $dbh->do("INSERT INTO oldids (area, oldid, userid, newid) ".
-             "VALUES ('$area', $orig, $userid, NULL)");
+             "VALUES ('$area', $orig, $userid, $next)");
     my $id;
     if ($dbh->err) {
         $id = $dbh->selectrow_array("SELECT newid FROM oldids WHERE area='$area' AND oldid=$orig");
     } else {
-        $id = $dbh->{'mysql_insertid'};
+        $id = $next;
     }
     $dbh->{'RaiseError'} = 1;
     $alloc_data{$area}->{$orig} = $id;

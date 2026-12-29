@@ -1224,7 +1224,7 @@ sub record_meme
     return unless $url;
 
     my $dbh = LJ::get_db_writer();
-    $dbh->do("REPLACE DELAYED INTO meme (url, posterid, journalid, itemid) " .
+    $dbh->do("REPLACE INTO meme (url, posterid, journalid, itemid) " .
              "VALUES (?, ?, ?, ?)", undef, $url, $posterid, $jid, $itemid);
 }
 
@@ -3111,7 +3111,7 @@ sub note_recent_action {
         or return undef;
 
     # append to recentactions table
-    $dbcm->do("INSERT DELAYED INTO recentactions VALUES (?)", undef, $action);
+    $dbcm->do("INSERT INTO recentactions VALUES (?)", undef, $action);
     return undef if $dbcm->err;
 
     return 1;

@@ -1159,10 +1159,10 @@ CREATE TABLE oldids (
   oldid    INT UNSIGNED NOT NULL,
   UNIQUE (area, oldid),
   userid   INT UNSIGNED NOT NULL,
-  newid    INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  newid    INT UNSIGNED NOT NULL,
   PRIMARY KEY (area,userid, newid),
   INDEX (userid)
-) ENGINE=MYISAM
+) ENGINE=InnoDB
 EOC
 
 register_tablecreate("dudata", <<'EOC');
@@ -1323,12 +1323,12 @@ register_tablecreate("ml_items", <<'EOC');
 CREATE TABLE ml_items
 (
    dmid    TINYINT UNSIGNED NOT NULL,
-   itid    MEDIUMINT UNSIGNED AUTO_INCREMENT NOT NULL,
+   itid    MEDIUMINT UNSIGNED NOT NULL DEFAULT 0,
    PRIMARY KEY (dmid, itid),
    itcode  VARCHAR(80) NOT NULL,
    UNIQUE  (dmid, itcode),
    notes   MEDIUMTEXT
-) ENGINE=MYISAM
+) ENGINE=InnoDB
 EOC
 
 register_tablecreate("ml_langs", <<'EOC');
@@ -1380,14 +1380,14 @@ register_tablecreate("ml_text", <<'EOC');
 CREATE TABLE ml_text
 (
    dmid  TINYINT UNSIGNED NOT NULL,
-   txtid  INT UNSIGNED AUTO_INCREMENT NOT NULL,
+   txtid  MEDIUMINT UNSIGNED NOT NULL DEFAULT 0,
    PRIMARY KEY (dmid, txtid),
    lnid   SMALLINT UNSIGNED NOT NULL,
    itid   SMALLINT UNSIGNED NOT NULL,
    INDEX (lnid, dmid, itid),
    text    TEXT NOT NULL,
    userid  INT UNSIGNED NOT NULL
-) ENGINE=MYISAM
+) ENGINE=InnoDB
 EOC
 
 register_tablecreate("domains", <<'EOC');
@@ -2103,7 +2103,7 @@ EOC
 register_tablecreate("recentactions", <<'EOC');
 CREATE TABLE recentactions (
     what CHAR(2) NOT NULL
-) ENGINE=MYISAM
+) ENGINE=InnoDB
 EOC
 
 # external identities
