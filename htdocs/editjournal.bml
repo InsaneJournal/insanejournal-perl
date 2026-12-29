@@ -530,7 +530,6 @@ head<=
 
     LJ::need_res('stc/entry.css');
     # JS vars for the RTE
-    $ret .= LJ::rte_js_vars($remote);
 
     return $ret;
 }

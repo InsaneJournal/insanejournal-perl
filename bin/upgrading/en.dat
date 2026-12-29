@@ -934,36 +934,6 @@ error.username_notfound=Username not found.
 fckland.ljimage|staleness=1
 fckland.ljimage=Insert/Edit Image
 
-fcklang.cutcontents|staleness=1
-fcklang.cutcontents=Type your cut contents here.
-
-fcklang.cutprompt|staleness=1
-fcklang.cutprompt=Cut link text?
-
-fcklang.invalidchars|staleness=1
-fcklang.invalidchars=Invalid characters in username
-
-fcklang.ljcut|staleness=1
-fcklang.ljcut=LiveJournal Cut
-
-fcklang.ljuser|staleness=1
-fcklang.ljuser=LiveJournal User
-
-fcklang.ljvideo|staleness=1
-fcklang.ljvideo=LiveJournal Video
-
-fcklang.ljvideo2|staleness=1
-fcklang.ljvideo2=Embed Media
-
-fcklang.readmore|staleness=1
-fcklang.readmore=Read more...
-
-fcklang.userprompt|staleness=1
-fcklang.userprompt=Enter their username
-
-fcklang.videoprompt|staleness=1
-fcklang.videoprompt=Please enter the YouTube, PhotoBucket, or Google Video URL:
-
 Help|staleness=1
 Help=Help
 

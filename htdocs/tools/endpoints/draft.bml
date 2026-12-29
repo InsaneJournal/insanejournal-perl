@@ -30,7 +30,7 @@
     # session id + this URI, which is what defeats a cross-site POST. The
     # referer check is kept as defence in depth.
     #
-    # Callers must send auth_token: update.bml and update2.bml mint it into
+    # Callers must send auth_token: update.bml mints it into
     # LJDraft.authToken, and entry.js posts it (see htdocs/js/entry.js).
     return $err->("Invalid auth token")
         unless LJ::Auth->check_ajax_auth_token($u, '/__rpc_draft',

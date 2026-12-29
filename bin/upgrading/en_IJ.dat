@@ -5186,15 +5186,6 @@ error.usernamelong=Username is too long, 15 character max.
 error.username_notfound|staleness=1
 error.username_notfound=Username not found.
 
-fcklang.ljcut|staleness=1
-fcklang.ljcut=InsaneJournal Cut
-
-fcklang.ljuser|staleness=1
-fcklang.ljuser=InsaneJournal User
-
-fcklang.ljvideo|staleness=1
-fcklang.ljvideo=InsaneJournal Video
-
 greeting|staleness=1
 greeting=Welcome
 
