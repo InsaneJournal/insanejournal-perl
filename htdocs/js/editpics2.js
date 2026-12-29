@@ -44,7 +44,6 @@
         return node;
     }
     function clear(node)     { while (node.firstChild) node.removeChild(node.firstChild); }
-    function escAttr(s)      { return String(s == null ? '' : s).replace(/"/g, '&quot;').replace(/&/g, '&amp;'); }
 
     // Form-encoded body for fetch. Avoids URLSearchParams quirks
     // on older mobile browsers. hasOwnProperty filter is required:

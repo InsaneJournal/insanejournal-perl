@@ -199,8 +199,7 @@ function Init(CPt){
 	while(Mb!=null){
 		if(Mb.Hilite){Mb.Hilite=0;
 			if(LowBgColor)Nav4?Mb.bgColor=LowBgColor:Mb.style.backgroundColor=LowBgColor;
-			if(Nav4){if(Mb.value.indexOf("<img")==-1){Mb.document.write(Mb.value);Mb.document.close()}}
-			else Mb.style.color=FontLowColor}
+			Mb.style.color=FontLowColor}
 		if(Mb.CCn)Init(Mb.CCn);
 		Mb=Mb.PrvMbr}
 	RLvl--}
@@ -212,8 +211,7 @@ function ClrAllChlds(Pt){
 			if(Pc!=CurOvr){
 				Pt.Hilite=0;
 				if(LowBgColor)Nav4?Pt.bgColor=LowBgColor:Pt.style.backgroundColor=LowBgColor;
-				if(Nav4){if(Pt.value.indexOf("<img")==-1){Pt.document.write(Pt.value);Pt.document.close()}}
-				else Pt.style.color=FontLowColor}
+				Pt.style.color=FontLowColor}
 			if(Pt.CCn){	PSt=Nav4?Pt.CCn:Pt.CCn.style;
 				if(Pc!=CurOvr){PSt.visibility=M_Hide;Pt.CCn.Shw=0}
 				ClrAllChlds(Pt.CCn.FrstMbr)}
@@ -225,15 +223,13 @@ function GoTo(){
 	if(HP.Arr[1]){
 		HP.Hilite=0;
 		if(LowBgColor)Nav4?HP.bgColor=LowBgColor:HP.style.backgroundColor=LowBgColor;
-		if(Nav4){if(HP.value.indexOf("<img")==-1){HP.document.write(HP.value);HP.document.close()}}
-		else HP.style.color=FontLowColor;
+		HP.style.color=FontLowColor;
 		IniFlg=1;Initiate();
 		HP.Arr[1].indexOf("javascript:")!=-1?eval(HP.Arr[1]):DcLoc.location.href=BaseHref+HP.Arr[1]}}
 
 function HiliteItem(P){
 	if(HighBgColor)Nav4?P.bgColor=HighBgColor:P.style.backgroundColor=HighBgColor;
-	if(Nav4){if(P.value.indexOf("<img")==-1){P.document.write(P.Ovalue);P.document.close()}}
-	else P.style.color=FontHighColor;
+	P.style.color=FontHighColor;
 	P.Hilite=1}
 
 function OpenMenu(){
@@ -244,8 +240,7 @@ function OpenMenu(){
 	ClrAllChlds(this.Ctnr.FrstMbr);
 	if(!HP.Hilite){
 		if(HighBgColor)Nav4?HP.bgColor=HighBgColor:HP.style.backgroundColor=HighBgColor;
-		if(Nav4){if(HP.value.indexOf("<img")==-1){HP.document.write(HP.Ovalue);HP.document.close()}}
-		else HP.style.color=FontHighColor;
+		HP.style.color=FontHighColor;
 		HP.Hilite=1}
 	if(CCnt!=null&&!CCnt.Shw){
 		if(!ShwFlg){ShwFlg=1;	BeforeFirstOpen()}
@@ -264,8 +259,7 @@ function OpenMenuClick(){
 	IniFlg=0;
 	ClrAllChlds(this.Ctnr.FrstMbr);
 	if(HighBgColor)Nav4?HP.bgColor=HighBgColor:HP.style.backgroundColor=HighBgColor;
-	if(Nav4){if(HP.value.indexOf("<img")==-1){HP.document.write(HP.Ovalue);HP.document.close()}}
-	else HP.style.color=FontHighColor;
+	HP.style.color=FontHighColor;
 	HP.Hilite=1}
 
 function CloseMenu(){
@@ -332,45 +326,6 @@ function MbrSetUp(MbC,PrMmbr,WMu,Wd,Ht){
 		this.addEventListener("mouseout",CloseMenu,false);
 		RLvl==1&&UnfoldsOnClick&&this.Arr[3]?this.addEventListener("click",OpenMenu,false):this.addEventListener("click",GoTo,false)}}
 
-function NavMbrSetUp(MbC,PrMmbr,WMu,Wd,Ht){
-	var a;
-	this.value=this.Arr[0];
-	CntrTxt=MenuTextCentered!="left"?"<div align=\""+MenuTextCentered+"\">":"";
-	TxtClose="</font>"+MenuTextCentered!="left"?"</div>":"";
-	if(LeftPaddng&&this.value.indexOf("<img")==-1&&MenuTextCentered=="left")this.value="&nbsp\;"+this.value;
-	if(FontBold)this.value=this.value.bold();
-	if(FontItalic)this.value=this.value.italics();
-	this.Ovalue=this.value;
-	this.value=this.value.fontcolor(FontLowColor);
-	this.Ovalue=this.Ovalue.fontcolor(FontHighColor);
-	this.value=CntrTxt+"<font face=\""+FontFamily+"\" point-size=\""+(!Mac4?FontSize:Math.round(4*FontSize)/3)+"\">"+this.value+TxtClose;
-	this.Ovalue=CntrTxt+"<font face=\""+FontFamily+"\" point-size=\""+(!Mac4?FontSize:Math.round(4*FontSize)/3)+"\">"+this.Ovalue+TxtClose;
-	this.CCn=null;this.PrvMbr=PrMmbr;this.Hilite=0;this.visibility="inherit";
-	if(LowBgColor)this.bgColor=LowBgColor;
-	this.resizeTo(Wd,Ht);
-	if(!AcrssFrms&&this.Arr[2])this.background.src=this.Arr[2];
-	this.document.write(this.value);this.document.close();
-	this.CLyr=new Layer(Wd,MbC);
-	this.CLyr.Lvl=RLvl;
-	this.CLyr.visibility="inherit";
-	this.CLyr.onmouseover=RLvl==1&&UnfoldsOnClick?OpenMenuClick:OpenMenu;
-	this.CLyr.onmouseout=CloseMenu;
-	this.CLyr.captureEvents(Event.MOUSEUP);
-	this.CLyr.onmouseup=RLvl==1&&UnfoldsOnClick&&this.Arr[3]?OpenMenu:GoTo;
-	this.CLyr.LLyr=this;
-	this.CLyr.resizeTo(Wd,Ht);
-	this.CLyr.Ctnr=MbC;
-	if(this.Arr[3]){
-		a=RLvl==1&&FirstLineHorizontal?3:0;
-		if(Arrws[a]!=""){
-			this.CLyr.ILyr=new Layer(Arrws[a+1],this.CLyr);
-			this.CLyr.ILyr.visibility="inherit";
-			this.CLyr.ILyr.top=RLvl==1&&FirstLineHorizontal?Ht-Arrws[a+2]-2:(Ht-Arrws[a+2])/2;
-			this.CLyr.ILyr.left=Wd-Arrws[a+1]-2;
-			this.CLyr.ILyr.width=Arrws[a+1];this.CLyr.ILyr.height=Arrws[a+2];
-			ImgStr="<img src=\""+Arrws[a]+"\" width=\""+Arrws[a+1]+"\" height=\""+Arrws[a+2]+"\">";
-			this.CLyr.ILyr.document.write(ImgStr);this.CLyr.ILyr.document.close()}}}
-
 function CreateMenuStructure(MNm,No,Mcllr){
 	RLvl++;
 	var i,NOs,Mbr,W=0,H=0,PMb=null,WMnu=MNm+"1",MWd=eval(WMnu+"[5]"),MHt=eval(WMnu+"[4]"),Lctn=RLvl==1?FLoc:ScLoc;
@@ -398,7 +353,7 @@ function CreateMenuStructure(MNm,No,Mcllr){
 		if(DomYes){Mbr=Lctn.document.createElement("div");Mbr.style.position="absolute";Mbr.style.visibility="inherit";MbC.appendChild(Mbr)}
 		else Mbr=Nav4?new Layer(W,MbC):Lctn.document.all[WMnu];
 		Mbr.Arr=eval(WMnu);
-		Mbr.SetUp=Nav4?NavMbrSetUp:MbrSetUp;Mbr.SetUp(MbC,PMb,WMnu,W,H);
+		Mbr.SetUp=MbrSetUp;Mbr.SetUp(MbC,PMb,WMnu,W,H);
 		if(NOs)Mbr.CCn=CreateMenuStructure(WMnu+"_",NOs,Mbr);
 		PMb=Mbr}
 	MbC.FrstMbr=Mbr;

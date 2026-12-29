@@ -193,7 +193,7 @@ function mood_preview() {
         var moodPreviewText = document.createElement('span');
         moodPreviewText.id = 'mood_text_preview';
         var mood_custom_text  = $('prop_current_mood').value;
-        moodPreviewText.innerHTML = mood_custom_text == "" ? moods[moodid] : mood_custom_text;
+        moodPreviewText.textContent = mood_custom_text == "" ? moods[moodid] : mood_custom_text;
         moodPreview.appendChild(moodPreviewImage);
         moodPreview.appendChild(moodPreviewText);
         if (moodPreview.style.display != 'none') {
