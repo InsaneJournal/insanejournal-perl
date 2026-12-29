@@ -1,0 +1,72 @@
+;; -*- coding: utf-8 -*-
+.about|staleness=1
+.about=Banned users can't comment in [[journal]], can't comment on entries [[journal]] posts in asylums, and can't reply to [[journal]]'s comments. They also stop seeing [[journal]]'s entries on their friends page and in asylums, and they no longer receive notifications about [[journal]]'s entries or comments, even in asylums they track. Banning does not lock them out of your journal page itself, and it does not remove them from your friends list.
+
+.hide.body|staleness=1
+.hide.body=Also hide entries posted by the users you've banned, on your friends page and in asylums you read. This only changes what you see &mdash; it doesn't affect them.
+
+.hide.label|staleness=1
+.hide.label=Hide banned users' entries from me
+
+.hide.title|staleness=1
+.hide.title=Hide their entries too?
+
+.add.body|staleness=1
+.add.body=Enter one or more usernames, separated by spaces or commas.
+
+.add.title|staleness=1
+.add.title=Ban a user
+
+.done.banned|staleness=1
+.done.banned=Banned: [[list]]
+
+.done.unbanned|staleness=1
+.done.unbanned=Unbanned: [[list]]
+
+.error.already|staleness=1
+.error.already=[[user]] is already banned.
+
+.error.maxbans|staleness=1
+.error.maxbans=You have reached the maximum of [[max]] bans. Unban someone and try again.
+
+.error.notaperson|staleness=1
+.error.notaperson=[[user]] is an asylum or feed, not a person, so there's nothing to ban.
+
+.error.nouser|staleness=1
+.error.nouser=There is no user called "[[user]]".
+
+.error.self|staleness=1
+.error.self=You can't ban yourself.
+
+.list.body|staleness=1
+.list.body=Check the box next to anyone you want to unban, then submit.
+
+.list.none.body|staleness=1
+.list.none.body=You haven't banned anyone.
+
+.list.none.title|staleness=1
+.list.none.title=No bans
+
+.list.title|staleness=1
+.list.title=Currently banned ([[count]])
+
+.list.unban|staleness=1
+.list.unban=Unban
+
+.notify.body|staleness=1
+.notify.body=Some comments from banned users can still exist, like replies in their own journal. This stops the email and inbox notifications for them. The comments themselves are unaffected.
+
+.notify.label|staleness=1
+.notify.label=Don't notify me about comments from users I've banned
+
+.notify.title|staleness=1
+.notify.title=Notifications
+
+.list.user|staleness=1
+.list.user=User
+
+.submit|staleness=1
+.submit=Save changes
+
+.title|staleness=1
+.title=Manage Banned Users

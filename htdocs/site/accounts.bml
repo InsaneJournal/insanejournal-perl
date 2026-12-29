@@ -1,0 +1,619 @@
+<?_code
+    LJ::set_active_crumb('acctfeatures');
+_code?>
+<?page
+head<=
+  <script language="javascript">
+<!--//
+function tblhilite(tbl, styname) {
+    tbl.className = styname;
+}
+// -->
+</script>
+<style type="text/css">
+
+    .category
+    {
+        font-size:14px;
+        font-weight:bold;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+        text-align: left;
+    }
+
+    .header
+    {
+        font-size:12px;
+        font-weight:bold;
+        text-align:center;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+    .header a
+    {
+        text-decoration: none;
+        color: #FE7300;
+    }
+    .header a:hover
+    {
+        text-decoration: underline;
+        color: #FE7300;
+    }
+
+    .feature a:hover
+    {
+        color: #FE7300;
+        font-size:12px;
+        text-decoration:underline;
+    }
+
+    .feature a
+    {
+        color: #FE7300;
+        font-size:12px;
+        text-decoration:none;
+    }
+
+    .feature_on a
+    {
+        color:black;
+        font-size:12px;
+    }
+
+    .feature_on
+    {
+        white-space:nowrap;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+        background-color:#ffffe7;
+    }
+
+    .feature
+    {
+        white-space:nowrap;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+    .free
+    {
+        text-align:center;
+        background-color:#dedede;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+    .earlyadopt
+    {
+        background-color:#efefef;
+        text-align:center;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+    .paid
+    {
+        background-color:#dedede;
+        text-align:center;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+    .perm
+    {
+        background-color:#efefef;
+        text-align:center;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+    .footnote
+    {
+        font-size:10px;
+    }
+
+    .note a
+    {
+        margin-left:5px;
+        vertical-align:super;
+        font-size:6px;
+    }
+
+</style>
+<=head
+title=>Features by Account Type
+body<=
+<?h1 Features by Account Type h1?>
+<br>The following is a list of which of <a href="/site/about.bml">our features</a> are available to the different account types.  Please see the <a href="/paidaccounts/">paid accounts page</a> for pricing details.
+
+
+<table border='0' width='100%' cellspacing='0' cellpadding='2'>
+
+<tr>
+    <td><br /></td>
+    <td colspan='4' style='border-bottom:1px solid #a6a6a6'><br /></td>
+
+</tr>
+<tr>
+<th class='category'>Post Features</th>
+<th class='header' width='125'>Free</th>
+<th class='header' width='125'><a href='/paidaccounts/'>Paid</a></th>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/update.bml'">
+<a href='/update.bml'>Entry Subjects</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/update.bml'">
+<a href='/update.bml'>Integrated Spellchecking</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=55'">
+<a href='/support/faqbrowse.bml?faqid=55'>Arbitrary Dates</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=54'">
+<a href='/support/faqbrowse.bml?faqid=54'>Current Mood/Music</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=108'">
+<a href='/support/faqbrowse.bml?faqid=108'>Threaded Comments (Message Boards)</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=41'">
+<a href='/support/faqbrowse.bml?faqid=41'>Embedded polls/surveys</a></td>
+<td class='free'>-</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+    <td><br /></td>
+    <td colspan='4' style='border-bottom:1px solid #a6a6a6'><br /></td>
+</tr>
+<tr>
+<th class='category'>Journal Features</th>
+
+<th class='header' width='125'>Free</th>
+<th class='header' width='125'><a href='/paidaccounts/'>Paid</a></th>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=24'">
+<a href='/support/faqbrowse.bml?faqid=24'>Archive of Posts</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=7'">
+<a href='/support/faqbrowse.bml?faqid=7'>Memorable Posts List</a></td>
+
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/users/exampleusername/friends/'">
+<a href='/users/exampleusername/friends/'>Friends & syndicated feeds aggregator</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/users/exampleusername/friendsfriends/'">
+<a href='/users/exampleusername/friendsfriends/'>Friends of friends view</a></td>
+
+<td class='free'>-</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/manage/links.bml'">
+<a href='/manage/links.bml'>Favorite URL list</a></td>
+<td class='free'>5</td>
+<td class='perm'>30</td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='https://www.weblogs.com'">
+
+<a href='https://www.weblogs.com'>Ping <a href="https://www.weblogs.com/">weblogs.com</a></a></td>
+<td class='free'>-</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+    <td><br /></td>
+    <td colspan='4' style='border-bottom:1px solid #a6a6a6'><br /></td>
+</tr>
+<tr>
+<th class='category'>Security Features</th>
+
+<th class='header' width='125'>Free</th>
+<th class='header' width='125'><a href='/paidaccounts/'>Paid</a></th>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=63'">
+<a href='/support/faqbrowse.bml?faqid=63'>Private Posts</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=63'">
+<a href='/support/faqbrowse.bml?faqid=63'>Friends-only Posts</a></td>
+
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=63'">
+<a href='/support/faqbrowse.bml?faqid=63'>Custom Security Posts</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=112'">
+<a href='/support/faqbrowse.bml?faqid=112'>Ban Other Users</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=109'">
+<a href='/support/faqbrowse.bml?faqid=109'>Screen Comments</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=84'">
+<a href='/support/faqbrowse.bml?faqid=84'>Moderated Communities</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/manage/pubkey.bml'">
+<a href='/manage/pubkey.bml'>Email gateway with PGP</a></td>
+<td class='free'>-</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+    <td><br /></td>
+    <td colspan='4' style='border-bottom:1px solid #a6a6a6'><br /></td>
+</tr>
+
+<tr>
+<th class='category'>Journal Customization</th>
+<th class='header' width='125'>Free</th>
+<th class='header' width='125'><a href='/paidaccounts/'>Paid</a></th>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='https://www.insanejournal.com/support/faqbrowse.bml?faqid=87'">
+<a href='https://www.insanejournal.com/support/faqbrowse.bml?faqid=87'>User picture icons</a></td>
+<td class='free'></TD>
+<td class='perm'>15<span class='note'><a href='#notes'>1</a></span></td>
+
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=43'">
+<a href='/support/faqbrowse.bml?faqid=43'>Create/customize styles</a></td>
+<td class='free'>limited</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=44'">
+<a href='/support/faqbrowse.bml?faqid=44'>Custom mood themes</a></td>
+<td class='free'>-</td>
+
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=96'">
+<a href='/support/faqbrowse.bml?faqid=96'>Journal embedding</a></td>
+<td class='free'>limited</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+    <td><br /></td>
+    <td colspan='4' style='border-bottom:1px solid #a6a6a6'><br /></td>
+
+</tr>
+<tr>
+<th class='category'>Identity</th>
+<th class='header' width='125'>Free</th>
+<th class='header' width='125'><a href='/paidaccounts/'>Paid</a></th>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/editinfo.bml'">
+<a href='/editinfo.bml'>Mini Biography</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/interests.bml'">
+<a href='/interests.bml'>Interests List</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='https://exampleusername.insanejournal.com/'">
+<a href='https://exampleusername.insanejournal.com/'>InsaneJournal.com subdomain</a></td>
+<td class='free'>-</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=107'">
+<a href='/support/faqbrowse.bml?faqid=107'>InsaneJournal.com email address</a></td>
+<td class='free'>-</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+    <td><br /></td>
+    <td colspan='4' style='border-bottom:1px solid #a6a6a6'><br /></td>
+</tr>
+<tr>
+<th class='category'>Syndication</th>
+<th class='header' width='125'>Free</th>
+<th class='header' width='125'><a href='/paidaccounts/'>Paid</a></th>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=117'">
+<a href='/support/faqbrowse.bml?faqid=117'>Journal RSS</a></td>
+<td class='free'>partial</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=120'">
+<a href='/support/faqbrowse.bml?faqid=120'>Create syndicated feed</a></td>
+<td class='free'>-</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+
+</tr>
+
+<tr>
+    <td><br /></td>
+    <td colspan='4' style='border-bottom:1px solid #a6a6a6'><br /></td>
+</tr>
+<tr>
+<th class='category'>Posting Methods</th>
+<th class='header' width='125'>Free</th>
+<th class='header' width='125'><a href='/paidaccounts/'>Paid</a></th>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/update.bml'">
+<a href='/update.bml'>Website</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/download/'">
+<a href='/download/'>Desktop clients</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/manage/emailpost.bml'">
+<a href='/manage/emailpost.bml'>Email gateway</a></td>
+<td class='free'>-</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/manage/pubkey.bml'">
+<a href='/manage/pubkey.bml'>Email gateway with PGP</a></td>
+<td class='free'>-</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+    <td><br /></td>
+    <td colspan='4' style='border-bottom:1px solid #a6a6a6'><br /></td>
+</tr>
+<tr>
+<th class='category'>Search Features</th>
+
+<th class='header' width='125'>Free</th>
+<th class='header' width='125'><a href='/paidaccounts/'>Paid</a></th>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/random.bml'">
+<a href='/random.bml'>Random Journals</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=45'">
+<a href='/support/faqbrowse.bml?faqid=45'>Directory search</a></td>
+
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+    <td><br /></td>
+    <td colspan='4' style='border-bottom:1px solid #a6a6a6'><br /></td>
+</tr>
+<tr>
+<th class='category'>Miscellaneous</th>
+<th class='header' width='125'>Free</th>
+<th class='header' width='125'><a href='/paidaccounts/'>Paid</a></th>
+
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=58'">
+<a href='/support/faqbrowse.bml?faqid=58'>Archive and Save Posts</a></td>
+<td class='free'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+</tr>
+
+<tr>
+<td class='feature'
+onmouseover="tblhilite(this,'feature_on');"
+onmouseout="tblhilite(this,'feature');"
+onClick="location.href='/support/faqbrowse.bml?faqid=46'">
+<a href='/support/faqbrowse.bml?faqid=46'>Text messaging</a></td>
+<td class='free'>-</td>
+<td class='perm'><img src="<?imgprefix?>/blue_check.gif" width="15" height="15" border="0"></td>
+
+</tr>
+</table><br /><br /><a name="notes"></a><span class='footnote'>1: Additional user pics are available for purchase.</span><br>
+<=body
+page?><?_c
+<LJDEP>
+link: htdocs/site/contributors.bml, htdocs/support/submit.bml
+link: htdocs/paidaccounts/index.bml
+</LJDEP>
+_c?>

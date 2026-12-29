@@ -1,0 +1,50 @@
+.title=External sign-in
+
+.error.head=Sign-in could not be completed
+.error.generic=Something went wrong signing you in with that provider. Please try again.
+.error.back=<a [[aopts]]>Back to sign in</a>.
+.error.badstate=That sign-in link has expired or was already used. Please start again.
+.error.badbind=We could not confirm this sign-in started in this browser. Please start again.
+.error.nocode=The provider did not return a sign-in code. Please try again.
+.error.tokenexchange=We could not complete the exchange with the provider. Please try again.
+.error.badtoken=We could not verify the provider's response. Please try again.
+.error.noprovider=That sign-in provider is not available.
+.error.nodiscovery=That provider is temporarily unreachable. Please try again shortly.
+.error.linkedother=That account is already linked to a different keyring. Sign in to that keyring instead, or unlink it there first.
+
+.new.head=Almost there
+.new.intro=You signed in with [[provider]], but it is not linked to a keyring yet. To finish:
+.new.signin=<a [[aopts]]>Sign in to your existing keyring</a> and it will be linked automatically.
+.new.create=Or <a [[aopts]]>create a new keyring</a> and it will be linked to that.
+
+.stepup.label=Confirm your keyring password:
+.stepup.code.label=Enter a code from your authenticator:
+.error.stale=That form expired. Please try again.
+.error.stepup=Adding a way to sign in needs you to confirm it is you first. Start again from your keyring's security page.
+.error.notfresh=Your provider let you through without asking you to sign in again, so it can't confirm it is you in place of your keyring password. Use your keyring password, or reset it from the keyring sign-in page.
+.error.stepupfail=That was not correct. Please try again.
+.error.notlinked=That provider is not linked to your keyring.
+.error.lastway=That is the only way you can sign in to this keyring, so it cannot be removed. Set a keyring password first, then unlink it.
+.error.disabled=Keyrings are not available right now.
+
+.link.head=Link external sign-in
+.link.intro=Confirm it is you, then sign in with [[provider]] to add it as a way into your keyring.
+.link.btn=Continue to [[provider]]
+
+.unlink.head=Unlink external sign-in
+.unlink.intro=This removes [[provider]] as a way to sign in to your keyring.
+.unlink.implication=Your keyring and the journals on it are not affected. You can link it again later from your keyring's security page.
+.unlink.btn=Unlink [[provider]]
+.unlink.cancel=Cancel
+.unlink.done.head=Unlinked
+.unlink.done.text=[[provider]] can no longer be used to sign in to your keyring. <a [[aopts]]>Back to security</a>.
+.stepup.oidc.note=You will be sent to [[provider]] to confirm it is you, and brought back here to finish.
+.stepup.oidc.done=Confirmed with [[provider]]. Press the button to finish.
+.stepup.email.send=Email me a code
+.stepup.email.sent=A code has been emailed to you. Enter it above.
+.stepup.email.notsent=A code could not be sent just now. Please wait a moment and try again.
+.stepup.passkey=You will be asked for your passkey when you press the button.
+.stepup.passkey.wait=Follow the prompt from your device...
+.stepup.passkey.unsupported=This browser cannot use passkeys. Use one that can, or enter a code below if you have an authenticator.
+.stepup.passkey.noscript=Confirming with a passkey needs JavaScript.
+.stepup.passkey.fail=That did not work. Press the button to try again, or enter a code below if you have an authenticator.

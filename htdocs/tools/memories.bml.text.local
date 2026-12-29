@@ -1,0 +1,96 @@
+;; -*- coding: utf-8 -*-
+.back|staleness=1
+.back=Back
+
+.body.keyword|staleness=1
+.body.keyword<<
+<?h1 [[keyword]] h1?>
+<?p The following is a list of "[[keyword]]" journal entries that user <B>[[user]]</B> found memorable. p?>
+.
+
+.body.list_categories|staleness=1
+.body.list_categories<<
+<?h1 Memorable Posts h1?>
+<?p The following is a list of categories that user <b>[[user]]</b> has placed memorable journal entries in. p?>
+.
+
+.body.memorable|staleness=1
+.body.memorable=The following is a list of uncategorized journal entries that user <B>[[user]]</B> found memorable.
+
+.delete|staleness=1
+.delete=Delete Selected
+
+.delete.confirm|staleness=1
+.delete.confirm=You are about to delete one or more memories.  Are you sure you want to do this?
+
+.delete.deleted.head|staleness=1
+.delete.deleted.head=Success
+
+.delete.deleted.text|staleness=1
+.delete.deleted.text=The selected memories have been deleted.  You may return to your <a [[aopts]]>list of memorable posts</a>.
+
+.delete.deleted.title|staleness=1
+.delete.deleted.title=Memories Deleted
+
+.delete.error.dberror|staleness=1
+.delete.error.dberror=There was a database error while deleting your memories.  The error is [[error]].  Please try again.
+
+.delete.error.noneselected|staleness=1
+.delete.error.noneselected=You did not select any memories to delete.
+
+.edit|staleness=1
+.edit=edit
+
+.error.noentries.body|staleness=1
+.error.noentries.body<<
+This could be because: <ol>
+<li>the user hasn't defined any memorable events,</li>
+<li>the user's memorable events are protected and you don't have access to view them, or</li>
+<li>the user doesn't have any memories that match your filter criteria.</li></ol>
+.
+
+.error.noentries.title|staleness=1
+.error.noentries.title=No memories found.
+
+.filter.all|staleness=1
+.filter.all=All memories
+
+.filter.other|staleness=1
+.filter.other=Only other entries
+
+.filter.own|staleness=1
+.filter.own=Only '[[user]]' entries
+
+.form.filter|staleness=1
+.form.filter=Filter entries by:
+
+.form.sort|staleness=1
+.form.sort=Sort entries by:
+
+.form.switch|staleness=1
+.form.switch=Switch
+
+.login|staleness=1
+.login=In order to view your own memories, please <a [[aopts]]>log in</a>.
+
+.plur_entry|staleness=1
+.plur_entry=[[num]] [[?num|entry|entries]]
+
+.sort.description|staleness=1
+.sort.description=Description
+
+.sort.journal|staleness=1
+.sort.journal=Journal
+
+.sort.orderadded|staleness=1
+.sort.orderadded=Order Added
+
+.title.keyword|staleness=1
+.title.keyword=Memorable [[keyword]] Posts
+
+.title.memorable|staleness=1
+.title.memorable=Memorable Posts
+
+.uncategorized|staleness=1
+.uncategorized=Uncategorized
+

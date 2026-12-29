@@ -1,0 +1,88 @@
+;; -*- coding: utf-8 -*-
+.enter.user.head|staleness=1
+.enter.user.head=Enter user
+
+.enter.user.input|staleness=1
+.enter.user.input=Username:
+
+.enter.user.submit|staleness=1
+.enter.user.submit=Proceed...
+
+.enter.user.text2|staleness=1
+.enter.user.text2=Enter the LiveJournal username of the person you'd like to send a text message to:
+
+.error.notloggedin.head|staleness=1
+.error.notloggedin.head=Not logged in
+
+.error.notloggedin.notfriend|staleness=1
+.error.notloggedin.notfriend=and be listed as their friend
+
+.error.notloggedin.text|staleness=1
+.error.notloggedin.text=To send a text message to this user, you must be <a [[aopts]]>logged in</a>[[andbefriend]].
+
+.error.unauthorized.head|staleness=1
+.error.unauthorized.head=Unauthorized
+
+.error.unauthorized.text|staleness=1
+.error.unauthorized.text=User <B>[[user]]</B> has selected "friends only" as the security level required to send text messages to them.
+
+.error.unavailable.head|staleness=1
+.error.unavailable.head=Unavailable
+
+.error.unavailable.notfound|staleness=1
+.error.unavailable.notfound=Could not find [[user]].
+
+.error.unavailable.notpermitted|staleness=1
+.error.unavailable.notpermitted=This user's account type does not permit text messaging.
+
+.error.unavailable.notsetup|staleness=1
+.error.unavailable.notsetup=This user has not setup their text messaging information at [[sitenameshort]], or they've turned it off.
+
+.footer.disclaimer.text|staleness=1
+.footer.disclaimer.text=<B>Disclaimer:</B> The reliability of text messaging should not be trusted in dealing with emergencies.
+
+.footer.howwork.text|staleness=1
+.footer.howwork.text=How does this feature work?  <a [[aopts]]>Read this</a>.
+
+.form.head|staleness=1
+.form.head=Send a message
+
+.form.message.from|staleness=1
+.form.message.from=From:
+
+.form.message.input|staleness=1
+.form.message.input=Message:
+
+.form.message.note|staleness=1
+.form.message.note=(max <TT>[[maxlen]]</TT> characters ... type until it stops you)
+
+.form.message.submit|staleness=1
+.form.message.submit=Send Message!
+
+.form.text|staleness=1
+.form.text=Fill out this form to send a text message to <B>[[user]]</B>.
+
+.providers.from|staleness=1
+.providers.from=from:
+
+.providers.head|staleness=1
+.providers.head=Service Providers
+
+.providers.msg|staleness=1
+.providers.msg=msg:
+
+.providers.text|staleness=1
+.providers.text=The following text messaging service providers are supported.
+
+.providers.total|staleness=1
+.providers.total=total:
+
+.setup.text|staleness=1
+.setup.text=<a [[aopts]]>Set up or modify your text message settings.</a>
+
+.success.head|staleness=1
+.success.head=Success
+
+.success.text|staleness=1
+.success.text=Your text message was sent.
+

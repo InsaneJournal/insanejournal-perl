@@ -1,0 +1,137 @@
+<?page
+title=>Park a Journal
+body<=
+<?_code
+{
+    use strict;
+    use vars qw(%GET %POST);
+    require LJ::Purge;
+
+    my $remote = LJ::get_remote();
+    return "<?needlogin?>" unless $remote;
+
+    my $authas = $GET{'authas'} || $remote->{'user'};
+    my $u = LJ::get_authas_user($authas);
+    return LJ::bad_input($ML{'error.invalidauth'}) unless $u;
+
+    my $getextra = $authas eq $remote->{'user'} ? "" : "?authas=" . LJ::eurl($authas);
+    my $name = sub { "<b>" . LJ::ehtml($_[0]) . "</b>" };
+    my $err = sub { "<?h1 $ML{'Error'} h1?><?p " . $_[0] . " p?>" };
+
+    # The reasons recheck() gives, in words an owner can act on.
+    my $explain = sub {
+        my $why = shift || '';
+        return "Only personal journals and asylums can be parked." if $why =~ /personal journal/;
+        return "Only active journals can be parked." if $why =~ /visible|cluster/;
+        return "This is a site account, which can't be parked." if $why =~ /site account/;
+        return "Accounts with administrative privileges can't be parked." if $why =~ /privileges/;
+        return "This journal is already parked." if $why =~ /already parked/;
+        return "This journal was parked or restored recently. You can park it again " .
+               "$LJ::Purge::SELF_PARK_COOLDOWN_DAYS days after that."
+            if $why =~ /in the last/;
+        return LJ::ehtml($why);
+    };
+
+    my $old = LJ::Purge->parked_from($u);
+
+    # Whether the old name still waits for this journal: a placeholder made by
+    # its parking, not yet claimed with a rename token.
+    my $restorable = sub {
+        my $holder = LJ::load_user($old) or return 0;
+        my $j = LJ::Purge->parked_journal($holder) or return 0;
+        return $j->{userid} == $u->{userid};
+    };
+
+    if (LJ::did_post()) {
+        return $err->($ML{'error.invalidform'})
+            unless LJ::check_form_auth() && LJ::check_referer('/tools/park.bml');
+
+        if ($POST{'action'} eq 'undo') {
+            return $err->("This journal is not parked.") unless $old;
+            my $msg;
+            my $back = LJ::Purge->unpark($u, remote => $remote, errref => \$msg)
+                or return $err->("The journal could not be restored: " . LJ::ehtml($msg));
+            return "<?h1 Journal restored h1?><?p " . $name->($u->{'user'}) .
+                   " has its old name back and is now " . $name->($back) . ". " .
+                   ($u->{'journaltype'} eq 'P' ? "Log in with " . $name->($back) . " from now on. " : "") .
+                   "p?>";
+        }
+
+        if ($POST{'action'} eq 'park') {
+            return $err->("This journal is already parked.") if $old;
+            return $err->("Please type the journal's username exactly to confirm.")
+                unless lc($POST{'confirm_user'} || '') eq lc($u->{'user'}) && $POST{'confirm_free'};
+            my $msg;
+            my $park = LJ::Purge->park($u, voluntary => 1, remote => $remote, errref => \$msg);
+            unless ($park) {
+                $msg =~ s/^not parked: //;
+                return $err->($explain->($msg));
+            }
+            return "<?h1 Journal parked h1?>" .
+                   "<?p " . $name->($u->{'user'}) . " is now " . $name->($park) . ". Its entries, " .
+                   "comments, friends and userpics moved with it. p?>" .
+                   ($u->{'journaltype'} eq 'P'
+                       ? "<?p <b>Log in with " . $name->($park) . " from now on.</b> Your password " .
+                         "and keyring stay the same. p?>" : "") .
+                   "<?p The username " . $name->($u->{'user'}) . " is free now and anyone with a " .
+                   "rename token can claim it. Until someone does, you can change your mind on " .
+                   "<a href='/tools/park.bml$getextra'>this page</a>. p?>";
+        }
+
+        return $err->($ML{'error.invalidform'});
+    }
+
+    my $ret = "";
+    $ret .= "<form method='get' action='park.bml'>\n";
+    $ret .= LJ::make_authas_select($remote, { 'authas' => $GET{'authas'}, 'showall' => 1 }) . "\n";
+    $ret .= "</form>\n\n";
+
+    if ($old) {
+        $ret .= "<?h1 This journal is parked h1?>";
+        $ret .= "<?p " . $name->($u->{'user'}) . " was parked from the username " .
+                $name->($old) . ". p?>";
+        if ($restorable->()) {
+            $ret .= "<?p Nobody has claimed " . $name->($old) . " yet, so you can take it back. p?>";
+            $ret .= "<form method='post' action='park.bml$getextra'>" . LJ::form_auth() .
+                    LJ::html_hidden('action', 'undo') .
+                    LJ::html_submit(undef, "Restore the name " . $old) . "</form>";
+        } else {
+            $ret .= "<?p That username has since been claimed, so this journal keeps its " .
+                    "current name. You can still <a href='/rename/'>rename it</a> with a " .
+                    "rename token. p?>";
+        }
+        return $ret;
+    }
+
+    $ret .= "<?h1 Park this journal h1?>";
+    $ret .= "<?p Parking moves " . $name->($u->{'user'}) . " to a new name that starts with " .
+            "<b>ex_</b>, and frees its current username for someone else. Nothing is deleted. p?>";
+    $ret .= "<ul>" .
+            "<li>Entries, comments, friends, userpics and any paid time stay with the journal under its new name.</li>" .
+            "<li>The current username becomes free at once, and anyone with a rename token can claim it.</li>" .
+            "<li>Links to the old name stop working, and once someone claims it they lead to their journal instead.</li>" .
+            ($u->{'journaltype'} eq 'P'
+                ? "<li>You log in with the new ex_ name afterwards. Your password and keyring don't change.</li>" : "") .
+            "<li>You can undo it on this page until someone claims the old name.</li>" .
+            "</ul>";
+
+    my ($tier, $why) = LJ::Purge->recheck($u, voluntary => 1);
+    unless ($tier) {
+        $ret .= "<?p <b>" . $explain->($why) . "</b> p?>";
+        return $ret;
+    }
+
+    $ret .= "<form method='post' action='park.bml$getextra'>" . LJ::form_auth() .
+            LJ::html_hidden('action', 'park');
+    $ret .= "<?p Type the username " . $name->($u->{'user'}) . " to confirm: " .
+            LJ::html_text({ 'name' => 'confirm_user', 'size' => 15, 'maxlength' => 15 }) . " p?>";
+    $ret .= "<?p " . LJ::html_check({ 'type' => 'checkbox', 'name' => 'confirm_free', 'id' => 'confirm_free',
+                                      'value' => 1 }) .
+            "<label for='confirm_free'> I understand that anyone with a rename token can take this " .
+            "username once it's parked.</label> p?>";
+    $ret .= LJ::html_submit(undef, "Park this journal") . "</form>";
+    return $ret;
+}
+_code?>
+<=body
+page?>

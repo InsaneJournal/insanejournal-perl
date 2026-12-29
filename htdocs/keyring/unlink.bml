@@ -1,0 +1,85 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::Link;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+    my $mid  = $sess->{masterid};
+    my $home = "$LJ::MASTER_SITEROOT/keyring/index.bml";
+
+    my @errors;
+
+    # Removing a journal is the keyring owner's own act and reaches only the
+    # journals on their keyring -- but it changes where that journal's
+    # recovery goes, so it is gated like the other changes that do: prove it
+    # is you, in this act.
+    my $step_up_ok = sub {
+        return LJ::MasterAccount->stepup_verify($mid,
+            code => LJ::trim($POST{stepup_code}), password => $POST{kpw},
+            sessid => $sess->{sessid});
+    };
+    my $stepup_sent = LJ::did_post()
+        ? LJ::MasterAccount->stepup_send_requested($mid, \%POST) : 0;
+
+    # Only a journal on THIS keyring can be named here; anything else is
+    # simply not found, so this page cannot be used to test which journals
+    # are on other keyrings.
+    my $user = LJ::canonical_username($GET{user} || $POST{user} || '');
+    my ($u) = grep { $_->user eq $user } @{ LJ::MasterAccount->linked_users($mid) };
+    unless ($u) {
+        $body .= "<?h1 $ML{'.head'} h1?><?p " . BML::ml('.error.notfound',
+            { aopts => "href='$home'" }) . " p?>";
+        return;
+    }
+
+    if (LJ::did_post() && !$stepup_sent) {
+        push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+        push @errors, $ML{'.error.stepupfail'} if !@errors && !$step_up_ok->();
+        unless (@errors) {
+            my ($ok, $why) = LJ::MasterAccount::Link->unlink_journal(
+                u => $u, route => 'keyring', masterid => $mid);
+            if ($ok) {
+                my $hours = int(($LJ::MASTER_UNLINK_HOLD || 0) / 3600);
+                $body .= "<?h1 $ML{'.done.head'} h1?>";
+                $body .= "<?p " . BML::ml('.done.text', { user => $u->ljuser_display }) . " p?>";
+                $body .= "<?p " . BML::ml('.done.recovery', { hours => $hours }) . " p?>";
+                $body .= "<?p " . BML::ml('.back', { aopts => "href='$home'" }) . " p?>";
+                return;
+            }
+            push @errors, $ML{'.error.generic'};
+        }
+    }
+
+    my $hours = int(($LJ::MASTER_UNLINK_HOLD || 0) / 3600);
+    $body .= "<?h1 " . BML::ml('.head.user', { user => LJ::ehtml($u->display_name) }) . " h1?>";
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+    $body .= "<?p " . BML::ml('.intro', { user => $u->ljuser_display }) . " p?>";
+    $body .= "<ul>";
+    $body .= "<li>$ML{'.effect.journal'}</li>";
+    $body .= "<li>" . BML::ml('.effect.recovery', { hours => $hours }) . "</li>";
+    $body .= "<li>$ML{'.effect.notice'}</li>";
+    $body .= "<li>$ML{'.effect.again'}</li>";
+    $body .= "</ul>";
+
+    $body .= "<form method='post' action='unlink.bml'>";
+    $body .= LJ::form_auth();
+    $body .= LJ::html_hidden(user => $u->user);
+    $body .= LJ::MasterAccount->stepup_field_html($mid, \%ML, $stepup_sent);
+    $body .= "<input type='submit' value='" . LJ::ehtml(BML::ml('.btn', { user => $u->display_name })) . "' /> ";
+    $body .= "<a href='$home'>$ML{'.cancel'}</a>";
+    $body .= "</form>";
+    return;
+}
+_code?>
+<?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

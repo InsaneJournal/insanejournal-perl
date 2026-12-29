@@ -1,0 +1,31 @@
+;; -*- coding: utf-8 -*-
+.error.invalidkey|staleness=1
+.error.invalidkey=That doesn't appear to be a valid PGP/GPG key.
+
+.error.notconfigured|staleness=1
+.error.notconfigured=This site is not configured with PGP support.
+
+.header|staleness=1
+.header=PGP/GPG key
+
+.info|staleness=1
+.info=Publishing your public key allows others to view it via your <a [[aoptsinfo]]>userinfo</a> page, and you can post to the email gateway with signed messages.  See instructions <a [[aoptshelp]]>here</a>.
+
+.pastekey|staleness=1
+.pastekey=Paste your key in its entirety (ascii armored format) into the below field:
+
+.save|staleness=1
+.save=Save
+
+.successhead|staleness=1
+.successhead=Success
+
+.successtext|staleness=1
+.successtext=Your public key been saved. You may view it <a [[aopts]]>here</a>.
+
+.title|staleness=1
+.title=Set Public Key
+
+.whatis|staleness=1
+.whatis=Don't know what a public key is? Need help exporting your key? Read more about <a [[aoptspgp]]>PGP</a> and <a [[aoptsgpg]]>GPG</a>.
+

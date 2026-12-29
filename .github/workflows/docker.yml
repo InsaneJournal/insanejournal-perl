@@ -1,0 +1,66 @@
+# Builds the image, installs a fresh database with docker/setup.sh, and
+# checks that the web server answers. Catches broken schema changes and
+# modules that fail to load.
+name: Docker build and smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      # This repository uses SHA-256 object ids, which actions/checkout
+      # can't fetch, so clone with git directly.
+      - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git -c "http.extraheader=Authorization: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            clone --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git -c "http.extraheader=Authorization: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+            fetch --depth=1 origin "$SHA"
+          git checkout --detach FETCH_HEAD
+
+      - name: Configure
+        run: |
+          cp docker/ljconfig.pl.example docker/ljconfig.pl
+          echo "IJ_PASSWORD_PEPPER=$(openssl rand -base64 32)" > .env
+          echo "IJ_SYSTEM_PASSWORD=$(openssl rand -hex 12)" >> .env
+
+      - name: Build
+        run: docker compose build
+
+      - name: Install the database
+        run: docker compose run --rm setup
+
+      - name: Start
+        run: docker compose up -d web
+
+      - name: Check pages
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null -H 'Host: www.ij.localhost:8080' http://localhost:8080/ && break
+            sleep 2
+          done
+          for path in / /login.bml /create.bml /lostinfo.bml /site/ /support/ '/userinfo.bml?user=system'; do
+            body=$(curl -fsS -H 'Host: www.ij.localhost:8080' "http://localhost:8080$path")
+            if grep -qE 'BML code error|\[Error:|\[missing string' <<<"$body"; then
+              echo "::error::$path rendered an error"; exit 1
+            fi
+            echo "ok $path"
+          done
+
+      - name: Run tests
+        run: docker compose exec -T -u lj web prove t/
+
+      - name: Logs
+        if: always()
+        run: docker compose logs --no-color web | tail -200

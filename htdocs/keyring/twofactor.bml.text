@@ -1,0 +1,83 @@
+.title=Two-factor authentication
+
+.head=Two-factor authentication
+
+.off.intro=Add a second step to signing in to your keyring: an authenticator app on your phone that generates a 6-digit code. Even someone who learns your password cannot sign in without it.
+.btn.begin=Set up an authenticator app
+
+.setup.head=Set up your authenticator
+.setup.intro=Scan this QR code with an authenticator app (Google Authenticator, Authy, 1Password, and others), or enter the secret below by hand. Then enter the 6-digit code it shows to finish.
+.setup.secret=Secret key:
+.setup.link=On a phone, you can <a href="[[uri]]">tap here to add it to your app</a> directly.
+.setup.confirm=6-digit code from your app:
+.setup.btn=Turn on two-factor
+.setup.error.badcode=That code was not right. Check your app's clock is set to automatic time, and try the current code.
+
+.setup.error.expired=That setup took too long and has expired. Please start again.
+
+.on.status=Two-factor authentication is <strong>on</strong> for your keyring, using an authenticator app.
+.on.recovery=You have [[count]] unused recovery codes.
+.on.recovery.low=You are almost out of recovery codes. Generate a new set so you are not locked out if you lose your authenticator.
+.btn.regenerate=Generate new recovery codes
+.btn.disable=Turn off two-factor
+
+.codes.head=Save your recovery codes
+.codes.intro=Each code can be used once to sign in if you lose your authenticator. Save them somewhere safe now &mdash; this is the only time they are shown.
+.codes.back=<a [[aopts]]>Done &mdash; back to your keyring</a>.
+
+.stepup.label=Confirm with your keyring password:
+.stepup.code.label=Confirm with a code from your authenticator (or a recovery code):
+
+.done.enrolled.head=Two-factor is on
+.done.enrolled.text=From now on, signing in to your keyring asks for a code from your authenticator after your password.
+.done.disabled.head=Two-factor is off
+.done.disabled.text=Your keyring no longer asks for a second step. <a [[aopts]]>Back to security</a>.
+.done.regenerated.head=New recovery codes
+
+.cancel=Cancel
+.back=<a [[aopts]]>Back to security</a>.
+
+.error.stale=Your session expired before the form was submitted. Please try again.
+.error.badpassword=That keyring password was not correct.
+.error.generic=That could not be completed just now. Please try again.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.error.needlogin.head=Please sign in
+.error.needlogin.text=You need to <a [[aopts]]>sign in to your keyring</a> to manage two-factor authentication.
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.
+.error.stepupfail=That confirmation was not correct. Please try again.
+
+.email.head=Email codes
+.email.on.status=Email codes are <strong>on</strong>. A code is sent to your keyring's email address when you sign in.
+.email.off.intro=Have a 6-digit code emailed to your keyring's address when you sign in. This is easier than an app, but weaker &mdash; anyone who can read your email can receive the code, and email is also how passwords are reset. An authenticator app is the stronger choice.
+.email.unconfirmed=Confirm your keyring's email address first to use email codes.
+.email.setup.head=Confirm your email address
+.email.setup.intro=We emailed a 6-digit code to your keyring's address. Enter it here to turn on email codes.
+.email.setup.confirm=Code from the email:
+.email.setup.btn=Turn on email codes
+.email.setup.error.badcode=That code was not right, or it expired. You can try turning it on again to get a new one.
+.email.error.noemail=Your keyring has no confirmed email address to send a code to.
+.email.error.ratelimited=Too many codes requested. Please wait a few minutes and try again.
+.email.done.head=Email codes are on
+.email.done.text=Signing in will now email a code to your keyring's address as a second step. <a [[aopts]]>Back to security</a>.
+.email.done.off.head=Email codes are off
+.email.done.off.text=Your keyring will no longer email a sign-in code. <a [[aopts]]>Back to security</a>.
+.btn.email_begin=Turn on email codes
+.btn.email_disable=Turn off email codes
+.devices.head=Trusted browsers
+.devices.count=[[count]] browser(s) can currently sign in without a code.
+.btn.forget_devices=Forget all trusted browsers
+.devices.done.head=Trusted browsers forgotten
+.devices.done.text=Every browser will ask for a code again next time. <a [[aopts]]>Back to security</a>.
+.stepup.oidc.note=You will be sent to [[provider]] to confirm it is you, and brought back here to finish.
+.stepup.oidc.done=Confirmed with [[provider]]. Press the button to finish.
+.stepup.email.send=Email me a code
+.stepup.email.sent=A code has been emailed to you. Enter it above.
+.stepup.email.notsent=A code could not be sent just now. Please wait a moment and try again.
+.stepup.passkey=You will be asked for your passkey when you press the button.
+.stepup.passkey.wait=Follow the prompt from your device...
+.stepup.passkey.unsupported=This browser cannot use passkeys. Use one that can, or enter a code below if you have an authenticator.
+.stepup.passkey.noscript=Confirming with a passkey needs JavaScript.
+.stepup.passkey.fail=That did not work. Press the button to try again, or enter a code below if you have an authenticator.

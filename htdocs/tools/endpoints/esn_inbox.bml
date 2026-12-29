@@ -1,0 +1,122 @@
+<?_code # -*-bml-*-
+{
+    use strict;
+    use vars qw(%POST %GET);
+    use LJ::Auth;
+    use JSON;
+
+    my $err = sub {
+        my $msg = shift;
+        return LJ::json_encode({
+            error => "Error: $msg",
+        });
+    };
+
+    my $nop = sub {
+        return LJ::json_encode({
+            success => 0,
+        });
+    };
+
+    # get user
+    my $remote = LJ::get_remote()
+        or return $err->("Sorry, you must be logged in to use this feature.");
+
+    # This endpoint is the viewer's own notification inbox, and LJ::URI routes
+    # __rpc_ paths under every vhost -- so a journal layout could read it
+    # same-origin. lj_form_auth already covers the state-changing actions; the
+    # reads were open, which is what leaks. Minted into the page by
+    # LJ::res_includes as Site.rpc_auth.esn_inbox.
+    return $err->("Invalid auth token")
+        unless LJ::Auth->check_ajax_auth_token($remote, '/__rpc_esn_inbox',
+                                               auth_token => delete $POST{auth_token});
+
+    my $authas = delete $POST{authas};
+
+    my $action = $POST{action} or return $err->("No action specified");
+
+    # Gate state-changing actions on lj_form_auth (CSRF). Read-only
+    # actions (get_unread_items in particular — the 5-minute header
+    # badge poll in livejournal.js fires from every page, including
+    # pages with no #EditNotificationsForm to source the token from)
+    # are exempt: there's nothing to forge in returning a count.
+    my %state_changing = map { $_ => 1 } qw(
+        mark_read
+        mark_unread
+        delete
+        mark_all_read
+        set_default_expand_prop
+    );
+    if ($state_changing{$action}) {
+        return $err->("Invalid form authorization")
+            unless LJ::check_form_auth();
+    }
+    my $success = 0;
+    my %ret;
+
+    # do authas. If an authas target was specified but the requester
+    # isn't authorized for it, reject — without this branch the
+    # previous code silently fell back to $remote so the user's UI
+    # said "X's inbox" but actions hit their own inbox.
+    my $u;
+    if (length($authas // '')) {
+        $u = LJ::get_authas_user($authas)
+            or return $err->("You could not be authenticated as the specified user.");
+    } else {
+        $u = $remote;
+    }
+
+    # get qids
+    my @qids;
+    @qids = split(',', $POST{qids}) if $POST{qids};
+
+    my @items;
+
+    if (scalar @qids) {
+        foreach my $qid (@qids) {
+            my $item = eval {LJ::NotificationItem->new($u, $qid)};
+            push @items, $item if $item;
+        }
+    }
+
+    $ret{items} = [];
+
+    # do actions
+    if ($action eq 'mark_read') {
+        $_->mark_read foreach @items;
+        $success = 1;
+    } elsif ($action eq 'mark_unread') {
+        $_->mark_unread foreach @items;
+        $success = 1;
+    } elsif ($action eq 'delete') {
+        foreach my $item (@items) {
+            push @{$ret{items}}, {qid => $item->qid, deleted => 1};
+            $item->delete;
+        }
+
+        $success = 1;
+    } elsif ($action eq 'mark_all_read') {
+        $_->mark_read foreach $u->notification_inbox->items;
+        $success = 1;
+    } elsif ($action eq 'set_default_expand_prop') {
+        $u->set_prop('esn_inbox_default_expand', $POST{default_expand} eq 'Y' ? 'Y' : 'N');
+    } elsif ($action eq 'get_unread_items') {
+        $ret{unread_count} = $u->notification_inbox->unread_count;
+    } else {
+        return $err->("Invalid action $action");
+    }
+
+    foreach my $item ($u->notification_inbox->items) {
+        push @{$ret{items}}, {
+            read => $item->read,
+            qid  => $item->qid,
+        };
+    }
+
+    return LJ::json_encode({
+        success => $success,
+        %ret,
+    });
+}
+
+_code?>

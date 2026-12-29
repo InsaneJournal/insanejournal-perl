@@ -1,0 +1,345 @@
+<?page
+title=><?_ml .title _ml?>
+body<=
+<?_code
+{
+    use strict;
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Login;
+    use LJ::LostInfo;
+    use vars qw(%POST);
+    use MIME::Words;
+
+    LJ::set_active_crumb('lostinfo');
+
+    return LJ::server_down_html() if $LJ::SERVER_DOWN;
+
+    # no post action, just show query form
+    unless (LJ::did_post()) {
+        my $ret;
+
+        $ret .= "<?h1 $ML{'.lostpassword.title'} h1?>\n";
+        $ret .= "<?p $ML{'.lostpassword.text'} p?>\n";
+
+        $ret .= "<form action='lostinfo.bml' method='post'>\n";
+        $ret .= "<?standout $ML{'.enter_username'}<br />\n";
+        $ret .= LJ::html_text({ 'name' => 'user', 'size' => 30, 'maxlength' => 15 }) . "<br /><br />\n";
+        $ret .= "$ML{'.enter_email_optional'}<br />\n";
+        $ret .= LJ::html_text({ 'name' => 'email_p', 'size' => 30, 'maxlength' => 50 }) . "\n";
+        $ret .= LJ::html_submit('lostpass', $ML{'.btn.proceed'}) . "\n";
+        $ret .= "standout?>\n</form>\n";
+
+        $ret .= "<form action='lostinfo.bml' method='post'>\n";
+        $ret .= "<?h1 $ML{'.lostusername.title'} h1?>\n";
+        $ret .= "<?p $ML{'.lostusername.text'} p?>\n";
+        $ret .= "<?standout $ML{'.enter_email'}<br />\n";
+        $ret .= LJ::html_text({ 'name' => 'email_u', 'size' => 30, 'maxlength' => 50 }) . "\n";
+        $ret .= LJ::html_submit('lostuser', $ML{'.btn.proceed'}) . "\n";
+        $ret .= "standout?>\n</form>\n";
+
+        return $ret;
+    }
+
+    # we have a post action
+
+    # note: some lostinfo_do.bml translation strings are used below
+    # because the code was once in lostinfo_do.bml, but later
+    # was merged into this file
+
+    # The lost-password form's optional email box sits directly above the
+    # lost-username form, so people after their usernames type their address
+    # there and leave the username blank. Answer the request they meant to
+    # make instead of the anti-enumeration "sent" page, which would send
+    # nothing. A blank username identifies no account, so saying so leaks
+    # nothing.
+    if ($POST{'lostpass'} && !length LJ::trim($POST{'user'})) {
+        return LJ::bad_input("Enter your username to reset your password, or use " .
+                             "the \"Lost your username?\" form to have your usernames " .
+                             "emailed to you.")
+            unless length LJ::trim($POST{'email_p'});
+
+        $POST{'email_u'} = $POST{'email_p'};
+        $POST{'lostuser'} = 1;
+        delete $POST{'lostpass'};
+    }
+
+    if ($POST{'lostpass'}) {
+        my $email = LJ::trim($POST{'email_p'});
+
+
+         my $uniq = Apache2::RequestUtil->request->notes->get('uniq')
+           if ($LJ::UNIQ_COOKIES);
+
+        my $u = LJ::load_user($POST{'user'});
+
+        # anti-enumeration: an unknown username, an ineligible journal
+        # state, an over-rate-limited or lostpassword-sysbanned account, and an
+        # un-mailable address all return the SAME response as a successful send,
+        # so a caller cannot tell which usernames exist or what state they're in.
+        # Branches that need to record why they bailed log server-side first,
+        # then return the generic response -- which is why it is worded
+        # conditionally: an unqualified "your password has been mailed" tells
+        # someone who mistyped their username that mail is on its way.
+        my $generic_sent = sub {
+            return "<?h1 Check your email h1?>\n" .
+                   "<?p If that username exists and has an email address we can " .
+                   "send to, a link to reset its password is on its way. If " .
+                   "nothing arrives within an hour, check your spam folder and " .
+                   "that the username is spelled correctly. p?>";
+        };
+
+        # unknown username: nothing to send, but don't reveal that
+        return $generic_sent->() unless $u;
+
+        # ineligible journal states (syndicated / password-less community /
+        # purged / renamed) all return the generic response.
+        if ($u->{'journaltype'} eq 'Y' ||
+            ($u->{'journaltype'} eq 'C' && !length $u->password) ||
+            $u->is_expunged ||
+            $u->is_renamed) {
+            return $generic_sent->();
+        }
+
+        if (LJ::sysban_check('ip', LJ::get_remote_ip())) {
+
+            LJ::sysban_note(LJ::get_remote_ip(), "Password retrieval blocked based on IP",
+                { 'ip' => LJ::get_remote_ip() });
+
+            # Lets auto expand the ban to get a hold on ban evasion
+            if (defined $uniq && ! LJ::sysban_check('uniq', $uniq)) {
+                LJ::sysban_create(
+                                  'what'    => 'uniq',
+                                  'value'   => $uniq,
+                                  'bandays' => 1,
+                                  'note'    => 'Banninq uniq to prevent ban evasion',
+                );
+            }
+
+            return LJ::bad_input("You are banned from sending password reminders.");
+        }
+
+        if ( defined $uniq && LJ::sysban_check('uniq', $uniq)) {
+            LJ::sysban_note($uniq, "Password retrieval blocked based on uniq",
+                { 'uniq' => $uniq });
+            if (! LJ::sysban_check('ip', LJ::get_remote_ip())) {
+                LJ::sysban_create(
+                                  'what'    => 'ip',
+                                  'value'   => LJ::get_remote_ip(),
+                                  'bandays' => 1,
+                                  'note'    => 'Banninq IP to prevent ban evasion',
+                                  # this ban is automatic and remotely
+                                  # triggerable, and sysban_check('ip') gates the
+                                  # WHOLE site. Keep it to the single address --
+                                  # widening to a /64 would 503 an entire shared
+                                  # LAN for a day off one visitor's action.
+                                  'no_ip_widen' => 1,
+                );
+            }
+            return LJ::bad_input("You are banned from sending password reminders.");
+
+        }
+
+        # over-rate-limit returns the generic response, not a distinct
+        # "too frequent" error, so it can't tell a real eligible username (which
+        # reaches the per-user rate limiter) from an unknown one (generic above).
+        return $generic_sent->() unless LJ::rate_log($u, "lostinfo", 1);
+
+        # Check to see if they are banned from sending a password
+        if (LJ::sysban_check('lostpassword', $u->{'user'})) {
+            LJ::sysban_note($u->{'userid'}, "Password retrieval blocked based on user",
+                            { 'user' => $u->{'user'} });
+            # return generic (not a distinct sysban error) so a specific
+            # username's ban state isn't observable. The note above still records
+            # the reason server-side.
+            return $generic_sent->();
+        }
+
+        # check if this email address can receive password reminders
+        $email = LJ::LostInfo->reset_address($u, $email);
+        # un-mailable address returns the generic response too.
+        return $generic_sent->()
+            unless $email;
+
+        # A journal on a keyring does not do email password recovery -- that is
+        # the point of a keyring, and the reason a mailbox compromise stops
+        # being enough to take someone's journals.
+        #
+        # The web response stays byte-identical to every other outcome here.
+        # A distinguishable one would answer two questions for anyone who
+        # asked: whether a username exists, and whether it is on a keyring --
+        # and the second is exactly the linkage this whole feature is built to
+        # keep private. The explanation goes in the mail instead, where only
+        # the person who actually holds the address reads it.
+        #
+        # Placed after the sysban and rate-limit checks above so it cannot be
+        # used to probe past them.
+        if (LJ::MasterAccount->enabled) {
+            my $recov = LJ::MasterAccount->recovery_state_for_user($u->userid);
+
+            # A link still in its cooling-off window resets passwords only by
+            # the current address. Nothing is sent to an older one, and the
+            # response is the same as every other outcome here.
+            return $generic_sent->()
+                if $recov->{current_only}
+                   && lc($email) ne lc($u->email_raw // '');
+
+            if ($recov->{blocked}) {
+                LJ::MasterAccount::Login->log_event(
+                    masterid => ($recov->{masterid} || 0), userid => $u->userid,
+                    action   => 'recovery_blocked', actortype => 'Y',
+                    detail   => $recov->{reason});
+
+                # Tell them where to go, but only by mail. No timestamp: two
+                # journals whose holds expire in the same second were unlinked
+                # by the same action, which would hand out the grouping this
+                # is protecting.
+                my $ml = $recov->{reason} eq 'hold' ? 'hold' : 'linked';
+                my $subj = LJ::Lang::ml("/keyring/linkconfirm.bml.mail.recovery_$ml.subject",
+                                        { sitename => $LJ::SITENAME });
+                my $bod  = LJ::Lang::ml("/keyring/linkconfirm.bml.mail.recovery_$ml.body", {
+                    user      => $u->user,
+                    sitename  => $LJ::SITENAME,
+                    siteroot  => $LJ::SITEROOT,
+                    hours     => int(($LJ::MASTER_UNLINK_HOLD || 0) / 3600),
+                    keyring   => "$LJ::MASTER_SITEROOT/keyring/login.bml",
+                    disown    => "$LJ::MASTER_SITEROOT/keyring/disown.bml",
+                });
+
+                if (length($subj || '') && length($bod || '')) {
+                    LJ::send_mail({
+                        to => $email, from => $LJ::BOGUS_EMAIL,
+                        fromname => $LJ::SITENAME, subject => $subj, body => $bod,
+                    });
+                } else {
+                    warn "keyring: recovery notice not sent for " . $u->user .
+                         " -- mail strings not loaded (run texttool.pl load)\n";
+                }
+
+                return $generic_sent->();
+            }
+        }
+
+        # email address is okay, build email body
+        my $encoding = 'utf-8';
+        my $subject = $ML{'/lostinfo_do.bml.lostpasswordmail.subject'};
+        if (!LJ::is_ascii($subject)) {
+            $subject = MIME::Words::encode_mimeword($subject, 'B', $encoding);
+        }
+
+        if ($LJ::BLOCKED_PASSWORD_EMAIL && $email =~ /$LJ::BLOCKED_PASSWORD_EMAIL/) {
+            return LJ::bad_input('Invalid email');
+        }
+
+        my $body;
+
+        # Password reset is always link-based now. Post-Phase-3 the stored
+        # credential is bcrypt+AES in `password2` (see project_password_hashing)
+        # — there is no plaintext to mail back, so the old
+        # !$LJ::SECURE_PASSWORD_RESET branch that emailed $u->password could
+        # only ever send an empty string. Register a one-time reset_password
+        # authaction and email the reset link (consumed by resetpassword.bml).
+        my $aa = LJ::register_authaction($u->{'userid'}, "reset_password", $email);
+        $body = BML::ml('/lostinfo_do.bml.lostpasswordmail.reset', {
+                            lostinfolink => "$LJ::SITEROOT/lostinfo.bml",
+                            sitename => $LJ::SITENAME,
+                            username => $u->{user},
+                            emailadr => $u->email_raw,
+                            resetlink => "$LJ::SITEROOT/resetpassword.bml?auth=$aa->{aaid}.$aa->{authcode}",
+                        });
+        $body .= "\n\n" . BML::ml('/lostinfo_do.bml.lostpasswordmail.part3',
+                         { 'remoteip' => BML::get_remote_host() . " (" . BML::get_remote_ip() . ")" });
+        $body .= "\n\n";
+
+        my $remote = LJ::get_remote();
+        LJ::statushistory_add($u->{'userid'}, $remote ? $remote->{'userid'} : 0, 'lostinfo', $email);
+
+        LJ::send_mail({
+            'to' => $email,
+            'from' => $LJ::ADMIN_EMAIL,
+            'fromname' => $LJ::SITENAME,
+            'charset' => $encoding,
+            'subject' => $subject,
+            'body' => $body,
+        }) or warn "lostinfo: password reset for $u->{user} not sent to $email " .
+                   "(suppressed or mail error)\n";
+
+        # Same page whether or not the mail went out: a different one would
+        # say that this username exists and its address is dead.
+        return $generic_sent->();
+    }
+
+    if ($POST{'lostuser'}) {
+
+        my $sendto = "";
+        my $email = LJ::trim($POST{'email_u'});
+        return LJ::bad_input($ML{'.error.no_email'})
+            unless $email;
+
+        my ($allowed, $hours) = LJ::LostInfo->username_limit;
+        return LJ::bad_input("Too many username reminders have been requested for " .
+                             "this address. You can ask for $allowed every $hours hours; " .
+                             "please try again later.")
+            unless LJ::LostInfo->username_rate_ok($email);
+
+        my @users;
+        my $dbr = LJ::get_db_reader();
+        my $rows = LJ::LostInfo->find_inbox_rows($dbr, $email);
+        foreach my $row (sort { $a->[0] <=> $b->[0] } @$rows) {
+            my ($uid, $addr) = @$row;
+            my $u = LJ::load_userid($uid);
+            next unless $u && $u->{clusterid};  # not purged
+
+            # A password reset has to name this exact address, so say which
+            # one when it isn't the address that was typed.
+            push @users, lc($addr) eq lc($email)
+                ? $u->{user}
+                : "$u->{user}  (registered as $addr)";
+        }
+
+        return LJ::bad_input(BML::ml('/lostinfo_do.bml.error.no_usernames_for_email',
+                                     { 'address' => LJ::ehtml($email) || 'none' }))
+            unless @users;
+
+        # Mail to a suppressed address is dropped without being sent, so say so
+        # rather than claim it was mailed. The page already says which
+        # addresses have accounts; this only adds that ours bounce.
+        require LJ::Mail::Suppression;
+        return LJ::bad_input("We can't send email to " . LJ::ehtml($email) .
+                             " because mail to it has bounced back to us. If you " .
+                             "use another email address, try that one, or contact " .
+                             "support.")
+            if LJ::Mail::Suppression::is_suppressed($email);
+
+        # we have valid usernames, build email body
+        my $body;
+        $body .= "This is your requested username reminder from $LJ::SITENAME.  ";
+        $body .= "Below are the usernames you have registered for the email address $email:\n\n";
+
+        $body .= "          $_\n" foreach @users;
+
+        $body .= "\nThis information was requested on the website from " . BML::get_remote_host() .
+                 " (" . BML::get_remote_ip() . ").\n\n";
+        $body .= "Regards,\n$LJ::SITENAME Team\n\n$LJ::SITEROOT/\n";
+
+        LJ::send_mail({
+            'to' => $email,
+            'from' => $LJ::ADMIN_EMAIL,
+            'fromname' => $LJ::SITENAME,
+            'charset' => 'utf-8',
+            'subject' => "Lost Username",
+            'body' => $body,
+        }) or return LJ::bad_input("Sorry, we couldn't send the username reminder " .
+                                   "just now. Please try again later.");
+
+        return "<?h1 $ML{'/lostinfo_do.bml.username_mailed.title'} h1?>\n" .
+               "<?p $ML{'/lostinfo_do.bml.username_mailed.text'} p?>";
+    }
+
+    # post, but they didn't press a button?
+    return $ML{'error.nobutton'};
+}
+_code?>
+<=body
+page?><?_c <LJDEP>
+post: htdocs/lostinfo.bml
+</LJDEP> _c?>

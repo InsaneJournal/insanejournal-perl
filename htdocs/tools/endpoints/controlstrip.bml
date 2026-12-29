@@ -1,0 +1,28 @@
+<?_code # -*-bml-*-
+{
+    use strict;
+    use vars qw(%GET);
+    use LJ::Auth;
+
+    # The rendered strip names the viewer. LJ::URI routes __rpc_ paths under
+    # every vhost, so without this a journal layout could fetch it same-origin
+    # and read who is reading. LJ::control_strip_js_inject mints the token into
+    # the pages that legitimately ask for this.
+    #
+    # No remote means nothing viewer-derived to disclose: a logged-out visitor
+    # gets the strip's sign-in form, and has no token to send.
+    my $remote = LJ::get_remote();
+    return LJ::js_dumper("")
+        if $remote && ! LJ::Auth->check_ajax_auth_token($remote, '/__rpc_controlstrip',
+                                                        auth_token => $GET{auth_token});
+
+    my $control_strip;
+    if (defined $GET{'user'}) {
+        $control_strip = LJ::control_strip( user => $GET{'user'} );
+    }
+
+    sleep 1 if $LJ::IS_DEV_SERVER;
+
+    return LJ::js_dumper($control_strip);
+}
+_code?>

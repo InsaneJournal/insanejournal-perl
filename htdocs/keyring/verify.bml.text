@@ -1,0 +1,29 @@
+.title=Confirm your keyring address
+
+.done.head=Address confirmed
+.done.text=Your keyring's email address is confirmed. You can now <a [[aopts]]>add journals to it</a>.
+
+.error.head=That link did not work
+.error.badtoken=That confirmation link is not valid. It may have already been used, or been replaced by a newer one.
+.error.used=That confirmation link has already been used. Your address is confirmed.
+.error.disabled=Keyring accounts are not enabled on this site right now.
+.error.dberr=Something went wrong confirming your address. Please try the link again.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+
+.mail.subject=Confirm Keyring Email Address
+.mail.body<<
+A keyring has been created at [[sitename]] with this email address.
+
+To confirm the address, follow this link:
+
+    [[confirm]]
+
+If you did not create a keyring, please ignore this email.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.

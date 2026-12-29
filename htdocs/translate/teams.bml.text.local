@@ -1,0 +1,19 @@
+;; -*- coding: utf-8 -*-
+.table.community|staleness=1
+.table.community=Community
+
+.table.language|staleness=1
+.table.language=Language
+
+.table.users|staleness=1
+.table.users=Users With Privs
+
+.teams.header|staleness=1
+.teams.header=Teams
+
+.teams.text|staleness=1
+.teams.text=Translation is being done by the following teams:
+
+.title|staleness=1
+.title=Translation Teams
+

@@ -1,0 +1,67 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::Recovery;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+    my $mid  = $sess->{masterid};
+    my $home = "$LJ::MASTER_SITEROOT/keyring/security.bml";
+
+    my @errors;
+
+    # Issuing a phrase replaces the old one, and the phrase is what support
+    # trusts; so this is gated like every other change to the keyring's
+    # credentials.
+    my $step_up_ok = sub {
+        return LJ::MasterAccount->stepup_verify($mid,
+            code => LJ::trim($POST{stepup_code}), password => $POST{kpw},
+            sessid => $sess->{sessid});
+    };
+    my $stepup_sent = LJ::did_post()
+        ? LJ::MasterAccount->stepup_send_requested($mid, \%POST) : 0;
+
+    my $has = LJ::MasterAccount::Recovery->has_phrase($mid);
+
+    if (LJ::did_post() && !$stepup_sent) {
+        push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+        push @errors, $ML{'.error.stepupfail'} if !@errors && !$step_up_ok->();
+        unless (@errors) {
+            my $phrase = LJ::MasterAccount::Recovery->set_phrase($mid, sessid => $sess->{sessid});
+            if ($phrase) {
+                $body .= "<?h1 $ML{'.done.head'} h1?>";
+                $body .= "<?p $ML{'.done.intro'} p?>";
+                $body .= "<p class='keyring-phrase'><code>" . LJ::ehtml($phrase) . "</code></p>";
+                $body .= "<?p $ML{'.done.keep'} p?>";
+                $body .= "<?p " . BML::ml('.back', { aopts => "href='$home'" }) . " p?>";
+                return;
+            }
+            push @errors, $ML{'.error.generic'};
+        }
+    }
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+    $body .= "<?p $ML{'.intro'} p?>";
+    $body .= "<?p " . ($has ? $ML{'.has'} : $ML{'.none'}) . " p?>";
+
+    $body .= "<form method='post' action='recovery.bml'>";
+    $body .= LJ::form_auth();
+    $body .= LJ::MasterAccount->stepup_field_html($mid, \%ML, $stepup_sent);
+    $body .= "<input type='submit' value='" . ($has ? $ML{'.btn.reissue'} : $ML{'.btn.set'}) . "' /> ";
+    $body .= "<a href='$home'>$ML{'.cancel'}</a>";
+    $body .= "</form>";
+    return;
+}
+_code?>
+<?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

@@ -1,0 +1,130 @@
+  body {
+         background-color: #000000;
+         color: #FE7300
+  }
+        
+  a {
+        color: #FE7300   
+    }
+   
+  a:visited {
+       color: #FE7300
+  }
+        
+  a:active {
+        color: #FF0000
+  }
+        
+  table.banner {
+         background-color: #000000;
+         color: #FE7300
+  } 
+  td.head {
+        color: #FE7300;
+        background-color: #442B00
+  }
+    
+  table.body {
+        border-style: dashed;
+        border-width: 1px;
+        border-color: #FE7300
+  }
+
+  table.ads {
+        border-style: outset;
+        border-color: #DDDDDD;
+        background-color: #FEC46D;
+        border-width: 2px;
+  }
+
+  table.ads:hover {
+        border-style: inset;
+        border-color: #DDDDDD;
+        border-width: 2px;
+        cellpadding: 2px;
+  }
+
+  table.nav {
+        border-style: outset;
+        border-color: #DDDDDD;
+        background-color: #FEC46D;
+        width: 100%;
+        white-space: nowrap;
+        border-width: 2px;
+        cellpadding: 2px;
+        cellspacing: 0;
+        text-align: left;
+        font-size: 12px
+  }
+  
+  table.nav:hover {  
+        border-style: inset;
+        border-color: #DDDDDD;
+        width:100%;
+        border-width: 2px;
+        cellpadding: 2px;
+        cellspacing: 0
+  }
+         
+         
+  b.nav2 {
+        color: #FE7300;
+        font-weight:bold;
+        white-space: nowrap
+  }
+    
+  a.nav {
+        color: #F91802;
+        white-sapce: nowrap;
+        text-decoration:none 
+       
+  }
+  
+  a.nav:visited {
+        color: #F91802
+        white-sapce: nowrap;
+  }
+   
+  a.nav:hover {
+        color: #000000;
+        white-sapce: nowrap;
+        text-decoration:underline;
+  }
+        
+  a.nav2 {
+        color: #878787;
+        white-sapce: nowrap;
+        text-decoration:none
+  }
+
+  a.nav2:visited {
+        color: #878787;
+        white-sapce: nowrap;
+        text-decoration:none
+  }
+        
+  a.nav2:hover {
+        color: #878787;
+        white-sapce: nowrap;
+        text-decoration:underline;
+        font-stretch:wider;
+        font-weight:bold
+  }
+
+/* UserpicSelect modal palette — orange-on-black. */
+:root {
+    --ups-accent:        #FE7300;
+    --ups-accent-dark:   #c25700;
+    --ups-accent-fg:     #000;
+    --ups-bg-toolbar:    #1a1a1a;
+    --ups-bg-pagination: #111;
+    --ups-bg-status:     #222;
+    --ups-bg-grid:       #0a0a0a;
+    --ups-bg-cell:       #1a1a1a;
+    --ups-bg-cell-hover: #2a1a0a;
+    --ups-bg-thumb:      #fff;
+    --ups-border:        #4a2a0a;
+    --ups-border-strong: #FE7300;
+    --ups-text:          #FE7300;
+    --ups-text-muted:    #c25700;
+}

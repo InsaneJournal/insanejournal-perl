@@ -1,0 +1,23 @@
+<?page
+TITLE=><?sitename?>
+HEAD<=
+<meta name="description" content="<?sitename?> ... words words.">
+<meta name="keywords" content="diary,journal">
+<meta name="rating" content="General"> 
+<meta name="ROBOTS" content="All">
+<meta name="revisit-after" Content="14 days">
+<=HEAD
+BODYOPTS<=<?_code
+#  return "onLoad=\""";
+	   _code?> 
+<=BODYOPTS
+BODY<=
+
+<?_code
+    LJ::set_active_crumb('download');
+_code?>
+
+There is nothing here yet. Check back soon.
+
+<=BODY
+page?>

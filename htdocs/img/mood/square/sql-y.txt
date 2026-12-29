@@ -1,0 +1,66 @@
+# MySQL dump 8.7
+#
+# Host: localhost    Database: livejournal
+#--------------------------------------------------------
+# Server version	3.23.21-beta
+
+#
+# Dumping data for table 'moodthemedata'
+# WHERE:  moodthemeid=6
+#
+
+INSERT INTO moodthemedata VALUES (8,1,'/img/mood/square/y/aggravated.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,108,'/img/mood/square/y/artistic.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,5,'/img/mood/square/y/bored.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,84,'/img/mood/square/y/cold.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,6,'/img/mood/square/y/confused.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,64,'/img/mood/square/y/content.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,8,'/img/mood/square/y/cranky.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,56,'/img/mood/square/y/curious.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,79,'/img/mood/square/y/embarrassed.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,80,'/img/mood/square/y/envious.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,93,'/img/mood/square/y/full.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,72,'/img/mood/square/y/giggly.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,51,'/img/mood/square/y/groggy.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,15,'/img/mood/square/y/happy.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,43,'/img/mood/square/y/hopeful.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,83,'/img/mood/square/y/hot.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,18,'/img/mood/square/y/hungry.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,52,'/img/mood/square/y/hyper.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,86,'/img/mood/square/y/loved.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,57,'/img/mood/square/y/mellow.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,102,'/img/mood/square/y/nerdy.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,61,'/img/mood/square/y/okay.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,25,'/img/mood/square/y/sad.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,82,'/img/mood/square/y/sick.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,66,'/img/mood/square/y/silly.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,49,'/img/mood/square/y/sleepy.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,28,'/img/mood/square/y/stressed.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,31,'/img/mood/square/y/tired.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,85,'/img/mood/square/y/worried.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,3,'/img/mood/square/y/aggravated.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,47,'/img/mood/square/y/aggravated.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,95,'/img/mood/square/y/aggravated.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,104,'/img/mood/square/y/aggravated.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,2,'/img/mood/square/y/cranky.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,110,'/img/mood/square/y/cranky.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,12,'/img/mood/square/y/cranky.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,19,'/img/mood/square/y/cranky.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,20,'/img/mood/square/y/cranky.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,24,'/img/mood/square/y/cranky.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,11,'/img/mood/square/y/hyper.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,17,'/img/mood/square/y/evil.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,16,'/img/mood/square/y/mellow.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,53,'/img/mood/square/y/mellow.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,68,'/img/mood/square/y/content.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,77,'/img/mood/square/y/content.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,26,'/img/mood/square/y/content.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,30,'/img/mood/square/y/confused.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,46,'/img/mood/square/y/stressed.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,4,'/img/mood/square/y/worried.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,88,'/img/mood/square/y/nerdy.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,90,'/img/mood/square/y/happy.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,107,'/img/mood/square/y/artistic.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,32,'/img/mood/square/y/embarrassed.gif',20,30);
+INSERT INTO moodthemedata VALUES (8,34,'/img/mood/square/y/groggy.gif',20,30);
+

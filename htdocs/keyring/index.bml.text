@@ -1,0 +1,76 @@
+.title=Your keyring
+
+.head=Your keyring
+.signedin=Signed in as <strong>[[email]]</strong>.
+.warn.unverified=Your email address has not been confirmed yet. Some keyring features stay unavailable until it is.
+.verify.notarrived=No email? Check your junk folder first.
+.verify.btn=Send it again
+.verify.sent=Sent again to [[email]]. It can take a few minutes to arrive, and any of the links you have been sent will work.
+.verify.ratelimit=Several confirmation emails have been sent today. Please try again tomorrow, or contact support if none arrive.
+.verify.failed=That did not send. Please try again.
+
+.journals.head=Journals on this keyring
+.journals.none=No journals yet. Once you add one, it will appear here and in the account switcher.
+
+
+.journals.remove=Remove
+.journals.password=Password
+.link.add=Add a journal to this keyring
+.link.logout=Sign out of your keyring
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+
+.error.needlogin.head=Please sign in
+.error.needlogin.text=You need to <a [[aopts]]>sign in to your keyring</a> to see this page.
+
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.
+.create.btn=Create a journal on this keyring
+.create.note=An invite code is still required, the same as creating a journal any other way.
+.intro.head=What is a keyring?
+.intro.what=A keyring is a single sign-in that holds several journals. Instead of signing out of one journal to use another, you sign in to your keyring once and move between the journals on it.
+.intro.switch=Once a journal is on your keyring, a bar appears at the top of the site with a menu of your journals. Pick one and the page reloads as that journal. You can pin the ones you use most so they stay at the top of the list.
+.intro.howto.head=How to use one
+.intro.howto.1=<a [[aopts]]>Create a keyring</a> with your email address, and confirm the address.
+.intro.howto.2=Add a journal to it. You need that journal's own password, and its email address is asked to confirm, so a journal cannot be taken quietly.
+.intro.howto.3=Sign in to your keyring from then on, and switch between your journals from the bar at the top of any page.
+.intro.recovery=A journal on a keyring can no longer reset its password by email &mdash; recovery goes through the keyring instead. That is the point: it is what stops someone with access to an old mailbox taking the journal. You can remove a journal from a keyring at any time, and email recovery comes back.
+.intro.asylums=Asylums are not affected. They stay managed by their maintainers exactly as they are today, and cannot be put on a keyring.
+.intro.act=Already have one? <a [[signin]]>Sign in to your keyring</a>. Otherwise, <a [[create]]>create one</a>.
+
+.pin.pin=Pin
+.pin.unpin=Unpin
+.deletelink=<a [[aopts]]>Delete this keyring</a> (your journals are not deleted).
+.keyring.head=This keyring
+.keyring.security=Security
+.keyring.security.note=password, passkeys, two-factor authentication, external sign-in
+.views.head=Across your journals
+.views.paid=Paid items
+.views.invites=Invite codes
+.pending.head=Waiting for a reply
+.pending.intro=You have asked to add these journals. Each one's owner has been emailed and can confirm or refuse. Until they do, that journal cannot be added to any keyring -- so withdraw anything you asked for by mistake.
+.pending.cancel=Withdraw
+
+.custom.head=Customization
+.custom.strip.intro=The color of the keyring bar at the top of the site. Only you see it.
+.custom.btn=Save
+.custom.saved=Saved. The bar changes on the next page you open.
+.custom.failed=That did not save. Please try again.
+.custom.preview.menu=Journal
+.custom.preview.link=Keyring
+.custom.theme.auto=Match my device
+.custom.theme.black=Black
+.custom.theme.charcoal=Charcoal
+.custom.theme.navy=Navy
+.custom.theme.forest=Forest
+.custom.theme.plum=Plum
+.custom.theme.burgundy=Burgundy
+.custom.theme.lightgrey=Light grey
+.custom.theme.white=White
+.custom.theme.sky=Sky
+.custom.theme.sand=Sand
+.custom.order.intro=The order your journals are listed in, here and in the switcher. Pinned journals stay at the top of the switcher either way.
+.custom.order.recent=Newest added first
+.custom.order.alpha=Alphabetical by username
+.custom.order.saved=Saved. Your journals are listed in the new order.

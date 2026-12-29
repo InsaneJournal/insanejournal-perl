@@ -1,0 +1,289 @@
+/* =============================================================
+   UserpicSelect modal — structural styles + neutral defaults.
+
+   All visual theming goes through CSS custom properties so each
+   site scheme can override them in `htdocs/files/<scheme>.css`
+   without touching this file. The defaults below are deliberately
+   muted greys so an unthemed page still renders sensibly.
+   ============================================================= */
+
+/* All theme values flow through CSS custom properties. Defaults
+   are inlined via var(name, fallback) at each use-site rather
+   than via a :root block, because scheme CSS files
+   (htdocs/files/<scheme>.css) load before ups.css — a :root
+   default here would override the scheme. With inline fallbacks
+   the scheme's :root value wins, and the fallback only applies
+   when no scheme is active.
+
+   Variables a scheme should override (all optional):
+     --ups-accent           selected cell + button hover bg, toolbar separators
+     --ups-accent-dark      darker variant for selected cell border
+     --ups-accent-fg        text colour over --ups-accent
+     --ups-bg-toolbar       top + bottom toolbar rows
+     --ups-bg-pagination    pagination strip
+     --ups-bg-status        loading/error banner
+     --ups-bg-grid          inside the userpic grid panel
+     --ups-bg-cell          default unselected cell
+     --ups-bg-cell-hover    cell hover (non-selected)
+     --ups-bg-thumb         thumbnail backing
+     --ups-border           soft 1px lines (cells, between toolbar & grid)
+     --ups-border-strong    thumbnail-box border
+     --ups-text             default text
+     --ups-text-muted       comment line under each thumb
+*/
+
+/* Make the IPPU dialog itself resizable. min-* keep it usable
+   at the small end; the inner column is flex so the grid
+   absorbs available height. The .ups_modal class is added by
+   userpicselect.js's init(); using a direct class instead of
+   :has(.ups_search) keeps these rules working on older Firefox
+   (e.g. 115 ESR) where :has() isn't supported. */
+div.lj_ippu.ups_modal {
+        resize: both;
+        overflow: hidden;
+        min-width: 360px;
+        min-height: 360px;
+        display: flex;
+        flex-direction: column;
+}
+
+/* The IPPU's content wrapper is a sibling of the titlebar.
+   Stretch it to fill remaining vertical space so the grid
+   inside can grow. */
+div.lj_ippu.ups_modal > *:not(.lj_ippu_titlebar) {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+}
+
+#ups_dynamic {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+}
+
+/* ----- Top toolbar (search / select / per-page) ----- */
+div.ups_search {
+        padding: 8px 10px;
+        background: var(--ups-bg-toolbar, #ececec);
+        color: var(--ups-text, #000);
+        border-bottom: 1px solid var(--ups-accent, #555);
+        font-size: 12px;
+        flex: 0 0 auto;
+}
+
+span.ups_searchbox {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+}
+
+div.ups_search input[type=text],
+div.ups_search select {
+        padding: 2px 4px;
+        border: 1px solid var(--ups-accent, #555);
+        background: var(--ups-bg-grid, #fff);
+        color: var(--ups-text, #000);
+        font: inherit;
+}
+
+div.ups_search input[type=text]:focus,
+div.ups_search select:focus {
+        outline: 2px solid var(--ups-accent, #555);
+        outline-offset: -1px;
+}
+
+select#ups_pagesize {
+        margin-left: 4px;
+}
+
+/* ----- Status banner ----- */
+div.ups_status {
+        padding: 8px;
+        background: var(--ups-bg-status, #f4f4f4);
+        color: var(--ups-text-muted, #555);
+        font-size: 13px;
+        font-weight: bold;
+        text-align: center;
+        flex: 0 0 auto;
+}
+
+/* ----- Userpic grid ----- */
+div.ups_userpics {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: var(--ups-bg-grid, #fff);
+        padding: 8px;
+        min-height: 0;
+}
+
+/* The grid itself. --ups-img is set inline by the template based
+   on imgScale; we use it to size the cell. minmax(...) on the
+   column track lets the browser pack as many cells per row as
+   fit, then stretch them to consume any leftover width. */
+div.ups_grid {
+        --ups-img: 100px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(calc(var(--ups-img, 100px) + 24px), 1fr));
+        gap: 6px;
+}
+
+div.ups_cell {
+        display: flex;
+        flex-direction: column;
+        padding: 6px;
+        border: 1px solid var(--ups-border, #d0d0d0);
+        border-radius: 3px;
+        background: var(--ups-bg-cell, #fafafa);
+        color: var(--ups-text, #000);
+        cursor: pointer;
+        transition: background 0.08s linear, border-color 0.08s linear;
+}
+
+div.ups_cell:hover {
+        background: var(--ups-bg-cell-hover, #f0f0f0);
+        border-color: var(--ups-accent, #555);
+}
+
+div.ups_cell.ups_selected_cell {
+        background: var(--ups-accent, #555);
+        border-color: var(--ups-accent-dark, #333);
+        color: var(--ups-accent-fg, #fff);
+}
+
+div.ups_cell.ups_selected_cell .ups_kws,
+div.ups_cell.ups_selected_cell .ups_comment {
+        color: var(--ups-accent-fg, #fff);
+}
+
+/* Thumbnail wrapper — square box that the image is centered in. */
+div.ups_thumb {
+        width: var(--ups-img, 100px);
+        height: var(--ups-img, 100px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 4px;
+        background: var(--ups-bg-thumb, #fff);
+        border: 1px solid var(--ups-border-strong, #888);
+}
+
+img.ups_upic {
+        max-width: 100%;
+        max-height: 100%;
+        display: block;
+}
+
+img.ups_upic.ups_selected,
+div.ups_cell.ups_selected_cell img.ups_upic {
+        border-color: var(--ups-accent-dark, #333);
+}
+
+/* Keyword list + comment under each thumb. Truncate to one line
+   each so wide labels don't blow up the grid; full text is
+   exposed via title= attributes from the template. */
+div.ups_meta {
+        font-size: 11px;
+        line-height: 1.3;
+        text-align: center;
+        min-width: 0;
+}
+
+div.ups_kws {
+        font-weight: bold;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+}
+
+div.ups_comment {
+        color: var(--ups-text-muted, #555);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 1px;
+}
+
+div.ups_cell.ups_selected_cell .ups_comment {
+        color: var(--ups-accent-fg, #fff);
+        opacity: 0.85;
+}
+
+/* ----- Pagination bar ----- */
+div.ups_pagination {
+        flex: 0 0 auto;
+        padding: 6px 10px;
+        background: var(--ups-bg-pagination, #f4f4f4);
+        border-top: 1px solid var(--ups-border, #d0d0d0);
+        text-align: center;
+        font-size: 11px;
+}
+
+div.ups_pagination input[type=button] {
+        vertical-align: middle;
+        padding: 2px 10px;
+        border: 1px solid var(--ups-accent, #555);
+        background: var(--ups-bg-cell, #fafafa);
+        color: var(--ups-text, #000);
+        cursor: pointer;
+        font: inherit;
+}
+
+div.ups_pagination input[type=button]:hover:not([disabled]) {
+        background: var(--ups-accent, #555);
+        color: var(--ups-accent-fg, #fff);
+}
+
+div.ups_pagination input[type=button][disabled] {
+        opacity: 0.4;
+        cursor: not-allowed;
+}
+
+span.ups_pageinfo {
+        display: inline-block;
+        margin: 0 12px;
+        vertical-align: middle;
+        color: var(--ups-text-muted, #555);
+}
+
+/* ----- Bottom button row ----- */
+div.ups_closebuttonarea {
+        flex: 0 0 auto;
+        background: var(--ups-bg-toolbar, #ececec);
+        color: var(--ups-text, #000);
+        padding: 8px 10px;
+        border-top: 1px solid var(--ups-accent, #555);
+        position: relative;
+        text-align: left;
+}
+
+div.ups_closebuttonarea input {
+        vertical-align: middle;
+        padding: 4px 14px;
+        border: 1px solid var(--ups-accent, #555);
+        background: var(--ups-bg-cell, #fafafa);
+        color: var(--ups-text, #000);
+        cursor: pointer;
+        font: inherit;
+        font-weight: bold;
+}
+
+div.ups_closebuttonarea input:hover:not([disabled]) {
+        background: var(--ups-accent, #555);
+        color: var(--ups-accent-fg, #fff);
+}
+
+div.ups_closebuttonarea input[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+}
+
+/* The old <img>-button thumbnail-scaler in the bottom row was
+   replaced with a labeled "Size" dropdown in the top toolbar
+   (next to "Per page") so it doesn't compete with the CSS resize
+   handle in the bottom-right corner. The dropdown picks up the
+   same select-styling rules as Per page. */

@@ -1,0 +1,22 @@
+/* Rules shared by the two red-green color modes (colormode-deutan.css,
+ * colormode-protan.css). Their palettes only make colors easier to tell
+ * apart; these make sure no state is carried by color alone. */
+
+/* Form errors are flagged by red text, which reads as ordinary dark text
+ * with either deficiency. */
+html[data-ij-scheme] .formitemFlag,
+html[data-ij-scheme] .ij-inerr,
+html[data-ij-scheme] .notice { color: var(--cm-error); font-weight: bold; }
+html[data-ij-scheme] .formitemFlag::before,
+html[data-ij-scheme] .ij-inerr::before,
+html[data-ij-scheme] .notice::before { content: "\26A0\FE0E\00A0"; }
+
+/* The support board marks the request a reader has clicked with a
+ * background tint only. */
+html[data-ij-scheme] #IJ-sitepage .clicked { outline: 2px solid var(--cm-fg); outline-offset: -2px; }
+
+/* Visited and unvisited links differ in hue and lightness (the only
+ * properties :visited may change), and keep their underline so they
+ * never depend on color to stand out from body text. */
+html[data-ij-scheme] #IJ-sitepage-content a:link,
+html[data-ij-scheme] #IJ-sitepage-content a:visited { text-decoration: underline; }

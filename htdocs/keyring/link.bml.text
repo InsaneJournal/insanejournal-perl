@@ -1,0 +1,72 @@
+.title=Add a journal to your keyring
+
+.head=Add a journal
+.intro=Add a journal to your keyring. If a journal already uses your keyring's email address, you can add it here directly. Otherwise, enter its name and its own password, and we will email that journal to confirm.
+.howitworks=We ask for the journal's own password, so that having a keyring is never enough on its own to take over a journal -- and we ask for it before sending anything, so nobody can make mail arrive about a journal they know nothing about. The confirmation goes to that journal's current address.
+
+.warn.unverified=Confirm your keyring's email address before adding journals.
+
+.field.user=Journal name:
+.field.jpassword=That journal's password:
+.btn.send=Send confirmation
+
+.sent.head=Confirmation sent
+.sent.text=If <strong>[[user]]</strong> can be added, a confirmation email is on its way.
+.sent.where=It goes to that journal's current email address. The message has one link to confirm and one to refuse, and the request lapses on its own after a day if nobody answers.
+.sent.back=<a [[aopts]]>Back to your keyring</a>.
+
+.byname.head=Add any journal by name
+
+.candidates.head=Journals using your keyring's email
+.candidates.intro=These journals use your keyring's email address, or a plus-address of it. One whose only address is exactly your keyring's can be added straight away; the others need the journal's password and a confirmation email.
+.candidates.add=Add
+.candidates.addnow=Add now
+.candidates.instantnote=links immediately, no email needed
+.candidates.roundtripnote=needs its password
+.candidates.recentemail=cannot be added until [[date]]: its email address was changed recently
+
+.instant.head=Add [[user]] to your keyring now?
+.instant.explain=This journal's only recovery address is your keyring's own email, so your keyring can already recover it. Adding it now links it straight away, with no confirmation email.
+.instant.recovery=Once linked, this journal can no longer reset its password by email &mdash; recovery goes through your keyring instead. You can remove it from your keyring at any time, using either your keyring or the journal's own password, and email recovery comes back.
+.instant.password.label=Confirm with your keyring password:
+.instant.understand.label=I understand that recovery for this journal will move to my keyring.
+.instant.badpassword=That keyring password was not correct. Please try again.
+.instant.mustagree=Please tick the box to confirm you understand before continuing.
+.instant.btn=Link now
+.instant.cancel=Cancel
+.instant.done.head=[[user]] is on your keyring
+.instant.done.text=It was linked immediately. Recovery for it now goes through your keyring. A confirmation has been sent to its email address.
+
+.error.noname=Please enter a journal name.
+.error.cannot=That journal cannot be added right now.
+.error.recentemail=This journal's email address was changed recently, so it cannot be added yet. Try again in a couple of weeks.
+.error.mine=That journal is already on this keyring.
+.error.minepending=You have already asked to add this journal. We emailed that journal's address to confirm, and it will be added once the link in that email is clicked. Until then it is listed under "Waiting for a reply" on your keyring page.
+.error.taken=That journal is on another keyring. Remove it from that keyring first.
+.error.unverified=Confirm your keyring's email address first.
+.error.targetratelimit=That journal cannot be added right now.
+.error.stale=Your session expired before the form was submitted. Please try again.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.error.needlogin.head=Please sign in
+.error.needlogin.text=You need to <a [[aopts]]>sign in to your keyring</a> to see this page.
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.
+.instant.code.label=Confirm with a code from your authenticator (or a recovery code):
+.instant.badcode=That code was not right. Enter the current code from your authenticator, or a recovery code.
+.instant.oidc=Confirm it is you: <a [[aopts]]>sign in with [[provider]] again</a>, and you will come back here to finish.
+.error.badpassword=That journal name and password do not match.
+.stepup.email.send=Email me a code
+.stepup.email.sent=A code has been emailed to you. Enter it above.
+.stepup.email.notsent=A code could not be sent just now. Please wait a moment and try again.
+.stepup.code.label=Confirm with a code from your authenticator (or a recovery code):
+.stepup.label=Confirm with your keyring password:
+.stepup.oidc.note=You will be sent to [[provider]] to confirm it is you, and brought back here to finish.
+.stepup.oidc.done=Confirmed with [[provider]]. Press the button to finish.
+.stepup.passkey=You will be asked for your passkey when you press the button.
+.stepup.passkey.wait=Follow the prompt from your device...
+.stepup.passkey.unsupported=This browser cannot use passkeys. Use one that can, or enter a code below if you have an authenticator.
+.stepup.passkey.noscript=Confirming with a passkey needs JavaScript.
+.stepup.passkey.fail=That did not work. Press the button to try again, or enter a code below if you have an authenticator.
+.error.noemail=That journal has no email address, so there is nowhere to send the confirmation. Sign in to the journal, set an address on it, and try again.

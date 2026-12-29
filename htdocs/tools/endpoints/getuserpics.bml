@@ -1,0 +1,62 @@
+<?_code # -*-bml-*-
+{
+    use strict;
+    use vars qw(%GET);
+    use LJ::Auth;
+    use JSON;
+
+    my $err = sub {
+        my $msg = shift;
+        return LJ::json_encode({
+            'alert' => $msg,
+        });
+    };
+
+    # get user
+    my $u = LJ::get_remote()
+        or return $err->("Sorry, you must be logged in to use this feature.");
+
+    # Same disclosure as __rpc_userpics_list -- this is the older shape of the
+    # same list, and it is reachable under every vhost too.
+    return $err->("Invalid auth token")
+        unless LJ::Auth->check_ajax_auth_token($u, '/__rpc_userpicselect',
+                                               auth_token => $GET{auth_token});
+
+    # get userpics
+    my @userpics = LJ::Userpic->load_user_userpics($u);
+
+    my %upics = (); # info to return
+    $upics{pics} = {}; # upicid -> hashref of metadata
+
+    foreach my $upic (@userpics) {
+        next if $upic->inactive;
+
+        my $id = $upic->id;
+        $upics{pics}{$id} = {
+            url => $upic->url,
+            state => $upic->state,
+            width => $upic->width,
+            height => $upic->height,
+            comment => LJ::strip_html($upic->comment),
+            id => $id,
+            keywords => [ map { LJ::strip_html($_) } $upic->keywords],
+        };
+    }
+
+    # Sort ids so the user's default userpic appears first in the
+    # picker. The rest follow in picid order — newest pics last,
+    # which matches how the picker historically rendered them.
+    my $defaultpicid = $u->{defaultpicid} || 0;
+    my @sorted = sort {
+        my $a_def = ($defaultpicid && $a == $defaultpicid) ? 1 : 0;
+        my $b_def = ($defaultpicid && $b == $defaultpicid) ? 1 : 0;
+        $b_def <=> $a_def or $a <=> $b;
+    } keys %{$upics{pics}};
+    $upics{ids}          = \@sorted;
+    $upics{defaultPicid} = $defaultpicid + 0;
+
+    sleep 1 if $LJ::IS_DEV_SERVER;
+
+    return LJ::json_encode(\%upics);
+}
+_code?>

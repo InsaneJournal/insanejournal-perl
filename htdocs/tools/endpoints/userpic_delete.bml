@@ -1,0 +1,62 @@
+<?_code # -*-bml-*-
+{
+    use strict;
+    use JSON;
+
+    # Delete a single userpic. Mirrors what editpics.bml's bulk
+    # action:save flow does on a per-pic basis, but skips the
+    # round-trip through the form rebuild.
+    #
+    # POST body:
+    #   picid     int        which userpic to delete
+    #   authas    user       (optional) target user
+    #   lj_form_auth         CSRF token
+    #
+    # Response: { ok: 1 } or { ok: 0, error: "..." }
+
+    my $err = sub {
+        return LJ::json_encode({ ok => 0, error => $_[0] });
+    };
+
+    return $err->("Invalid form auth.") unless LJ::check_form_auth();
+
+    my $remote = LJ::get_remote()
+        or return $err->("You must be logged in.");
+
+    my $authas = $POST{authas} || $remote->user;
+    my $u = LJ::get_authas_user($authas)
+        or return $err->("Invalid authas user.");
+
+    my $picid = int($POST{picid} || 0);
+    return $err->("Missing picid.") unless $picid;
+
+    if ($LJ::DISABLE_MEDIA_UPLOADS) {
+        return $err->($ML{'.error.nomediauploads.delete'} ||
+                      "Picture deletion is currently disabled.");
+    }
+
+    my $up = LJ::Userpic->new($u, $picid)
+        or return $err->("Userpic not found.");
+    return $err->("Userpic doesn't belong to this user.")
+        unless $up->owner && $up->owner->{userid} == $u->{userid};
+
+    eval { $up->delete; };
+    if (my $e = $@) {
+        return $err->("Failed to delete userpic: $e");
+    }
+
+    # Freeing quota may let previously-inactive pics come back, same
+    # as the bulk delete loop in editpics_old.bml.
+    $u->activate_userpics;
+
+    # If they nuked their default, clear it on the user record so
+    # render paths stop emitting an img for a pic that no longer
+    # exists. update_user also kills the cached user object.
+    if ($u->{defaultpicid} && $u->{defaultpicid} == $picid) {
+        LJ::update_user($u, { defaultpicid => 0 });
+        $u->{defaultpicid} = 0;
+    }
+
+    return LJ::json_encode({ ok => 1 });
+}
+_code?>

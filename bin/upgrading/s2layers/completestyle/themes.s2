@@ -1,0 +1,53 @@
+#NEWLAYER: completestyle/basic-blackandwhite
+layerinfo "type" = "theme";
+layerinfo "name" = "Basic Black and White ";
+layerinfo "redist_uniq" = "completestyle/basic-blackandwhite";
+set base_theme = "basic-blackandwhite";
+
+#NEWLAYER: completestyle/basic-blue
+layerinfo "type" = "theme";
+layerinfo "name" = "Basic Blue";
+layerinfo "redist_uniq" = "completestyle/basic-blue";
+set base_theme = "basic-blue";
+
+#NEWLAYER: completestyle/basic-green
+layerinfo "type" = "theme";
+layerinfo "name" = "Basic Green";
+layerinfo "redist_uniq" = "completestyle/basic-green";
+set base_theme = "basic-green";
+
+#NEWLAYER: completestyle/basic-orange
+layerinfo "type" = "theme";
+layerinfo "name" = "Basic Orange ";
+layerinfo "redist_uniq" = "completestyle/basic-orange";
+set base_theme = "basic-orange";
+
+#NEWLAYER: completestyle/botanical
+layerinfo "type" = "theme";
+layerinfo "name" = "Botanical";
+layerinfo "redist_uniq" = "completestyle/botanical";
+set base_theme = "botanical";
+
+#NEWLAYER: completestyle/seaside
+layerinfo "type" = "theme";
+layerinfo "name" = "Seaside";
+layerinfo "redist_uniq" = "completestyle/seaside";
+set base_theme = "seaside";
+
+#NEWLAYER: completestyle/travel-dark
+layerinfo "type" = "theme";
+layerinfo "name" = "Travel Dark";
+layerinfo "redist_uniq" = "completestyle/travel-dark";
+set base_theme = "travel-dark";
+
+#NEWLAYER: completestyle/travel-light
+layerinfo "type" = "theme";
+layerinfo "name" = "Travel Light";
+layerinfo "redist_uniq" = "completestyle/travel-light";
+set base_theme = "travel-light";
+
+#NEWLAYER: completestyle/winter-red
+layerinfo "type" = "theme";
+layerinfo "name" = "Winter Red";
+layerinfo "redist_uniq" = "completestyle/winter-red";
+set base_theme = "winter-red";

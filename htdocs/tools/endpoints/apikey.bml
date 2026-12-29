@@ -1,0 +1,81 @@
+<?_code # -*-bml-*-
+{
+    use strict;
+    use vars qw(%POST);
+    use JSON;
+
+    BML::set_content_type('application/json; charset=utf-8');
+    BML::finish();
+    BML::noparse();
+
+    my $err = sub {
+        my $msg = shift;
+        return LJ::json_encode({ error => $msg });
+    };
+
+    my $remote = LJ::get_remote();
+    return $err->("not logged in") unless $remote;
+    return $err->("personal accounts only") unless $remote->is_person;
+
+    require LJ::API::Key;
+
+    my $action = $POST{action} || '';
+
+    # Form-auth on every mutation. List is read-only — but we still
+    # accept the same auth check there for symmetry.
+    return $err->("invalid form auth") unless LJ::check_form_auth();
+
+    my $key_to_view = sub {
+        my ($k) = @_;
+        return {
+            keyid        => $k->keyid + 0,
+            display_name => $k->display_name,
+            label        => $k->label,
+            created_at   => $k->created_at + 0,
+        };
+    };
+
+    if ( $action eq 'list' ) {
+        my $list = LJ::API::Key->get_keys_for_user($remote) || [];
+        return LJ::json_encode( {
+            keys => [ map { $key_to_view->($_) } @$list ],
+        } );
+    }
+
+    if ( $action eq 'create' ) {
+        my $label = $POST{label};
+        my $newkey = eval {
+            LJ::API::Key->new_for_user( $remote,
+                ( defined $label && length $label ? ( label => $label ) : () ) );
+        };
+        if ( $@ || !$newkey ) {
+            return $err->("Could not create key. Try again or contact support.");
+        }
+        return LJ::json_encode( {
+            ok          => 1,
+            keyid       => $newkey->keyid + 0,
+            keyhash     => $newkey->hash,
+            display_name=> $newkey->display_name,
+            label       => $newkey->label,
+            created_at  => $newkey->created_at + 0,
+        } );
+    }
+
+    if ( $action eq 'delete' ) {
+        my $keyid = $POST{keyid};
+        return $err->("missing keyid")
+            unless defined $keyid && $keyid =~ /^\d+$/;
+
+        my $key = LJ::API::Key->get_for_user_keyid( $remote, $keyid );
+        return $err->("no such key") unless $key;
+
+        my $rv = eval { $key->delete($remote) };
+        if ( $@ || !$rv ) {
+            return $err->("Could not delete key. Try again or contact support.");
+        }
+        return LJ::json_encode( { ok => 1, keyid => $keyid + 0 } );
+    }
+
+    return $err->("unknown action");
+}
+_code?>

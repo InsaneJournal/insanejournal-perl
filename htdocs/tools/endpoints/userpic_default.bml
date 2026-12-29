@@ -1,0 +1,49 @@
+<?_code # -*-bml-*-
+{
+    use strict;
+    use JSON;
+
+    # Make a userpic the default for the authas user.
+    #
+    # POST body:
+    #   picid     int        which userpic to promote
+    #   authas    user       (optional) target user
+    #   lj_form_auth         CSRF token
+    #
+    # Response: { ok: 1, defaultPicid: <int> } or { ok: 0, error: "..." }
+
+    my $err = sub {
+        return LJ::json_encode({ ok => 0, error => $_[0] });
+    };
+
+    return $err->("Invalid form auth.") unless LJ::check_form_auth();
+
+    my $remote = LJ::get_remote()
+        or return $err->("You must be logged in.");
+
+    my $authas = $POST{authas} || $remote->user;
+    my $u = LJ::get_authas_user($authas)
+        or return $err->("Invalid authas user.");
+
+    my $picid = int($POST{picid} || 0);
+    return $err->("Missing picid.") unless $picid;
+
+    my $up = LJ::Userpic->new($u, $picid)
+        or return $err->("Userpic not found.");
+    return $err->("Userpic doesn't belong to this user.")
+        unless $up->owner && $up->owner->{userid} == $u->{userid};
+
+    return $err->("Inactive userpics can't be made default.")
+        if $up->inactive;
+
+    eval { $up->make_default; };
+    if (my $e = $@) {
+        return $err->("Failed to set default: $e");
+    }
+
+    return LJ::json_encode({
+        ok           => 1,
+        defaultPicid => $picid + 0,
+    });
+}
+_code?>

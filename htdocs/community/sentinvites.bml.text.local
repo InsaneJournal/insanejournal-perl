@@ -1,0 +1,28 @@
+;; -*- coding: utf-8 -*-
+.date|staleness=1
+.date=Date Sent
+
+.error.notcomm|staleness=1
+.error.notcomm=[[user]] is not a community.
+
+.key.date|staleness=1
+.key.date=Date
+
+.key.sentby|staleness=1
+.key.sentby=Sent By
+
+.key.status|staleness=1
+.key.status=Status
+
+.none.body|staleness=1
+.none.body=No invites have been sent in the past 30 days.  If you wish to invite people to this community, please visit the <a [[aopts]]>Members page</a>.
+
+.none.title|staleness=1
+.none.title=No Invites Found
+
+.send|staleness=1
+.send=Send Invitations
+
+.title|staleness=1
+.title=Sent Invitations
+

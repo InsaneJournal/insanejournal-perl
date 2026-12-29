@@ -1,0 +1,390 @@
+;; -*- coding: utf-8 -*-
+.birthday.underage|staleness=1
+.birthday.underage=Users under the age of 14 cannot display their age on profiles.
+
+.birthday.year.opt|staleness=1
+.birthday.year.opt=year is optional
+
+.chat.aolim|staleness=1
+.chat.aolim=AOL IM
+
+.chat.gizmo|staleness=1
+.chat.gizmo=Gizmo Project
+
+.chat.googletalk|staleness=1
+.chat.googletalk=Google Talk
+
+.chat.icquin|staleness=1
+.chat.icquin=ICQ UIN
+
+.chat.jabber|staleness=1
+.chat.jabber=Jabber
+
+.chat.msnusername|staleness=1
+.chat.msnusername=MSN Username
+
+.chat.skype|staleness=1
+.chat.skype=Skype
+
+.chat.yahooid|staleness=1
+.chat.yahooid=Yahoo! ID
+
+.country.choose|staleness=1
+.country.choose=Pick a country
+
+.email.change|staleness=1
+.email.change=Change email
+
+.email.opt.both|staleness=1
+.email.opt.both=Both (primary email + LiveJournal email)
+
+.email.opt.dont|staleness=1
+.email.opt.dont=Don't display my email address
+
+.email.opt.lj|staleness=1
+.email.opt.lj=LiveJournal email only
+
+.email.opt.no_show|staleness=1
+.email.opt.no_show=Don't show email address
+
+.email.opt.prime|staleness=1
+.email.opt.prime=Primary email only
+
+.email.opt.show|staleness=1
+.email.opt.show=Show email address
+
+.error.bio.toolong|staleness=1
+.error.bio.toolong=Your user bio is too long.
+
+.error.day.notinmonth|staleness=1
+.error.day.notinmonth=Invalid day for that month.
+
+.error.day.outofrange|staleness=1
+.error.day.outofrange=Invalid birthday day.  Enter a day from 1-31.
+
+.error.email.lj_domain|staleness=1
+.error.email.lj_domain=You cannot enter an @[[domain]] email address. Enter your real address in that field. If you're a paid user, your [[user]]@[[domain]] address will forward to your real address. To choose which email address (or both) is displayed publicly, see the option below the "Show your Contact Information" option.
+
+.error.email.none|staleness=1
+.error.email.none=You must provide your email address
+
+.error.email.no_space|staleness=1
+.error.email.no_space=No spaces are allowed in an email address. If you're on AOL, remember that your Internet Email address is your screen name with all spaces removed, followed by <b>@aol.com</b>
+
+.error.invalidbio|staleness=1
+.error.invalidbio=Your stored bio contains invalid characters. You must visit the <a [[aopts]]><b>conversion page</b></a> to convert it to Unicode.
+
+.error.invalidname2|staleness=1
+.error.invalidname2=Your name contains invalid characters. You must visit the <a [[aopts]]><b>conversion page</b></a> to convert it to Unicode.
+
+.error.locale.country_ne_state|staleness=1
+.error.locale.country_ne_state=You specified United States as your country, but you typed in a non-US state in the "other state" field.
+
+.error.locale.invalid_country|staleness=1
+.error.locale.invalid_country=Somehow you selected an invalid country.
+
+.error.locale.state_ne_country|staleness=1
+.error.locale.state_ne_country=You specified a non-US country but selected a US state.
+
+.error.locale.zip_ne_state|staleness=1
+.error.locale.zip_ne_state=Your zip code does not match the state you specified. Either correct the information, or erase one or both of the state and zip code fields.
+
+.error.locale.zip_requires_us|staleness=1
+.error.locale.zip_requires_us=You entered a zip code but you did not select United States as your country. We only collect zip code information about people in the US. Please go back and remove the zip code or select United States as your country.
+
+.error.month.outofrange|staleness=1
+.error.month.outofrange=Invalid birthday month.  Enter a month from 1-12.  (Jan-Dec)
+
+.error.noname|staleness=1
+.error.noname=Your name is a required field.  At least provide your first name, or a nickname or handle.
+
+.error.txt.require.number|staleness=1
+.error.txt.require.number=If you're going to use text messaging, you must enter your phone number.
+
+.error.txt.require_provider|staleness=1
+.error.txt.require_provider=If you're going to use text messaging, you must select your service provider. If yours is not listed, please contact us with information about how your service's text messaging feature works so we can add support for it.
+
+.error.usermessaging|staleness=1
+.error.usermessaging=Invalid option for User Messaging.
+
+.error.year.notenoughdigits|staleness=1
+.error.year.notenoughdigits=Invalid birthday year.  Enter a 4-digit year.
+
+.error.year.outofrange|staleness=1
+.error.year.outofrange=Invalid birthday year.
+
+.fn.bio|staleness=1
+.fn.bio=Tell other users about yourself or your journal. If you want to display graphics, counters, or other HTML, you can enter it here.
+
+.fn.birthday|staleness=1
+.fn.birthday=Birthday
+
+.fn.city|staleness=1
+.fn.city=City
+
+.fn.contactinfo|staleness=1
+.fn.contactinfo=Who can view your contact info?
+
+.fn.country|staleness=1
+.fn.country=Country
+
+.fn.email|staleness=1
+.fn.email=Primary email
+
+.fn.emaildisplay|staleness=1
+.fn.emaildisplay=Display
+
+.fn.friendof|staleness=1
+.fn.friendof="Friend of" list
+
+.fn.gender|staleness=1
+.fn.gender=Gender
+
+.fn.imservices2|staleness=1
+.fn.imservices2=Instant Messaging
+
+.fn.link|staleness=1
+.fn.link=Link
+
+.fn.mutualfriends|staleness=1
+.fn.mutualfriends=Mutual friends
+
+.fn.name|staleness=1
+.fn.name=Name
+
+.fn.province|staleness=1
+.fn.province=or non-US State/province/territory
+
+.fn.schools|staleness=1
+.fn.schools=Schools
+
+.fn.servprov|staleness=1
+.fn.servprov=Service Provider
+
+.fn.sitename|staleness=1
+.fn.sitename=Name
+
+.fn.state|staleness=1
+.fn.state=State
+
+.fn.timezone|staleness=1
+.fn.timezone=Timezone
+
+.fn.txtmsg|staleness=1
+.fn.txtmsg=Allow text messaging from
+
+.fn.txtnum|staleness=1
+.fn.txtnum=Full phone number
+
+.fn.userpic|staleness=1
+.fn.userpic=Default userpic
+
+.fn.zip|staleness=1
+.fn.zip=ZIP Code
+
+.friendof|staleness=1
+.friendof=Show other users who have friended you, but you have not friended
+
+.gender.female|staleness=1
+.gender.female=Female
+
+.gender.male|staleness=1
+.gender.male=Male
+
+.gender.unspecified|staleness=1
+.gender.unspecified=(Unspecified)
+
+.intro1|staleness=1
+.intro1=Here's where you fill out your Profile page. You don't have to display all of your info to everyone - check out the options below. You may also want to edit your <a [[aopts1]]>comment settings</a> or your <a [[aopts2]]>viewing options</a>.
+
+.location|staleness=1
+.location=Show your location to
+
+.mutualfriends|staleness=1
+.mutualfriends=Show friends who have also friended you
+
+.name|staleness=1
+.name=Your name will be displayed on your Profile and in search results
+
+.optional|staleness=1
+.optional=Optional
+
+.save_button|staleness=1
+.save_button=Save Changes
+
+.schools|staleness=1
+.schools=Show your schools to
+
+.schools.manage|staleness=1
+.schools.manage=Manage schools
+
+.section.bio|staleness=1
+.section.bio=Bio
+
+.section.contact|staleness=1
+.section.contact=Contact Info
+
+.section.friends|staleness=1
+.section.friends=Friends
+
+.section.id|staleness=1
+.section.id=Identity
+
+.section.interests|staleness=1
+.section.interests=Interests
+
+.section.location|staleness=1
+.section.location=Location
+
+.section.textmsg|staleness=1
+.section.textmsg=Text Messaging
+
+.section.theme|staleness=1
+.section.theme=Community Theme
+
+.section.web|staleness=1
+.section.web=Web Page
+
+.security.visibility.everybody|staleness=1
+.security.visibility.everybody=Everybody
+
+.security.visibility.friends|staleness=1
+.security.visibility.friends=Friends only
+
+.security.visibility.nobody|staleness=1
+.security.visibility.nobody=Nobody
+
+.security.visibility.regusers|staleness=1
+.security.visibility.regusers=Registered Users
+
+.share.birthday|staleness=1
+.share.birthday=Show your Birthday to:
+
+.show.birthday|staleness=1
+.show.birthday=Birthday display options:
+
+.show.birthday.day|staleness=1
+.show.birthday.day=Display only the month and day
+
+.show.birthday.full|staleness=1
+.show.birthday.full=Display month, day, and year
+
+.show.birthday.nothing|staleness=1
+.show.birthday.nothing=Do not display
+
+.show.birthday.year|staleness=1
+.show.birthday.year=Display only the year
+
+.showljtalk|staleness=1
+.showljtalk=Do not show field?
+
+.state.us|staleness=1
+.state.us=US States
+
+.success.editpics|staleness=1
+.success.editpics=Manage your userpics
+
+.success.editprofile|staleness=1
+.success.editprofile=Edit your profile
+
+.success.gonext|staleness=1
+.success.gonext=What would you like to do next?
+
+.success.header|staleness=1
+.success.header=Success!
+
+.success.text|staleness=1
+.success.text=Your profile has been updated.
+
+.success.viewprofile|staleness=1
+.success.viewprofile=View your profile
+
+.theme|staleness=1
+.theme=Briefly describe the central focus of your community. This will be shown in interest searches.
+
+.timezone.select|staleness=1
+.timezone.select=(Select your timezone)
+
+.title|staleness=1
+.title=Edit Profile
+
+.txt.details|staleness=1
+.txt.details=(<a [[aopts]]>details</a>)
+
+.userpic|staleness=1
+.userpic=This is the image that will display on your Profile. It will also represent you in your entries and comments, unless you select a different one.
+
+.userpic.change|staleness=1
+.userpic.change=Change default userpic
+
+.userpic.none|staleness=1
+.userpic.none=no image uploaded
+
+.zip.usonly|staleness=1
+.zip.usonly=5 digit ZIP code; US residents only
+
+.fn.friends|staleness=1
+.fn.friends="Friends" list
+
+.friends|staleness=1
+.friends=Show the people you've friended on your profile
+
+.fn.members|staleness=1
+.fn.members="Members" list
+
+.members|staleness=1
+.members=Show this asylum's members on its profile
+
+.fn.lastupdated|staleness=1
+.fn.lastupdated=Last updated
+
+.lastupdated|staleness=1
+.lastupdated=Show when the journal was last updated
+
+.hiddenlists.note|staleness=1
+.hiddenlists.note=Anything you untick here is removed from the profile completely, not just collapsed: visitors don't see it, you don't see it on your own profile, and the friend-list pages and directory searches leave it out too. With your friends list hidden, mutual friends aren't listed separately either, since that would give part of it away.
+
+.section.details|staleness=1
+.section.details=What your profile shows
+
+.fn.memberof|staleness=1
+.fn.memberof=Asylums
+
+.memberof|staleness=1
+.memberof=Show the asylums you're a member of and the ones you can post to
+
+.memberof.comm|staleness=1
+.memberof.comm=Show who can post to this asylum
+
+.fn.commentcounts|staleness=1
+.fn.commentcounts=Comment counts
+
+.commentcounts|staleness=1
+.commentcounts=Show how many comments were posted and received
+
+.fn.activity|staleness=1
+.fn.activity=Activity stats
+
+.activity|staleness=1
+.activity=Show the date the journal was created, its number of entries and the clients used to post
+
+.fn.memories|staleness=1
+.fn.memories=Memories
+
+.memories|staleness=1
+.memories=Show the number of memories, and let others open the memories page
+
+.fn.supportpoints|staleness=1
+.fn.supportpoints=Support points
+
+.supportpoints|staleness=1
+.supportpoints=Show support points earned
+
+.fn.accounttype|staleness=1
+.fn.accounttype=Account type
+
+.accounttype|staleness=1
+.accounttype=Show the account type (for example Paid or Permanent)
+
+.details.note|staleness=1
+.details.note=Unticked sections are removed from the profile completely, for visitors and for you. With Memories unticked you can still use your own memories page.

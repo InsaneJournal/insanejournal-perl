@@ -1,0 +1,300 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::OIDC;
+    use LJ::MasterAccount::Throttle;
+    use LJ::MasterAccount::Login;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    # trans already refuses this host when the feature is off, so reaching here
+    # with it off means a routing change went wrong. Say so rather than
+    # rendering a form that cannot work.
+    unless (LJ::MasterAccount->enabled) {
+        $body = "<?h1 $ML{'.error.unavailable.head'} h1?><?p $ML{'.error.unavailable.text'} p?>";
+        return;
+    }
+
+    my ($cursess, $cookie_err) = LJ::MasterAccount::Session->current();
+
+    # A second cookie of this name cannot be deleted from this origin, so
+    # clearing it needs Clear-Site-Data, which takes the journal session with
+    # it. That is worth an explanation rather than a silent failure to log in.
+    if ($cookie_err && $cookie_err eq 'duplicate') {
+        my $r = eval { Apache2::RequestUtil->request };
+        $r->err_headers_out->add('Clear-Site-Data' => '"cookies"') if $r;
+        $body = "<?h1 $ML{'.error.duplicate.head'} h1?><?p $ML{'.error.duplicate.text'} p?>";
+        return;
+    }
+
+    if ($cursess) {
+        $body = "<?h1 $ML{'.alreadyin.head'} h1?><?p " .
+                BML::ml('.alreadyin.text', { aopts => "href='$LJ::MASTER_SITEROOT/keyring/index.bml'" }) .
+                " p?>";
+        return;
+    }
+
+    my $ip = LJ::get_remote_ip();
+    my @errors;
+
+    # A browser arriving with a verified-but-unlinked external identity (the
+    # OIDC "sign in to your keyring and link this" path) gets it attached to
+    # whatever keyring this sign-in establishes. The stash is a verified fact,
+    # not a credential -- it links only once control of a keyring is proven.
+    my $req = eval { Apache2::RequestUtil->request };
+    my $cookie_hdr = $req ? $req->headers_in->{'Cookie'} : undef;
+    my $link_stashed = sub {
+        my $masterid = shift or return;
+        my $h = LJ::MasterAccount::OIDC->link_handle_from_header($cookie_hdr);
+        LJ::MasterAccount::OIDC->consume_and_link($h, $masterid) if $h;
+    };
+    my $need_turnstile = LJ::MasterAccount::Throttle->check(0, $ip)->{turnstile} ? 1 : 0;
+
+    # The second-factor form, carrying the pending token and the remember
+    # choice from the first step so it survives into the session that is
+    # finally minted. $via is 'email' or 'totp'; for a keyring with both, TOTP
+    # is shown first with a button to switch to an emailed code.
+    my $render_2fa = sub {
+        my ($pending, $mode, $err, $via) = @_;
+        $via ||= ($mode eq 'E') ? 'email' : 'totp';
+
+        $body .= "<?h1 $ML{'.2fa.head'} h1?>";
+        $body .= "<?p " . ($via eq 'email' ? $ML{'.2fa.intro.email'} : $ML{'.2fa.intro'}) . " p?>";
+        $body .= "<?errorbar $err errorbar?>" if $err;
+
+        $body .= "<form method='post' action='login.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(pending => $pending, mode => $mode, via => $via,
+                                 remember => ($POST{remember} ? 1 : 0));
+        $body .= "<p><label for='code'>$ML{'.2fa.field.code'}</label> ";
+        $body .= "<input type='text' name='code' id='code' size='16' " .
+                 "inputmode='numeric' autocomplete='one-time-code' autofocus='autofocus' /></p>";
+
+        # Remember this browser so the second factor is not asked again on it.
+        $body .= "<p><label><input type='checkbox' name='trust' value='1' /> " .
+                 "$ML{'.2fa.trust'}</label></p>";
+
+        if ($via eq 'email') {
+            # resend submits the same form with send_email set, re-sending
+            # (rate limited) rather than verifying.
+            $body .= "<input type='submit' value='$ML{'.2fa.btn'}' /> ";
+            $body .= "<input type='submit' name='send_email' value='$ML{'.2fa.resend'}' />";
+        } else {
+            $body .= "<p><label><input type='checkbox' name='recovery' value='1' /> " .
+                     "$ML{'.2fa.field.recovery'}</label></p>";
+            $body .= "<input type='submit' value='$ML{'.2fa.btn'}' />";
+            # a both-factor keyring can fall back to email
+            $body .= " <input type='submit' name='want_email' value='$ML{'.2fa.useemail'}' />"
+                if $mode eq 'B';
+        }
+        $body .= "</form>";
+        return;
+    };
+
+    # The OIDC callback, when a 2FA-enrolled keyring signs in via a provider,
+    # redirects here to finish the second factor: a GET carrying the pending
+    # handle. Render the same code form the password path shows.
+    if (!LJ::did_post() && ($GET{stage} || '') eq '2fa' && length($GET{pending} || '')) {
+        my $info = LJ::MasterAccount::Login->pending_info($GET{pending});
+        if ($info) {
+            LJ::MasterAccount::Login->send_2fa_email($GET{pending}) if $info->{mode} eq 'E';
+            return $render_2fa->($GET{pending}, $info->{mode});
+        }
+        push @errors, $ML{'.2fa.error.expired'};
+    }
+
+    if (LJ::did_post() && length($POST{pending} || '')) {
+        my $mode = ($POST{mode} || '') =~ /\A[NETB]\z/ ? $POST{mode} : 'T';
+        if (!LJ::check_form_auth()) {
+            push @errors, $ML{'.error.stale'};
+        }
+        # Switch a both-factor login to email, or resend on the email form.
+        # Neither verifies; both just (re)send a code and redraw.
+        elsif ($POST{want_email} || $POST{send_email}) {
+            my $r = LJ::MasterAccount::Login->send_2fa_email($POST{pending});
+            my $err = $r->{ok} ? undef
+                    : ($r->{error} && $r->{error} eq 'ratelimited' ? $ML{'.2fa.error.sendrate'}
+                                                                   : $ML{'.2fa.error.expired'});
+            return $render_2fa->($POST{pending}, $mode, $err, 'email');
+        }
+        else {
+            my $via = ($POST{via} || '') eq 'email' ? 'email' : 'totp';
+            my $method = $via eq 'email' ? 'email'
+                       : ($POST{recovery} ? 'recovery' : 'totp');
+            my $res = LJ::MasterAccount::Login->attempt_2fa(
+                pending  => $POST{pending},
+                code     => LJ::trim($POST{code}),
+                method   => $method,
+                ip       => $ip,
+                remember => $POST{remember} ? 1 : 0,
+                trust    => $POST{trust} ? 1 : 0,
+            );
+            if ($res->{ok}) {
+                LJ::MasterAccount::Session->set_cookie($res->{session});
+                $link_stashed->($res->{session}{masterid});
+                return BML::redirect("$LJ::MASTER_SITEROOT/keyring/index.bml");
+            }
+            if ($res->{error} eq 'bad2fa') {
+                return $render_2fa->($res->{pending}, $res->{mode}, $ML{'.2fa.error.bad'}, $via);
+            }
+            push @errors, $ML{".2fa.error.$res->{error}"} || $ML{'.2fa.error.expired'};
+        }
+    }
+    elsif (LJ::did_post()) {
+        # The site's existing pre-auth CSRF token: bound to the uniq cookie
+        # when there is no session to bind to, which is exactly this case.
+        # The master-bound variant cannot be used here -- there is no master
+        # session yet, which is the point of the page.
+        my $turnstile_ok = 0;
+        if ($need_turnstile) {
+            my $res = LJ::Captcha::Turnstile->verify($ip, $POST{'cf-turnstile-response'});
+            $turnstile_ok = $res && $res->{is_valid} ? 1 : 0;
+        }
+
+        if (!LJ::check_form_auth()) {
+            push @errors, $ML{'.error.stale'};
+        } elsif ($need_turnstile && !$turnstile_ok) {
+            push @errors, $ML{'.error.turnstile'};
+        } else {
+            my $res = LJ::MasterAccount::Login->attempt(
+                email            => LJ::trim($POST{email}),
+                password         => $POST{password},
+                ip               => $ip,
+                remember         => $POST{remember} ? 1 : 0,
+                turnstile_solved => $turnstile_ok,
+            );
+
+            if ($res->{ok}) {
+                LJ::MasterAccount::Session->set_cookie($res->{session});
+                $link_stashed->($res->{session}{masterid});
+                my $dest = "$LJ::MASTER_SITEROOT/keyring/index.bml";
+                return BML::redirect($dest);
+            }
+
+            # Password right, second factor owed: hand off to the code form,
+            # carrying the pending token rather than a session. An email-only
+            # keyring needs a code in hand, so send the first one now.
+            if ($res->{need_2fa}) {
+                LJ::MasterAccount::Login->send_2fa_email($res->{pending})
+                    if $res->{mode} eq 'E';
+                return $render_2fa->($res->{pending}, $res->{mode});
+            }
+
+            # One message for a wrong password and for an address with no
+            # keyring. Distinguishing them would turn this form into a way to
+            # ask which addresses hold one.
+            if ($res->{error} eq 'throttled') {
+                push @errors, $ML{'.error.throttled'};
+            } elsif ($res->{error} eq 'turnstile') {
+                $need_turnstile = 1;
+                push @errors, $ML{'.error.turnstile'};
+            } else {
+                push @errors, $ML{'.error.badcreds'};
+            }
+        }
+    }
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?p $ML{'.intro'} p?>";
+    # Above the form, not below the provider buttons: someone who has never
+    # made a keyring reads top-down, and otherwise reaches the password
+    # fields first and tries their journal's details in them.
+    #
+    # The providers are named from what this site actually has configured
+    # rather than written into the sentence, so the sentence cannot fall out
+    # of step with the buttons below when one is added or removed.
+    my @prov_names = map { $ML{".provider.$_"} || ucfirst($_) }
+                     LJ::MasterAccount::OIDC->providers;
+    my $prov_list = @prov_names < 2 ? ($prov_names[0] // '')
+                  : join(", ", @prov_names[0 .. $#prov_names - 1]) .
+                    " " . $ML{'.provider.or'} . " " . $prov_names[-1];
+    $body .= "<?p " . BML::ml(($prov_list ? '.nokeyring' : '.nokeyring.emailonly'),
+        { aopts => "href='$LJ::MASTER_SITEROOT/keyring/create.bml'",
+          providers => $prov_list }) . " p?>";
+    # Last, and quiet. Recovery is loud and, on its release path,
+    # destructive, so it should be the thing found after everything else has
+    # failed rather than an alternative to remembering a password.
+    $body .= "<?p " . BML::ml('.forgot',
+        { aopts => "href='$LJ::MASTER_SITEROOT/keyring/forgot.bml'" }) . " " .
+        BML::ml('.lostkeyring',
+        { aopts => "href='$LJ::MASTER_SITEROOT/keyring/recover.bml'" }) . " p?>";
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+
+    $body .= "<form method='post' action='login.bml'>";
+    $body .= LJ::form_auth();
+    $body .= "<table summary='' class='keyring-login'>";
+    $body .= "<tr><td align='right'><label for='email'>$ML{'.field.email'}</label></td>";
+    $body .= "<td><input type='email' name='email' id='email' size='30' maxlength='255' " .
+             "autocomplete='username' value='" . LJ::ehtml($POST{email}) . "' /></td></tr>";
+    $body .= "<tr><td align='right'><label for='password'>$ML{'.field.password'}</label></td>";
+    $body .= "<td><input type='password' name='password' id='password' size='30' " .
+             "autocomplete='current-password' /></td></tr>";
+    $body .= "<tr><td></td><td><label><input type='checkbox' name='remember' value='1' " .
+             ($POST{remember} ? "checked='checked' " : "") . "/> $ML{'.field.remember'}</label></td></tr>";
+
+    if ($need_turnstile) {
+        # returns empty without a configured sitekey, so a misconfiguration
+        # shows a form that cannot be solved rather than one that silently
+        # lets everyone through -- the challenge is still required below.
+        $body .= "<tr><td></td><td>" . LJ::Captcha::Turnstile->get_html() . "</td></tr>";
+    }
+
+    $body .= "<tr><td></td><td><input type='submit' value='$ML{'.btn.login'}' /></td></tr>";
+    $body .= "</table></form>";
+    # A passkey sign-in: no username, the key says which keyring. Rendered
+    # hidden and revealed by script only where the browser can do it, so a
+    # browser that cannot never sees a button that does nothing.
+    my $ret_js = $GET{ret} || '';
+    $body .= "<div id='kr-pk-signin' hidden='hidden'>";
+    $body .= "<?p $ML{'.or'} p?>";
+    $body .= "<p><button type='button' id='kr-pk-login'>$ML{'.passkey.signin'}</button> " .
+             "<span id='kr-pk-login-status'></span></p></div>";
+    $body .= "<script src='$LJ::JSPREFIX/keyring-passkey.js'></script>";
+    $body .= "<script>(function(){" .
+      "var w=document.getElementById('kr-pk-signin'),b=document.getElementById('kr-pk-login')," .
+      "s=document.getElementById('kr-pk-login-status');" .
+      "if(!w||!b||!window.KeyringPasskey||!KeyringPasskey.supported())return;" .
+      "w.hidden=false;" .
+      "b.addEventListener('click',function(){b.disabled=true;" .
+        "s.textContent=" . _jsq($ML{'.passkey.wait'}) . ";" .
+        "var rem=document.querySelector('input[name=remember]');" .
+        "KeyringPasskey.authenticate({purpose:'login',remember:(rem&&rem.checked)?1:0," .
+          "ret:" . _jsq($ret_js) . "})" .
+        ".then(function(r){if(r&&r.ok&&r.redirect){location.href=r.redirect;}" .
+          "else{s.textContent=" . _jsq($ML{'.passkey.failed'}) . ";b.disabled=false;}})" .
+        ".catch(function(e){s.textContent=(e&&e.message==='cancelled')?" .
+          _jsq($ML{'.passkey.cancelled'}) . ":" . _jsq($ML{'.passkey.failed'}) . ";b.disabled=false;});" .
+      "});})();</script>";
+
+    my @provs = LJ::MasterAccount::OIDC->providers;
+    if (@provs) {
+        $body .= "<?p $ML{'.or'} p?>";
+        $body .= "<p class='keyring-oidc'>";
+        foreach my $pr (@provs) {
+            my $label = $ML{".provider.$pr"} || ucfirst($pr);
+            $body .= LJ::MasterAccount::OIDC->button_html(
+                provider => $pr,
+                href => "$LJ::MASTER_SITEROOT/keyring/oidc.bml?provider=" .
+                        LJ::eurl($pr) . "&ret=" . LJ::eurl($GET{ret} || ''),
+                label => BML::ml('.provider.signin', { provider => $label }));
+        }
+        $body .= "</p>";
+    }
+
+    return;
+
+    sub _jsq { my $v = shift; $v = '' unless defined $v;
+               $v =~ s/\\/\\\\/g; $v =~ s/'/\\'/g; $v =~ s/</\\x3c/g; $v =~ s/\n/\\n/g; "'$v'" }
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

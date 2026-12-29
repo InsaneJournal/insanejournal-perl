@@ -1,0 +1,154 @@
+<?page
+title=>Manage Rename Links
+body<=
+
+<?_code
+{
+    use strict;
+    use vars qw(%GET %POST %FORM);
+
+    my $remote = LJ::get_remote();
+    return "<?needlogin?>" unless $remote;
+
+    # Which account are we managing? authas lets a maintainer pick a
+    # community they control (or any of their own journals).
+    my $authas = $FORM{'authas'} || $remote->{'user'};
+    my $u = LJ::get_authas_user($authas);
+    return LJ::bad_input("You do not have access to manage rename links for that account.")
+        unless $u;
+
+    my $ret = '';
+
+    # authas switcher
+    $ret .= "<form method='get' action='manage.bml'>\n";
+    $ret .= LJ::make_authas_select($remote, { 'authas' => $authas }) . "\n";
+    $ret .= "</form>\n\n";
+
+    my $self_url = "manage.bml?authas=" . LJ::eurl($u->{'user'});
+
+    # --- helper: render the list of inbound forwards ------------------------
+    my $list_page = sub {
+        my $msg = shift;
+        my $out = '';
+        $out .= "<?p $msg p?>" if $msg;
+
+        $out .= "<?p A username here means an old name that was renamed into "
+              . LJ::ljuser($u->{'user'}) . " with forwarding left switched on, so it "
+              . "still redirects to this account. Breaking a link marks that old "
+              . "username as <b>deleted</b> &mdash; exactly as if you had chosen not "
+              . "to forward when you renamed. p?>";
+
+        my @links = $u->rename_links_in;
+
+        unless (@links) {
+            $out .= "<?p <b>No usernames are currently forwarding to "
+                  . LJ::ljuser($u->{'user'}) . ".</b> p?>";
+            return $out;
+        }
+
+        $out .= "<table border='0' cellpadding='4' cellspacing='0'>";
+        $out .= "<tr><th align='left'>Forwarding username</th><th></th></tr>";
+        foreach my $from (@links) {
+            # no_follow: $from is a redirect account (journaltype 'R'); without
+            # this, LJ::ljuser traverses renamedto and renders THIS account's
+            # name instead of the old forwarding name we want to show.
+            $out .= "<tr><td>" . LJ::ljuser($from, { 'no_follow' => 1 }) . "</td>";
+            $out .= "<td><a href='$self_url&amp;breakfrom=" . LJ::eurl($from)
+                  . "'>Break this link&hellip;</a></td></tr>";
+        }
+        $out .= "</table>";
+        return $out;
+    };
+
+    # --- helper: confirmation page before breaking a link -------------------
+    my $confirm_page = sub {
+        my ($from, $err) = @_;
+
+        my $fu = LJ::load_user($from);
+        LJ::load_user_props($fu, "renamedto") if $fu;
+
+        # only offer to break a link that genuinely points at $u right now
+        unless ($fu && $fu->statusvis eq 'R' && $fu->{'renamedto'}
+                && lc $fu->{'renamedto'} eq lc $u->{'user'}) {
+            return $list_page->("<b>" . LJ::ehtml($from) . "</b> is not forwarding to "
+                                . LJ::ljuser($u->{'user'}) . ".");
+        }
+
+        my $out = '';
+        $out .= "<?h1 Break rename link h1?>";
+        $out .= "<?p You are about to break the forwarding link from "
+              . LJ::ljuser($fu->{'user'}, { 'no_follow' => 1 }) . " to "
+              . LJ::ljuser($u->{'user'}) . ". p?>";
+
+        $out .= "<?p <b>This is permanent and cannot be undone.</b> The username "
+              . LJ::ljuser($fu->{'user'}, { 'no_follow' => 1 }) . " will be marked deleted, just as if the "
+              . "link had never been created. It will stop redirecting here, and you "
+              . "will <b>not</b> be able to restore the link or recover the old "
+              . "username afterwards. p?>";
+
+        $out .= "<br /><font color='<?hotcolor?>'><b>" . LJ::ehtml($err) . "</b></font>"
+            if $err;
+
+        $out .= "<form method='post' action='manage.bml'>";
+        $out .= LJ::form_auth();
+        $out .= LJ::html_hidden("authas"   => $u->{'user'},
+                                "breakfrom" => $fu->{'user'});
+        $out .= "<?p To confirm, type <b>BREAK</b> in the box below: p?>";
+        $out .= LJ::html_text({ 'name' => 'confirm', 'size' => 10, 'maxlength' => 5 }) . " ";
+        $out .= LJ::html_submit("Break this link permanently");
+        $out .= " <a href='$self_url'>Cancel</a>";
+        $out .= "</form>";
+        return $out;
+    };
+
+    # --- stage 3: a confirmation was submitted ------------------------------
+    if (LJ::did_post() && exists $FORM{'confirm'}) {
+        my $from = $FORM{'breakfrom'};
+
+        return $ret . $confirm_page->($from, "Your session expired or the form was invalid. Please try again.")
+            unless LJ::check_form_auth();
+
+        return $ret . $confirm_page->($from, "You must type BREAK exactly to confirm.")
+            unless $FORM{'confirm'} eq 'BREAK';
+
+        my $fu = LJ::load_user($from)
+            or return $ret . $list_page->("That username no longer exists.");
+
+        my $err;
+        unless ($fu->break_rename_link( expect_dest => $u->{'user'}, errref => \$err )) {
+            return $ret . $list_page->(LJ::ehtml($err));
+        }
+
+        LJ::statushistory_add($fu, $remote, "rename_link",
+                              "Broke rename forward to " . $u->{'user'}
+                              . " via /rename/manage.bml; marked deleted.");
+
+        return "<?h1 Link broken h1?>"
+             . "<?p The forwarding link from <b>" . LJ::ehtml($fu->{'user'})
+             . "</b> to " . LJ::ljuser($u->{'user'}) . " has been broken, and "
+             . "<b>" . LJ::ehtml($fu->{'user'}) . "</b> is now deleted. p?>"
+             . "<?p <b>One thing to know:</b> if you visit <b>" . LJ::ehtml($fu->{'user'})
+             . "</b> and it still sends you to " . LJ::ljuser($u->{'user'}) . ", that is "
+             . "your <b>own web browser</b> remembering the old forward &mdash; not the "
+             . "site. Forwards are sent as a &ldquo;permanent redirect,&rdquo; which "
+             . "browsers cache and reuse without re-checking. The link really is broken "
+             . "for everyone. p?>"
+             . "<?p To see the change yourself, open <b>" . LJ::ehtml($fu->{'user'})
+             . "</b> in a <b>private / incognito window</b>, or add <b>?x=1</b> to the "
+             . "end of the address. A normal refresh (even a hard refresh) often will "
+             . "<b>not</b> clear it, because your browser follows the remembered redirect "
+             . "before it ever contacts the site. p?>"
+             . "<?p <a href='$self_url'>Back to rename links</a> p?>";
+    }
+
+    # --- stage 2: show the confirmation page --------------------------------
+    return $ret . $confirm_page->($FORM{'breakfrom'})
+        if $FORM{'breakfrom'};
+
+    # --- stage 1: list inbound forwards -------------------------------------
+    return $ret . $list_page->();
+}
+_code?>
+
+<=body
+page?>

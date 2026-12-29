@@ -1,0 +1,43 @@
+.title=Create a keyring
+
+.head=Create a keyring
+.intro=A keyring holds your journal accounts and lets you move between them without logging out and back in.
+.intro.separate=It is a separate account with its own email address and password. Your journals keep their own passwords, and nothing changes for them until you add one.
+
+.field.email=Email address:
+.field.email.note=Used to sign in, and to confirm changes. It can be the same address one of your journals uses.
+.field.password=Password:
+.field.password2=Password again:
+.btn.create=Create keyring
+
+.error.noemail=Please enter an email address.
+.error.bademail=That does not look like a valid email address.
+.error.nopassword=Please choose a password.
+.error.shortpassword=Please use a password of at least 8 characters.
+.error.mismatch=The two passwords do not match.
+.error.cannotcreate=That keyring could not be created. If you already have one for this address, sign in instead.
+.error.stale=Your session expired before the form was submitted. Please try again.
+
+.done.head=Your keyring is made
+.phrase.intro=This is your recovery phrase. If you ever lose every way of signing in to the keyring, support will ask you for it.
+.phrase.keep=Write it down and keep it somewhere safe. It is not shown again, and it cannot be looked up.
+.done.text=We have sent a confirmation link to <strong>[[email]]</strong>. Confirming it lets you start adding journals.
+.done.next=You can <a [[aopts]]>sign in</a> now, but you will not be able to add journals until the address is confirmed.
+.done.text.confirmed=<strong>[[email]]</strong> is already confirmed, because you signed up with it at your provider. There is no email to wait for.
+.done.next.confirmed=<a [[aopts]]>Sign in</a> to start adding your journals.
+
+.alreadyin.head=You are already signed in
+.alreadyin.text=You are signed in to a keyring. <a [[aopts]]>Go to your keyring</a>.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.withprovider=You signed in with [[provider]], so you do not need a password. Set one anyway if you would like a second way in.
+.orprovider=Or start with an account you already have:
+.oidc.start=Continue with [[provider]]
+.nopassword.provider=You will sign in with [[provider]], so this keyring has no password. You can add one later from its Security page.
+.exists.head=That address already has a keyring
+.exists.text=[[email]] is already on a keyring here. Nothing has been changed.
+.exists.signin=<a [[aopts]]>Sign in to it</a>, and you can add this sign-in method from your keyring page so it works next time.
+.provider.google=Google
+.provider.microsoft=Microsoft
+.provider.apple=Apple

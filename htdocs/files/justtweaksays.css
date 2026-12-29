@@ -1,0 +1,18 @@
+/* Just Tweak Says -- extra sheet to remove logo and add Tweak Says */
+
+
+#IJ-sitepage-tweak #tweak-pic { display: none; }
+#IJ-sitepage-tweak #tweak-pic img { display: none; } /* to take out the transparent image */
+
+#IJ-sitepage-tweak #journal-title { margin-left: 30px; }
+
+#IJ-sitepage-tweak #tweak-says {display: block;
+	margin-left: 30px;
+	font-size: small; } 
+	
+	#tweak-says a, #tweak-says a:visited { color: #000;
+		font-weight: bold;
+		text-decoration: none; }
+	
+	#tweak-says p {margin: 10px 0 0 0;
+		padding: 0; }

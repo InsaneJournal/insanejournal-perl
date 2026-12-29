@@ -1,0 +1,11 @@
+.git
+.github
+docker-compose*.yml
+docker/ljconfig.pl
+docker/*.local.*
+cgi-bin/ljconfig.pl
+htdocs/userpics
+temp
+var
+Inline
+.env

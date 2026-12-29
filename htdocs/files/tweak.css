@@ -1,0 +1,95 @@
+ body {
+        background-color: #EAEAEA;
+        color: #000000;
+        font-family: Arial;
+        font-size: 12px;
+  }
+  table {
+        font-family: Arial;
+        font-size: 12px;
+  }
+  table.head {
+        background-color: #f0f0f0;
+        font-family: Arial;
+        font-size: 10px;
+        border-color: black;
+        border-width: 1px;
+        border-style: solid
+  }
+  table.menu {
+        background-color: #FEC46D;
+        font-family: Arial;
+        font-size: 12px;
+        border-color: black;
+        border-width: 1px; 
+        border-style: solid;
+  }
+  table.body {
+        border-style: dashed;
+        border-width: 1px;
+        border-color: #000000;
+        text-align: left
+  }
+  a {
+        color: #222222
+    }
+
+  a:visited {
+        color: #444444
+  }
+
+  a:active {
+        color: #FF0000
+  }
+  a.ljuser {
+        font-size: 12px;
+        font-weight: bold;
+        color: #FE7300
+  }
+  a.ljuser:visited {
+        font-size: 12px;
+        font-weight: bold;
+        color: #FE7300
+  }
+
+  a.tweak {
+        color: #000000;
+        white-space: nowrap;
+        font-family: Arial;
+        font-size: 14px;
+        text-decoration: none;
+        font-weight: bold
+  }
+
+  a.tweak:visited {
+        color: #000000;
+        white-space: nowrap;
+        text-decoration: none;
+        font-family: Arial;
+        font-size: 12px;
+        font-weight: bold
+  }
+
+  a.tweak:active {
+        color: #000000;
+        white-space: nowrap;
+        text-decoration: none;
+        font-family: Arial;
+        font-size: 12px;
+        font-weight: bold
+  }
+
+/* UserpicSelect modal palette — light tweak yellow. */
+:root {
+    --ups-accent:        #FEC46D;
+    --ups-accent-dark:   #d49a40;
+    --ups-accent-fg:     #000;
+    --ups-bg-toolbar:    #f0f0f0;
+    --ups-bg-pagination: #e8e8e8;
+    --ups-bg-status:     #f7f7f7;
+    --ups-bg-grid:       #fff;
+    --ups-bg-cell:       #fafafa;
+    --ups-bg-cell-hover: #fff5e0;
+    --ups-border:        #d4d4d4;
+    --ups-text-muted:    #555;
+}

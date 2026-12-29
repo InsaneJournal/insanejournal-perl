@@ -1,0 +1,22 @@
+;; -*- coding: utf-8 -*-
+.error.nofeeds|staleness=1
+.error.nofeeds=<b>Error:</b> No syndicated feeds have been updated in the past 24 hours.
+
+.feeddesc|staleness=1
+.feeddesc=Feed Description
+
+.feedurl|staleness=1
+.feedurl=Feed URL
+
+.numreaders|staleness=1
+.numreaders=Number of readers
+
+.title|staleness=1
+.title=Syndicated Feeds
+
+.username|staleness=1
+.username=Username
+
+.xml_icon.alt|staleness=1
+.xml_icon.alt=[View Raw Feed]
+

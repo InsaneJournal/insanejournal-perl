@@ -1,0 +1,113 @@
+
+  body {
+        background-color: #f0f0f0;
+        color: #000000
+  }
+        
+  a {
+        color: #222222   
+    }
+   
+  a:visited {
+        color: #444444
+  }
+        
+  a:active {
+        color: #FF0000
+  }
+        
+  a.ljuser {
+        font-weight: bold;
+        color: #FE7300
+  }
+
+  a.ljuser:visited {
+        font-weight: bold;
+        color: #FE7300
+  }
+
+  a.tweak {
+        color: #000000;
+        text-decoration: none;
+        font-weight: bold
+  }
+
+  a.tweak:visited {
+        color: #000000;
+        text-decoration: none;
+        font-weight: bold
+  }
+
+  a.tweak:active {
+        color: #000000;
+        text-decoration: none;
+        font-weight: bold
+  }
+  table.banner {
+        background-color: #DDDDDD;
+        color: #000000
+  } 
+  td.head {
+        color: #FFFFFF; 
+        background-color: #FEC46D
+  }
+
+  td.head:hover {
+        background-color: #DDDDDD
+  }
+
+  td.body {
+        background-color: #DDDDDD
+  }
+
+  td.highlight {
+        background-color: #FEC46D
+  }
+    
+  table.body {
+        border-style: dashed;
+        border-width: 1px;
+        border-color: #000000;
+        text-align: left
+  }
+
+  b.nav2 {
+        color: #000000;
+        font-weight:bold;
+        white-space: nowrap
+  }
+    
+  a.nav2 {
+        color: #000000;
+        white-sapce: nowrap;
+        text-decoration:none
+  }
+
+  a.nav2:visited {
+        color: #000000;
+        white-sapce: nowrap;
+        text-decoration:none
+  }
+        
+  a.nav2:hover
+        color: #878787;
+        white-sapce: nowrap;
+        text-decoration:none;
+        font-stretch:wider;
+        font-weight:bold
+  }
+
+/* UserpicSelect modal palette — see stc/ups.css. */
+:root {
+    --ups-accent:        #FE7300;
+    --ups-accent-dark:   #c25700;
+    --ups-accent-fg:     #fff;
+    --ups-bg-toolbar:    #e8e8e8;
+    --ups-bg-pagination: #ddd;
+    --ups-bg-status:     #f0f0f0;
+    --ups-bg-grid:       #fff;
+    --ups-bg-cell:       #f7f7f7;
+    --ups-bg-cell-hover: #ededed;
+    --ups-border:        #c8c8c8;
+    --ups-text-muted:    #444;
+}

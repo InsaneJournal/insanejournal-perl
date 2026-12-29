@@ -1,0 +1,34 @@
+;; -*- coding: utf-8 -*-
+.edit.action|staleness=1
+.edit.action=Action:
+
+.edit.delete|staleness=1
+.edit.delete=Delete this style!
+
+.edit.easy|staleness=1
+.edit.easy=Edit in Easy Mode
+
+.edit.head|staleness=1
+.edit.head=You own the following styles.  Choose which one you want to modify.
+
+.edit.nostyle|staleness=1
+.edit.nostyle=no styles
+
+.edit.raw|staleness=1
+.edit.raw=Edit in Raw Mode (Old)
+
+.edit.submit|staleness=1
+.edit.submit=Proceed
+
+.edit.text2|staleness=1
+.edit.text2=Pick a style:
+
+.editstyle.head|staleness=1
+.editstyle.head=Edit which style?
+
+.editstyle.text2|staleness=1
+.editstyle.text2=After you <a [[aopts]]><b>create a style</b></a>, you can edit it here.  To read more about the style system, go <a [[aopts2]]>here</a>.
+
+.title|staleness=1
+.title=Edit Style
+

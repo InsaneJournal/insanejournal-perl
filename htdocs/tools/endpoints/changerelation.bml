@@ -1,0 +1,117 @@
+<?_code # -*-bml-*-
+{
+    use strict;
+    use vars qw(%POST);
+    use LJ::Auth;
+    use JSON;
+
+    my $err = sub {
+        my $msg = shift;
+        return LJ::json_encode({
+            error => "Error: $msg",
+        });
+    };
+
+    # get user
+    my $remote = LJ::get_remote()
+        or return $err->("Sorry, you must be logged in to use this feature.");
+
+    # check auth token
+    return $err->("Invalid auth token") unless LJ::Auth->check_ajax_auth_token($remote, '/__rpc_changerelation', %POST);
+
+    my $target = $POST{target} or return $err->("No target specified");
+    my $action = $POST{action} or return $err->("No action specified");
+
+    my $targetu = LJ::load_user($target) or return $err->("Invalid user $target");
+
+    my $success = 0;
+
+    my %ret = ();
+
+    if ($action eq 'addFriend') {
+        my $errmsg = "";
+        return $err->($errmsg)
+            unless $remote->can_add_friends(\$errmsg);
+
+        $success = $remote->friend_and_watch($targetu);
+    } elsif ($action eq 'removeFriend') {
+        $success = $remote->remove_friend($targetu);
+    } elsif ($action eq 'join') {
+        return $err->("Not a community") unless $targetu->is_comm;
+
+        my $ci = LJ::get_community_row($targetu);
+
+        # get maintainers
+        my $maintainers = LJ::load_rel_user($targetu->{userid}, 'A') || [];
+        my %userhash;
+        LJ::load_userids_multiple([ map { $_, \$userhash{$_} }
+                                    @$maintainers ]);
+        my @maints = map { LJ::ljuser($_) } values %userhash;
+
+        if ($ci->{membership} eq 'closed') {
+            $ret{note} = BML::ml('/community/join.bml.error.closed', { admins => join(', ', @maints) });
+        } elsif ($ci->{membership} ne 'open') {
+            # submit request
+            LJ::comm_join_request($targetu, $remote);
+
+              $ret{note} = BML::ml('/community/join.bml.reqsubmitted.body') .
+                  join(', ', @maints);
+          } else {
+              my $joined = LJ::join_community($remote, $targetu);
+              $ret{note} = LJ::last_error() unless $joined;
+              $success = $joined;
+          }
+    } elsif ($action eq 'leave') {
+        return $err->("Not a community") unless $targetu->is_comm;
+
+        # error if we're a maintainer and there are no others
+        my $maintids = LJ::load_rel_user($targetu->{userid}, 'A');
+        my $ismaint     = grep { $_ == $remote->{userid} } @$maintids;
+        my $othermaints = grep { $_ != $remote->{userid} } @$maintids;
+        return $err->(BML::ml('/community/leave.bml.label.lastmaintainer')) if $ismaint && !$othermaints;
+
+        $success = LJ::leave_community($remote, $targetu);
+    } elsif ($action eq 'ban') {
+        return $err->("You can't ban yourself.")
+            if LJ::u_equals($remote, $targetu);
+
+        my $banlist = $remote->banned_userids;
+        return $err->("You have reached the maximum number of bans. Unban someone and try again.")
+            if scalar(@$banlist) >= ($LJ::MAX_BANS || 5000);
+
+        $success = $remote->ban_user($targetu);
+    } elsif ($action eq 'unban') {
+        $success = $remote->unban_user($targetu);
+    } else {
+        return $err->("Invalid action $action");
+    }
+
+    sleep 1 if $LJ::IS_DEV_SERVER;
+
+    # we (maybe) just changed the relation. we don't want to return stale
+    # relation status, so force is_friend to use the master
+    local $LJ::_PRAGMA_FORCE_MASTER = 1;
+
+    # LJ::set_rel / LJ::clear_rel update memcache but not %LJ::REQ_CACHE_REL,
+    # so re-reading the edge we just wrote can come back stale within this
+    # request. For the ban actions we already know the answer -- derive it
+    # rather than asking.
+    my $is_banned;
+    if ($action eq 'ban') {
+        $is_banned = $success ? 1 : 0;
+    } elsif ($action eq 'unban') {
+        $is_banned = $success ? 0 : 1;
+    } else {
+        $is_banned = LJ::is_banned($targetu, $remote) ? 1 : 0;
+    }
+
+    return LJ::json_encode({
+        success   => $success,
+        is_friend => LJ::is_friend($remote, $targetu),
+        is_member => LJ::is_friend($targetu, $remote),
+        is_banned => $is_banned,
+        %ret,
+    });
+}
+
+_code?>

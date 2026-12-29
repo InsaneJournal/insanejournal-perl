@@ -1,0 +1,231 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::Recovery;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    unless (LJ::MasterAccount->enabled) {
+        $body .= "<?h1 $ML{'.error.unavailable.head'} h1?><?p $ML{'.error.unavailable.text'} p?>";
+        return;
+    }
+
+    my $r = eval { Apache2::RequestUtil->request };
+    my $ip = $r ? LJ::get_remote_ip() : undef;
+    my $mode = $GET{mode} || $POST{mode} || '';
+    my $aaid = $GET{a} || $POST{a};
+    my $code = $GET{c} || $POST{c};
+    my @errors;
+
+    # --- the veto ------------------------------------------------------------
+    # In the request mail, and the easiest thing here to do: no session, no
+    # password. Someone who did not ask for this must be able to stop it
+    # without first proving anything. It acts only on a POST from the button
+    # below, never on the GET: mail scanners and link previewers open every
+    # link in a message, and one that cancelled on GET would kill recovery for
+    # everyone behind such a scanner, silently.
+    if ($mode eq 'cancel') {
+        if (LJ::did_post()) {
+            push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+            unless (@errors) {
+                my ($ok) = LJ::MasterAccount::Recovery->cancel($aaid, $code);
+                $body .= "<?h1 " . ($ok ? $ML{'.cancel.done.head'} : $ML{'.cancel.bad.head'}) . " h1?>";
+                $body .= "<?p " . ($ok ? $ML{'.cancel.done.text'} : $ML{'.cancel.bad.text'}) . " p?>";
+                return;
+            }
+        }
+        $body .= "<?h1 $ML{'.cancel.confirm.head'} h1?>";
+        $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+        $body .= "<?p $ML{'.cancel.confirm.text'} p?>";
+        $body .= "<form method='post' action='recover.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(mode => 'cancel', a => $aaid, c => $code);
+        $body .= "<input type='submit' value='$ML{'.btn.cancel'}' />";
+        $body .= "</form>";
+        return;
+    }
+
+    # --- completing a request ------------------------------------------------
+    if ($aaid && $code) {
+        my $rec = LJ::MasterAccount::Recovery->peek($aaid, $code);
+        unless ($rec) {
+            $body .= "<?h1 $ML{'.bad.head'} h1?><?p $ML{'.bad.text'} p?>";
+            return;
+        }
+
+        my $req = $rec->{mode} eq 'K'
+            ? LJ::MasterAccount::Recovery->keep_requirements($rec->{masterid}) : undef;
+
+        # A keyring whose second factor is emailed codes has nowhere else to
+        # get one: there is no sign-in in progress to send it. The mailbox is
+        # the one this request was sent to, so this asks for nothing more.
+        require LJ::MasterAccount::TwoFactor;
+        my $can_email = $req && $req->{twofa}
+            && LJ::MasterAccount::TwoFactor->email_factor_on($rec->{masterid});
+        my $notice;
+
+        if (LJ::did_post() && $POST{sendcode}) {
+            push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+            if (!@errors && $can_email) {
+                my ($sent, $why) = LJ::MasterAccount::TwoFactor->send_email_code($rec->{masterid});
+                if ($sent) { $notice = $ML{'.keep.code.sent'} }
+                else { push @errors, ($why && $why eq 'ratelimited')
+                                     ? $ML{'.keep.code.ratelimited'} : $ML{'.error.generic'} }
+            }
+        }
+        elsif (LJ::did_post()) {
+            push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+            unless (@errors) {
+                my @journals;
+                if ($req && $req->{journals}) {
+                    foreach my $i (1 .. $req->{journals}) {
+                        push @journals, { user => $POST{"juser$i"}, password => $POST{"jpass$i"} };
+                    }
+                }
+                my ($ok, $why, %e) = LJ::MasterAccount::Recovery->complete(
+                    $aaid, $code,
+                    phrase   => $POST{phrase},
+                    code     => $POST{twofa},
+                    password => $POST{password1},
+                    journals => \@journals);
+                if ($ok) {
+                    if ($why->{mode} eq 'R') {
+                        $body .= "<?h1 $ML{'.done.release.head'} h1?>";
+                        $body .= "<?p " . BML::ml('.done.release.text',
+                            { count => $why->{released} }) . " p?>";
+                        $body .= "<?p " . BML::ml('.done.release.next',
+                            { aopts => "href='$LJ::SITEROOT/lostinfo.bml'" }) . " p?>";
+                        $body .= "<?p $ML{'.done.release.told'} p?>";
+                    } else {
+                        $body .= "<?h1 $ML{'.done.keep.head'} h1?>";
+                        $body .= "<?p $ML{'.done.keep.text'} p?>";
+                        if ($why->{phrase}) {
+                            $body .= "<?p $ML{'.done.keep.phrase'} p?>";
+                            $body .= "<p class='keyring-phrase'><code>" .
+                                     LJ::ehtml($why->{phrase}) . "</code></p>";
+                        }
+                        $body .= "<?p " . BML::ml('.done.keep.detach',
+                            { count => $why->{offered},
+                              days => int(($LJ::MASTER_LINK_COOLOFF || 7*86400) / 86400) }) . " p?>"
+                            if $why->{offered};
+                        $body .= "<?p " . BML::ml('.done.keep.next',
+                            { aopts => "href='$LJ::MASTER_SITEROOT/keyring/login.bml'" }) . " p?>";
+                    }
+                    return;
+                }
+                push @errors,
+                      $why eq 'badphrase'   ? $ML{'.error.badphrase'}
+                    : $why eq 'bad2fa'      ? $ML{'.error.bad2fa'}
+                    : $why eq 'throttled'   ? $ML{'.error.throttled'}
+                    : $why eq 'badjournals' ? BML::ml('.error.badjournals',
+                                                  { need => $e{need}, proven => $e{proven} })
+                    : $why eq 'badpassword' ? $ML{'.error.badpassword'}
+                    : $why eq 'gone'        ? $ML{'.error.gone'}
+                    :                         $ML{'.error.generic'};
+            }
+        }
+
+        $body .= "<?h1 " . ($rec->{mode} eq 'K' ? $ML{'.keep.head'} : $ML{'.release.head'}) . " h1?>";
+        $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+        $body .= "<?p <b>$notice</b> p?>" if $notice;
+        $body .= "<?p " . ($rec->{mode} eq 'K' ? $ML{'.keep.intro'} : $ML{'.release.intro'}) . " p?>";
+
+        $body .= "<form method='post' action='recover.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(a => $aaid, c => $code);
+
+        if ($rec->{mode} eq 'K') {
+            # The first submit button in a form is what Enter presses, so an
+            # invisible Keep goes first and Enter in any field means Keep
+            # rather than "email me a code".
+            $body .= "<input type='submit' tabindex='-1' aria-hidden='true' value='' " .
+                     "style='position:absolute;left:-9999px;width:1px;height:1px' />"
+                if $can_email;
+            $body .= "<table summary=''>";
+            if ($req->{phrase}) {
+                $body .= "<tr><td align='right'><label for='phrase'>$ML{'.field.phrase'}</label></td>";
+                $body .= "<td><input type='text' name='phrase' id='phrase' size='50' autocomplete='off' /></td></tr>";
+            }
+            if ($req->{twofa}) {
+                $body .= "<tr><td align='right'><label for='twofa'>$ML{'.field.twofa'}</label></td>";
+                $body .= "<td><input type='text' name='twofa' id='twofa' size='20' " .
+                         "inputmode='numeric' autocomplete='one-time-code' />" .
+                         ($can_email ? " <input type='submit' name='sendcode' value='" .
+                                       LJ::ehtml($ML{'.keep.code.send'}) . "' />" : "") .
+                         "</td></tr>";
+            }
+            foreach my $i (1 .. ($req->{journals} || 0)) {
+                $body .= "<tr><td align='right'>" . BML::ml('.field.journal', { n => $i }) . "</td>";
+                $body .= "<td><input type='text' name='juser$i' size='18' maxlength='25' " .
+                         "autocapitalize='off' spellcheck='false' /> " .
+                         "<input type='password' name='jpass$i' size='18' " .
+                         "autocomplete='off' data-1p-ignore='true' data-lpignore='true' /></td></tr>";
+            }
+            $body .= "<tr><td align='right'><label for='password1'>$ML{'.field.newpassword'}</label></td>";
+            $body .= "<td><input type='password' name='password1' id='password1' size='24' " .
+                     "autocomplete='new-password' /></td></tr>";
+            $body .= "</table>";
+            $body .= "<?p " . BML::ml('.keep.journals.note', { n => $req->{journals} }) . " p?>"
+                if $req->{journals};
+        } else {
+            $body .= "<ul>";
+            $body .= "<li>$ML{'.release.effect.unlink'}</li>";
+            $body .= "<li>$ML{'.release.effect.recovery'}</li>";
+            $body .= "<li>$ML{'.release.effect.gone'}</li>";
+            $body .= "</ul>";
+        }
+
+        $body .= "<input type='submit' value='" .
+                 ($rec->{mode} eq 'K' ? $ML{'.btn.keep'} : $ML{'.btn.release'}) . "' />";
+        $body .= "</form>";
+        return;
+    }
+
+    # --- asking for one ------------------------------------------------------
+    if (LJ::did_post()) {
+        push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+        unless (@errors) {
+            my $email = LJ::trim($POST{email});
+            my $acct  = $email =~ /\@/ ? LJ::MasterAccount->load_by_email($email) : undef;
+            # The answer never depends on whether that address has a keyring.
+            # Anything else here is a way to ask which addresses do.
+            LJ::MasterAccount::Recovery->request(
+                $acct->{masterid}, mode => ($POST{mode} eq 'K' ? 'K' : 'R'), ip => $ip)
+                if $acct;
+            $body .= "<?h1 $ML{'.sent.head'} h1?><?p $ML{'.sent.text'} p?>";
+            $body .= "<?p $ML{'.sent.next'} p?>";
+            return;
+        }
+    }
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+    $body .= "<?p $ML{'.intro'} p?>";
+    $body .= "<?p $ML{'.intro.journals'} p?>";
+
+    $body .= "<form method='post' action='recover.bml'>";
+    $body .= LJ::form_auth();
+    $body .= "<?p <label for='email'>$ML{'.field.email'}</label> ";
+    $body .= "<input type='text' name='email' id='email' size='40' autocomplete='username' /> p?>";
+    $body .= "<?p $ML{'.choose'} p?>";
+    $body .= "<ul style='list-style:none'>";
+    $body .= "<li><label><input type='radio' name='mode' value='R' checked='checked' /> " .
+             "$ML{'.choose.release'}</label></li>";
+    $body .= "<li><label><input type='radio' name='mode' value='K' /> " .
+             "$ML{'.choose.keep'}</label></li>";
+    $body .= "</ul>";
+    $body .= "<input type='submit' value='$ML{'.btn.request'}' />";
+    $body .= "</form>";
+    return;
+}
+_code?>
+<?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

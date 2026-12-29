@@ -1,0 +1,166 @@
+#
+# Welcome to the dramatic.look scheme
+#
+# by ....
+#        Emily Ravenwood
+#        ravenwood@alltrees.org
+#        Jason Vervlied
+#        squeaky@insanejournal.com
+#
+############################################
+
+##################### little stuff ######################
+_parent=>global.look
+
+H1=>{D}<h2>%%DATA%%</h2>
+H1/FOLLOW_CHOICES=>{D}<h2>%%DATA%%</h2>
+HEAD1=>{D}<h2>%%DATA%%</h2>
+
+H2=>{D}<h3>%%DATA%%</h3>
+HEAD2=>{D}<h3>%%DATA%%</h3>
+
+BH=>{D}<H2>%%DATA%%</H2>
+
+HR=><HR>
+
+NEWLINE=>{D}<BR>
+
+
+STANDOUTO<=
+{Ds}<CENTER><TABLE ALIGN=CENTER CELLPADDING=8 class="IJ-
+AccentBox1"><TR><TD VALIGN=CENTER>
+%%DATA%%
+</TD></TR></TABLE></CENTER>
+<=STANDOUTO
+
+STANDOUT<=
+{Ds}<CENTER>
+<table cellspacing=0 cellpadding=0 class="IJ-AccentBox2">
+ <tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr><tr>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td valign=top>
+%%DATA%%
+
+  </td>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+ </tr><tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr>
+</table>
+</CENTER>
+<=STANDOUT
+emcolor=>{S}#FFD97C
+emcolorlite=>{S}#FCE29C
+hotcolor=>{S}#000000
+screenedbarcolor=>{S}#d0d0d0
+
+#####################################
+##########Main Page##################
+#####################################
+
+
+PAGE<=
+{F}<!DOCTYPE html>
+<html data-ij-scheme="dramatic">
+<head>
+<?LOAD_PAGE_INFO?>
+<meta http-equiv="Content-Language" content="en-us">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<META NAME="KEYWORDS" CONTENT="journal, free journal, diary, free diary, journal blogs, blog site, free online journal, celeb role play, role play, role playing"><META NAME="ROBOTS" CONTENT="All">
+<META NAME="TITLE" CONTENT="InsaneJournal.com - Free Online Journal and Role Playing">
+
+  <?schemecss dramatic.css schemecss?> <!-- this will need to change according to what scheme is selected -->
+ <?schemecss minustweak.css|alt|Remove Tweak and Tweak Says schemecss?>
+ <?schemecss justtweak.css|alt|Remove Tweak Says schemecss?>
+ <?schemecss justtweaksays.css|alt|Remove Tweak schemecss?>
+
+  <style type=text/css>
+  <!--
+%%css%%
+  -->
+  </style>
+<?_code
+    use strict;
+    LJ::need_res(qw(stc/lj_base-app.css js/css_browser_selector.js));
+
+    my $crumb_up;
+    if(LJ::get_active_crumb() ne '')
+    {
+        my $parentcrumb = LJ::get_parent_crumb();
+        $crumb_up = "<link rel='up' title='$parentcrumb->[0]' href='$parentcrumb->[1]' />";
+    }
+    return $crumb_up;
+_code?>
+
+<script language="JavaScript">
+        sfHover = function() {
+                var sfEls = document.getElementById("nav").getElementsByTagName("LI");
+                for (var i=0; i<sfEls.length; i++) {
+                        sfEls[i].onmouseover=function() {
+                                this.className+=" sfhover";
+                        }
+                        sfEls[i].onmouseout=function() {
+                                this.className=this.className.replace(new RegExp(" sfhover\\b"), "");
+                        }
+                }
+        }
+        if (window.attachEvent) window.attachEvent("onload", sfHover);
+</script>
+
+<title>%%TITLE%%</title>
+%%HEAD%%
+<?_code LJ::res_includes() _code?>
+<?colormodecss?>
+</head>
+<body %%bodyopts%%>
+<?_code LJ::MasterAccount->strip_frame_html(LJ::MasterAccount::current_url()) _code?>
+<?_code LJ::notify_pm() _code?>
+
+<div id="IJ-sitepage" class="dropdown"><!-- the class will need to be dynamically generated, dpending on whether the user has selected a sidebar or dropdown scheme -->
+<?_include
+bml=>1
+code=>1
+file=>header_menu
+_include?>
+
+<div id="IJ-smallfont">
+    %%BODY%%
+</div>
+
+                                                                <div id="IJ-columns-clear"></div>
+
+                                                        </div> <!-- end content-inner -->
+                                                </div> <!-- end content -->
+
+                                        </div><!-- end columns-inner -->
+                                </div> <!-- end columns -->
+
+                                <div id="IJ-sitepage-footer">
+                                        <div id="IJ-sitepage-footer-inner">
+                                                <hr />
+                                                <p><a href="<?siteroot?>">Home</a> | <a href="<?siteroot?>/site/">Site Map</a> | <a href="<?siteroot?>/manage/">Manage Account</a> <?_code LJ::MasterAccount->nav_link_html(sep => " | ") _code?> | <a href="<?siteroot?>/legal/tos.bml">TOS</a> | <a href="<?siteroot?>/legal/privacy.bml">Privacy</a> | <a href="<?siteroot?>/support/">Support</a> | <a href="<?siteroot?>/support/faq.bml">FAQs</a></p>
+                                        </div><!-- end footer-inner -->
+                                </div><!-- end footer -->
+
+                        </div><!-- end body-inner -->
+                </div> <!-- end body -->
+
+
+        </div> <!-- end sitepage inner -->
+</div> <!-- end sitepage -->
+
+
+</body>
+</html>
+
+<=PAGE

@@ -1,0 +1,110 @@
+  body {
+         background-color: #120D07;  
+         color: #955620
+  }
+
+  a {
+        color: #CC8249
+    }
+
+  a:visited {
+       color: #7c4b25
+  }
+
+  a:active {
+        color: #FF0000
+  } 
+
+  table.banner {
+         background-color: #120D07;
+         color: #FFFFFF
+  } 
+  td.head {
+        color: #FFFFFF;
+        background-color: #a96922
+  }  
+
+  table.support {
+        color: #000000
+  }
+
+  table.nav {
+        border-style: outset;
+        border-color: #DDDDDD;
+        background-color: #2d2111;   
+        color: #DDDDDD;
+        white-space: nowrap;
+        width: 100%;
+        border-width: 2px;
+        cellpadding: 2px;
+        cellspacing: 0;
+        text-align: left;
+        font-size: 12px 
+  }
+
+  table.nav:hover {
+        border-style: inset;
+        border-color: #DDDDDD;
+        width:100%;
+        border-width: 2px;
+        cellpadding: 2px;
+        cellspacing: 0
+  }
+     
+        
+  b.nav2 {
+        color: #FFFFFF;
+        font-weight:bold
+  }
+   
+  a.nav {
+        color: #AAAAAA;
+        text-decoration:none
+  } 
+
+  a.nav:visited {
+        color: #CCCCCC
+  }
+    
+  a.nav:hover {
+        color: #FFFFFF;
+        text-decoration:underline;
+  }  
+
+  a.nav2 {
+        color: #FFFFFF;
+        text-decoration:none
+  }
+  
+  a.nav2:visited {
+        color: #EEEEEE;
+        text-decoration:none
+  }
+        
+  a.nav2:hover {
+        color: #FFFFFF;
+        text-decoration:underline;
+        font-stretch:wider;
+        font-weight:bold 
+  }
+
+
+/* UserpicSelect modal palette — see stc/ups.css. The brown
+   scheme uses dark backgrounds, so this overrides the grid and
+   cell colours wholesale rather than relying on light defaults. */
+:root {
+    --ups-accent:        #955620;
+    --ups-accent-dark:   #5c3514;
+    --ups-accent-fg:     #fff;
+    --ups-bg-toolbar:    #2a1d10;
+    --ups-bg-pagination: #1f1408;
+    --ups-bg-status:     #2a1d10;
+    --ups-bg-grid:       #120D07;
+    --ups-bg-cell:       #2a1d10;
+    --ups-bg-cell-hover: #3a2814;
+    --ups-bg-thumb:      #fff;
+    --ups-border:        #5c3514;
+    --ups-border-strong: #955620;
+    --ups-text:          #FFFFFF;
+    --ups-text-muted:    #CC8249;
+}

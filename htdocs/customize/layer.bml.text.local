@@ -1,0 +1,61 @@
+;; -*- coding: utf-8 -*-
+.btn.save|staleness=1
+.btn.save=Save
+
+.error.cantsavelayer|staleness=1
+.error.cantsavelayer=Error saving layer: [[errormsg]]
+
+.error.invalidlayer|staleness=1
+.error.invalidlayer=Layer isn't of type user or theme.
+
+.error.nocorelayer|staleness=1
+.error.nocorelayer=Core layer for layout not found.
+
+.error.nolayoutlayer|staleness=1
+.error.nolayoutlayer=Layout layer for the following layer type not found: [[layertype]]
+
+.error.notloggedin.header|staleness=1
+.error.notloggedin.header=Login Required
+
+.error.notloggedin.text|staleness=1
+.error.notloggedin.text=Before you customize your journal, you must first <a [[aopts]]>log in</a>.
+
+.error.notyourlayer|staleness=1
+.error.notyourlayer=Layer belongs to another user.
+
+.error.stylenotfound|staleness=1
+.error.stylenotfound=Style not found.
+
+.finished.header|staleness=1
+.finished.header=Finished?
+
+.finished.text|staleness=1
+.finished.text=When done, click the save button below.
+
+.label.default|staleness=1
+.label.default=Default:
+
+.label.override|staleness=1
+.label.override=Override:
+
+.label.overridedefault|staleness=1
+.label.overridedefault=Override default
+
+.prop.misc|staleness=1
+.prop.misc=Misc
+
+.saved|staleness=1
+.saved=Saved.
+
+.title|staleness=1
+.title=Customize
+
+.type.bool.no|staleness=1
+.type.bool.no=No
+
+.type.bool.yes|staleness=1
+.type.bool.yes=Yes
+
+.type.text.nothing|staleness=1
+.type.text.nothing=(nothing)
+

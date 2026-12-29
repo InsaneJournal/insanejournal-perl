@@ -1,0 +1,43 @@
+;; -*- coding: utf-8 -*-
+.button.leave|staleness=1
+.button.leave=Leave Community
+
+.button.stopwatch|staleness=1
+.button.stopwatch=Stop Watching Community
+
+.label.buttontoleave|staleness=1
+.label.buttontoleave=Press the button below to leave the "[[commname]]" community.
+
+.label.buttontostopwatch|staleness=1
+.label.buttontostopwatch=Press the button below to stop watching the "[[commname]]" community.
+
+.label.infoerror|staleness=1
+.label.infoerror=The specified community information is not valid.
+
+.label.lastmaintainer|staleness=1
+.label.lastmaintainer=You are not allowed to leave this community because you are the sole maintainer.  If you wish to leave the community, please appoint another maintainer and then try leaving again.
+
+.label.logoutfirst2|staleness=1
+.label.logoutfirst2=To leave a community you must first <a [[aopts]]>log in</a>.
+
+.label.removed.stopwatch4|staleness=1
+.label.removed.stopwatch4=You are no longer watching the [[commname]] Community.
+
+.label.removed5|staleness=1
+.label.removed5=You are now removed from the [[commname]] Community.
+
+.label.removefromfriends|staleness=1
+.label.removefromfriends=Also remove "[[user]]" from friends list.
+
+.success|staleness=1
+.success=Success
+
+.sure|staleness=1
+.sure=You sure?
+
+.title|staleness=1
+.title=Leave Community
+
+.title.stopwatch|staleness=1
+.title.stopwatch=Stop Watching Community
+

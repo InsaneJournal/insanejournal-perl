@@ -1,0 +1,179 @@
+<?page
+TITLE=><?sitename?> - Private Messages
+head=><?_code LJ::need_res("stc/default.css"); return; _code?>
+BODY<=
+<?_code
+    my $ret;
+    my $mode = $GET{'mode'};
+    my $box = $GET{'box'} || $POST{'box'};
+    my $msg_id = $GET{'msg_id'};
+    my $confirm = $GET{'confirm'};
+
+    $mode = 'sent' if $POST{'sent'}; 
+    $mode = "list" unless $mode;
+
+    my $remote = LJ::get_remote();
+    return "You must be logged in to use this feature" unless $remote;
+    my $userid = $remote->{'userid'};
+ 
+    $box = 'inbox' unless $box;
+
+    my $box_id = LJ::get_box_id($box, $userid); 
+    my @boxes = LJ::get_box_list($userid);
+ 
+    if ($mode eq 'list') { 
+        return $ret . "Unknown message box: <i>$box</i> \n" unless defined $box_id; 
+        $ret .= "<div id=message_box>\n";
+        $ret .= "<table>\n";
+        $ret .= "<tr>\n"; 
+        $ret .= "<td align=left id=left><b id=list>Current Box</b>: $box</td>\n"; 
+        $ret .= "<td align=right id=right><b id=list>View</b>:<form method=POST action='/privatemessages.bml'>";
+        $ret .= "<select name=box>\n<option value=inbox>inbox</option>\n";
+        $ret .= "<option value=inbox>trash</option>\n";
+        foreach (@boxes) {
+            $ret .= "<option value='$_->{'box_name'}'>$_->{'box_name'}</option>\n";
+        }
+        $ret .= "</select><input type=submit value='Go'></form></td>\n";
+        $ret .= "</tr>\n";
+        $ret .= "</table>\n";
+        $ret .- "</div>\n";
+        $ret .= "<div id=message_list>\n";
+        $ret .= "<table class=main>\n";
+        $ret .= "<tr class=head>\n<td class=headnew>New?</td><td class=headfrom>From:</td>\n<td class=headsub>Subject:</td>\n<td class=headdate>Sent:</td>\n</tr>\n";
+        my @message_list = LJ::list_pm($box_id);
+        foreach $message (@message_list) {
+            my $messageid = $message->{'message_id'} * $userid;
+            my $from = LJ::load_userid($message->{'fromuserid'});
+            $ret .= "<tr>\n"; 
+            $ret .= "<td>";
+            if ($message->{'isread'} == 0) {
+                $ret .="X";
+            } else {
+                $ret .="&nbsp;";
+            }
+            $ret .= "</td>\n";
+            $ret .= "<td><?ljuser $from->{'user'} ljuser?>($from->{'name'})</td>\n";
+            $ret .= "<td class='listsub'><a href=\"/privatemessages.bml?mode=view&msg_id=$messageid\">$message->{'message_subject'}</a></td>\n";
+            $ret .= "<td> $message->{'datesent'} </td>\n";
+        }
+        $ret .= "</table>\n";
+        $ret .= "</div>\n";
+        $ret .= "<br><br><a href=/privatemessages.bml?mode=send>Send Message</a>\n";
+        return $ret;
+    } elsif ($mode eq 'view') {
+        return "View Mode requires a message ID\n" unless $msg_id;
+        my $message = LJ::view_pm($msg_id);
+        return "Unknown message ID\n" unless $message;
+    
+        my $from = LJ::load_userid($message->{'fromuserid'});
+        my $body = $message->{'message'};
+        $body =~ s/(\n)/$1\<br\>/g;
+
+        $ret .= "<div id=message_view>\n";
+        $ret .= "<table class=main>\n";
+        $ret .= "<tr>\n";
+        $ret .= "<td class=viewfrom> <b>From:</b> <?ljuser $from->{'user'} ljuser?>($from->{'name'}) </td>\n";
+        $ret .= "<td class=viewsub> <b>Subject:</b> $message->{'message_subject'} </td>\n";
+        $ret .= "<td class=viewdate> <b>Date:</b> $message->{'datesent'} </td>\n";
+        $ret .= "</tr><tr>\n";
+        $ret .= "<td colspan=3 class=viewmsg> <b>Message:</b><br>$body</td>\n";
+      #  $ret .= "<td colspan=3 class=viewmsg> <b>Message:</b><br> $message->{'message'} </td>\n";
+        $ret .= "</td>\n</table>\n";
+        $ret .= "<center>\n";
+        $ret .= "<table class=buttons>";
+        $ret .= "<tr>\n";
+        $ret .= "<td class=buttons><a href='/privatemessages.bml?mode=reply&msg_id=$msg_id' class=buttons>Reply</a></td>\n";
+        $ret .= "<td class=buttons><a href='/privatemessages.bml?mode=delete&msg_id=$msg_id' class=buttons>Delete</a></td>\n";
+        $ret .= "<td class=buttons><a href='/privatemessages.bml?mode=forward&msg_id=$msg_id' class=buttons>Forward</a></td>\n";
+        $ret .= "</tr>\n</table>\n</center>\n</div>\n";
+ 
+        return $ret;
+    } elsif ($mode eq 'reply' || $mode eq 'forward' || $mode eq 'send') {
+        my $message, $from, $subject, $body;
+        my $authas = $remote->{'user'};
+        my $u = LJ::get_authas_user($authas);
+
+        $ret .= "<form method=post action='/privatemessages.bml?mode=sent'>\n";
+        $ret .= LJ::form_auth();
+
+        if ($mode eq 'forward' || $mode eq 'reply') {
+            $message = LJ::view_pm($msg_id);
+            return "Invalid Message ID: $msg_id\n" unless $message;
+            my $fromuser = LJ::load_userid($message->{'fromuserid'});
+            $subject = $message->{'message_subject'};
+            $subject =~ s/^(Re:|Fw:)\ //;
+            $from = $fromuser->{'user'};
+            $body = $message->{'message'};
+            $body =~ s/(\n)/$1\>/g;
+        }
+        if ($mode eq 'forward' || $mode eq 'send') {
+            my %resf = ();
+            LJ::do_request({
+                "user" => $u->{'user'},
+                "mode" => "getfriends",
+                "ver" => $LJ::PROTOCOL_VER,
+            }, \%resf, { "noauth" => 1, 'u' => $u });
+
+            my %isfriend = map { $resf{"friend_${_}_user"}, 1 } 1..$resf{'friend_count'};
+
+            if ($resf{'friend_count'}) {
+                $ret .= "To: <SELECT NAME='touser'>\n";
+                $ret .= "<OPTION VALUE=null>Enter Below</OPTION>\n";
+                foreach my $i (1..$resf{'friend_count'}) {
+                    my $fruser = $resf{"friend_${i}_user"}; 
+                    $isfriend{$fruser} = 1;
+                    my $friend = LJ::load_user($fruser);
+                    next unless $u->is_mutual_friend($friend);
+                    $ret .= "<OPTION VALUE='$fruser'>$fruser</OPTION>\n";
+                }
+            } else {
+                $ret .= "<INPUT TYPE=HIDDEN NAME='touser' VALUE='null'>\n";
+            }
+            $ret .= "</SELECT>\n";
+            $ret .= "<br>To: <INPUT TYPE=TEXT MAXLENGTH=16 SIZE=16 NAME=touser2>\n";
+        } else {
+            $ret .= "To: <INPUT TYPE=HIDDEN NAME=touser VALUE=$from />$from\n";
+        }
+        $ret .= "<br><br>Subject: <INPUT TYPE=TEXT MAXLENGTH=255 SIZE=50 NAME=subject ";
+        $ret .= "VALUE = 'Re: $subject' " if ($mode eq 'reply');
+        $ret .= "VALUE = 'Fw: $subject' " if ($mode eq 'forward');
+        $ret .= "/>\n";
+        $ret .= "<br><br>Body:<br> <TEXTAREA MAXLENGTH=1000 ROWS=10 COLS=40 NAME=message>\n";
+        $ret .= "\n>$body" if ($mode eq 'reply' || $mode eq 'forward');
+        $ret .= "</TEXTAREA>\n"; 
+        $ret .= "<br><INPUT TYPE=SUBMIT VALUE='Send Message'> * <INPUT TYPE=RESET VALUE='Reset Form'>\n";
+        $ret .= "</FORM>\n";
+ 
+        return $ret;
+
+    } elsif ($mode eq 'sent') {
+        
+        return "Method Not Allowed: Must use POST\n" unless LJ::did_post();
+        return LJ::bad_input($ML{'error.invalidform'}) unless LJ::check_form_auth();
+
+        my $touser = $POST{'touser2'};
+        $touser = $POST{'touser'} unless ($POST{'touser'} eq 'null');
+        my $rcpt = LJ::load_user($touser);
+        return "You must enter a valid recipient\n" unless $rcpt;
+        $touser = $rcpt->{'userid'};
+        my $fromuser = $userid;
+        my $subject = $POST{'subject'};
+        my $body = $POST{'message'};
+
+        $result = LJ::send_pm($touser,$fromuser,$subject,$body);
+
+        return "Message Sent\n" if ($result == 1);
+        return "$result\n";
+
+    } elsif ($mode eq 'delete') {
+
+        return "Are you sure you want to delete this message? <a href='/privatemessages.bml?mode=delete&msg_id=$msg_id?&confirm=yes'>Yes</a> * <a href='/privatemessages.bml?mode=view&msg_id=$msg_id'>No</a>\n" unless ($confirm eq "yes");
+        my $result = LJ::delete_pm($msg_id);
+
+        return "Message does not exist.\n" unless (defined $result);
+
+        return $result;  
+    } else { return "Unknown Mode: $mode\n"; }
+_code?>
+<=BODY
+page?>

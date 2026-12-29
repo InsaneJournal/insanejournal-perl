@@ -1,0 +1,112 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::OIDC;
+    use LJ::MasterAccount::Passkey;
+    use LJ::MasterAccount::TwoFactor;
+    use LJ::MasterAccount::Recovery;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+    my $acct = LJ::MasterAccount->load($sess->{masterid}) or return;
+    my $mid  = $acct->{masterid};
+    my $home = "$LJ::MASTER_SITEROOT/keyring/index.bml";
+
+    # Every way this keyring can be opened, and every way it protects itself,
+    # in one place. Each section states what is set today and leads to the
+    # page that changes it; the changes themselves happen on those pages,
+    # behind their own step-up.
+    my $has_pw   = LJ::MasterAccount->has_password($mid);
+    my $passkeys = LJ::MasterAccount::Passkey->count($mid);
+    my @provs    = LJ::MasterAccount::OIDC->providers;
+    my %linked   = map { $_->{provider} => 1 } @{ LJ::MasterAccount::OIDC->identities_for($mid) };
+    my $mode     = $acct->{twofa_mode} || 'N';
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?p $ML{'.intro'} p?>";
+
+    # --- ways in ---------------------------------------------------------------
+    $body .= "<?h2 $ML{'.waysin.head'} h2?>";
+    $body .= "<ul class='keyring-security'>";
+
+    # password
+    $body .= "<li><b>$ML{'.password.head'}</b>: "
+           . ($has_pw ? $ML{'.password.has'} : $ML{'.password.none'}) . " "
+           . "<a href='$LJ::MASTER_SITEROOT/keyring/password.bml'>"
+           . ($has_pw ? $ML{'.password.manage'} : $ML{'.password.set'}) . "</a></li>";
+
+    # passkeys
+    $body .= "<li><b>$ML{'.passkeys.head'}</b>: "
+           . BML::ml('.passkeys.count', { count => $passkeys }) . " "
+           . "<a href='$LJ::MASTER_SITEROOT/keyring/passkeys.bml'>"
+           . ($passkeys ? $ML{'.passkeys.manage'} : $ML{'.passkeys.add'}) . "</a></li>";
+
+    # external sign-in
+    if (@provs) {
+        $body .= "<li><b>$ML{'.oidc.head'}</b>: ";
+        if (%linked) {
+            $body .= join(", ", map {
+                LJ::ehtml($ML{".provider.$_"} || ucfirst($_)) .
+                " <a href='$LJ::MASTER_SITEROOT/keyring/oidc.bml?mode=unlink&amp;provider=" .
+                LJ::eurl($_) . "'>$ML{'.oidc.unlink'}</a>"
+            } sort keys %linked);
+        } else {
+            $body .= $ML{'.oidc.none'};
+        }
+        my @unlinked = grep { !$linked{$_} } @provs;
+        if (@unlinked) {
+            $body .= "<div class='keyring-oidc-buttons'>";
+            foreach my $pr (@unlinked) {
+                my $label = $ML{".provider.$pr"} || ucfirst($pr);
+                $body .= LJ::MasterAccount::OIDC->button_html(
+                    provider => $pr,
+                    href => "$LJ::MASTER_SITEROOT/keyring/oidc.bml?mode=link&provider=" .
+                            LJ::eurl($pr),
+                    label => BML::ml('.oidc.link', { provider => $label }));
+            }
+            $body .= "</div>";
+        }
+        $body .= "</li>";
+    }
+    $body .= "</ul>";
+
+    # A keyring that can be opened only by passkey or provider has nothing to
+    # phish or guess; a keyring that still has a password can give it up here.
+    if ($has_pw && ($passkeys || %linked)) {
+        $body .= "<?p " . BML::ml('.passwordless.offer',
+            { aopts => "href='$LJ::MASTER_SITEROOT/keyring/password.bml'" }) . " p?>";
+    } elsif (!$has_pw) {
+        $body .= "<?p $ML{'.passwordless.is'} p?>";
+    }
+
+    # --- second step -----------------------------------------------------------
+    $body .= "<?h2 $ML{'.twofa.head'} h2?>";
+    my $twofa = $mode eq 'N' ? $ML{'.twofa.off'}
+              : $mode eq 'T' ? $ML{'.twofa.totp'}
+              : $mode eq 'E' ? $ML{'.twofa.email'}
+              :                $ML{'.twofa.both'};
+    $body .= "<?p $twofa <a href='$LJ::MASTER_SITEROOT/keyring/twofactor.bml'>"
+           . ($mode eq 'N' ? $ML{'.twofa.setup'} : $ML{'.twofa.manage'}) . "</a> p?>";
+
+    # --- recovery --------------------------------------------------------------
+    $body .= "<?h2 $ML{'.recovery.head'} h2?>";
+    my $has_phrase = LJ::MasterAccount::Recovery->has_phrase($mid);
+    $body .= "<?p " . ($has_phrase ? $ML{'.recovery.has'} : $ML{'.recovery.none'})
+           . " <a href='$LJ::MASTER_SITEROOT/keyring/recovery.bml'>"
+           . ($has_phrase ? $ML{'.recovery.reissue'} : $ML{'.recovery.set'}) . "</a> p?>";
+
+    $body .= "<?p " . BML::ml('.back', { aopts => "href='$home'" }) . " p?>";
+    return;
+}
+_code?>
+<?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

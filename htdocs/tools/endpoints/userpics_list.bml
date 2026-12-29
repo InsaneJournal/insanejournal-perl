@@ -1,0 +1,156 @@
+<?_code # -*-bml-*-
+{
+    use strict;
+    use vars qw(%GET);
+    use LJ::Auth;
+    use JSON;
+
+    # JSON list of userpics for the editor UI. Mirrors the older
+    # getuserpics.bml endpoint but adds:
+    #   - server-side pagination (page + pagesize, "all" pagesize allowed)
+    #   - server-side keyword/comment search (?q=)
+    #   - authas support (so an account holder editing a community's
+    #     pictures sees the community's pics)
+    #   - the picid of the user's default userpic, so the UI can
+    #     decorate it without a second round-trip
+    #
+    # Response shape:
+    #   {
+    #     ok:         1,
+    #     pics:       [ { id, url, width, height, state, comment, keywords[], is_default } ],
+    #     total:      <int>,           # after filter
+    #     totalRaw:   <int>,           # before filter
+    #     page:       <int>,
+    #     pageSize:   <int|"all">,
+    #     totalPages: <int>,
+    #     defaultPicid: <int|0>
+    #   }
+    #
+    # On error: { ok: 0, error: "message" }
+
+    my $err = sub {
+        return LJ::json_encode({ ok => 0, error => $_[0] });
+    };
+
+    my $remote = LJ::get_remote()
+        or return $err->("You must be logged in.");
+
+    # A userpic keyword set is a near-unique fingerprint, and LJ::URI routes
+    # __rpc_ paths under every vhost -- so a journal layout could pull the
+    # viewer's whole list same-origin and correlate it against a public
+    # allpics page. Minted into the page by LJ::res_includes.
+    return $err->("Invalid auth token")
+        unless LJ::Auth->check_ajax_auth_token($remote, '/__rpc_userpics_list',
+                                               auth_token => $GET{auth_token});
+
+    my $authas = $GET{authas} || $remote->user;
+
+    # CSRF for authas switching. The endpoint is otherwise GET-safe
+    # (no mutation), but a cross-origin GET still leaks the JSON
+    # back to the originating page, which would let a malicious site
+    # enumerate the *inactive* userpics of a user the remote-account
+    # has authas access to (community moderators / shared accounts).
+    # Same-account self-list is still cookie-only, so a normal user
+    # browsing their own /editpics.bml has nothing to plumb through.
+    if ($authas ne $remote->user) {
+        return $err->("Invalid form auth — authas requires lj_form_auth.")
+            unless $GET{lj_form_auth} && LJ::check_form_auth($GET{lj_form_auth});
+    }
+
+    my $u = LJ::get_authas_user($authas)
+        or return $err->("Invalid authas user.");
+
+    my @userpics = LJ::Userpic->load_user_userpics($u);
+
+    # Default picid — used to flag the active pic in the editor UI.
+    # $u->{defaultpicid} is on the user record once preload_props has
+    # touched it; load_user_userpics already does that for us.
+    my $defaultpicid = $u->{defaultpicid} || 0;
+
+    # Build the full pic list (active first, then inactive — inactive
+    # ones are kept around because LJ::Userpic->delete may set state=I
+    # rather than fully delete the row).
+    my @all;
+    foreach my $up (@userpics) {
+        # Don't strip_html on the way out — the editor renders these
+        # into <input value="..."> attributes via setAttribute, and
+        # reads them back as input.value, both of which treat the
+        # bytes as plain data. Stripping mangles markup that's
+        # legitimately stored as text (e.g. <lj user=foo> in a
+        # description, "<3" in a keyword). The userpic *picker*
+        # endpoint (getuserpics.bml) still strips because it renders
+        # via Template.exec into HTML.
+        my @kws = grep { !/^pic\#\d+$/ } $up->keywords;
+
+        push @all, {
+            id         => $up->id + 0,
+            url        => $up->url,
+            width      => $up->width  + 0,
+            height     => $up->height + 0,
+            state      => $up->state,
+            comment    => $up->comment // '',
+            keywords   => \@kws,
+            is_default => ($up->id == $defaultpicid) ? 1 : 0,
+        };
+    }
+
+    # Default pic always appears first — it's the one users most
+    # often want to act on, and it gives the page a stable anchor.
+    # Stable sort otherwise: load_user_userpics's row order is
+    # picid-descending, which is fine.
+    if ($defaultpicid) {
+        @all = sort { ($b->{is_default} || 0) <=> ($a->{is_default} || 0) } @all;
+    }
+
+    my $totalRaw = scalar @all;
+
+    # Search filter — substring match (case-insensitive) against any
+    # keyword or the comment. Done server-side so paging works
+    # correctly on the filtered set.
+    my $q = $GET{q};
+    if (defined $q && length $q) {
+        my $needle = lc $q;
+        @all = grep {
+            my $p = $_;
+            (index(lc($p->{comment}), $needle) >= 0)
+                || scalar grep { index(lc($_), $needle) >= 0 } @{$p->{keywords}};
+        } @all;
+    }
+
+    my $total = scalar @all;
+
+    # Pagination
+    my $pagesize_raw = defined $GET{pagesize} ? $GET{pagesize} : 25;
+    my $pagesize     = $pagesize_raw eq 'all'
+                       ? 'all'
+                       : (int($pagesize_raw) || 25);
+    my $totalPages   = ($pagesize eq 'all' || $pagesize == 0)
+                       ? 1
+                       : int(($total + $pagesize - 1) / $pagesize) || 1;
+
+    my $page = int($GET{page} || 1);
+    $page = 1 if $page < 1;
+    $page = $totalPages if $page > $totalPages;
+
+    my @page_pics;
+    if ($pagesize eq 'all' || $pagesize == 0) {
+        @page_pics = @all;
+    } else {
+        my $start = ($page - 1) * $pagesize;
+        my $end   = $start + $pagesize - 1;
+        $end = $#all if $end > $#all;
+        @page_pics = @all[$start .. $end];
+    }
+
+    return LJ::json_encode({
+        ok           => 1,
+        pics         => \@page_pics,
+        total        => $total,
+        totalRaw     => $totalRaw,
+        page         => $page,
+        pageSize     => $pagesize,
+        totalPages   => $totalPages,
+        defaultPicid => $defaultpicid + 0,
+    });
+}
+_code?>

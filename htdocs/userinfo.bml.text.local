@@ -1,0 +1,325 @@
+;; -*- coding: utf-8 -*-
+.about.comm|staleness=1
+.about.comm=About:
+
+.about.user|staleness=1
+.about.user=Bio:
+
+.allpics|staleness=1
+.allpics=View all userpics
+
+.body.leave2|staleness=1
+.body.leave2=You may <a [[aopts]]>leave the community</a> at any time.
+
+.comminfo.body|staleness=1
+.comminfo.body=Below is information about the "[[commname]]" community on LiveJournal.
+
+.comminfo.name|staleness=1
+.comminfo.name=Community Information
+
+.date.never|staleness=1
+.date.never=<i>Never.</i>
+
+.error.malfname|staleness=1
+.error.malfname=Malformed username.
+
+.fbpictures.lessthan|staleness=1
+.fbpictures.lessthan=less than [[count]] public
+
+.fbpictures.over|staleness=1
+.fbpictures.over=over [[count]] public
+
+.friendof.comm|staleness=1
+.friendof.comm=Watched by:
+
+.friendof.hidden|staleness=1
+.friendof.hidden=(hidden)
+
+.friendof.syndreadcount|staleness=1
+.friendof.syndreadcount=Number of Readers
+
+.friendof.user|staleness=1
+.friendof.user=Friend of:
+
+.friends.comm|staleness=1
+.friends.comm=Members
+
+.friends.user|staleness=1
+.friends.user=Friends
+
+.label.addbuddy|staleness=1
+.label.addbuddy=Add Buddy
+
+.label.adduser|staleness=1
+.label.adduser=Add User
+
+.label.alsofriendof|staleness=1
+.label.alsofriendof=Also Friend of:
+
+.label.aolim|staleness=1
+.label.aolim=AOL IM:
+
+.label.birthdate|staleness=1
+.label.birthdate=Birthdate:
+
+.label.clientsused2|staleness=1
+.label.clientsused2=<a [[aopts]]>Clients</a> used:
+
+.label.comments|staleness=1
+.label.comments=Comments:
+
+.label.composted|staleness=1
+.label.composted=<b>Posted:</b> [[num]] - 
+
+.label.comreceived|staleness=1
+.label.comreceived=<b>Received:</b> [[num]]
+
+.label.datecreated|staleness=1
+.label.datecreated=Date created:
+
+.label.dateupdated|staleness=1
+.label.dateupdated=Date updated:
+
+.label.email|staleness=1
+.label.email=Email:
+
+.label.fbpictures|staleness=1
+.label.fbpictures=Pictures:
+
+.label.frcommunity|staleness=1
+.label.frcommunity=Communities
+
+.label.frpeople|staleness=1
+.label.frpeople=People
+
+.label.frsyndication2|staleness=1
+.label.frsyndication2=Feeds
+
+.label.gizmo|staleness=1
+.label.gizmo=Gizmo Project:
+
+.label.gizmo3|staleness=1
+.label.gizmo3=Gizmo Project:
+
+.label.googletalk|staleness=1
+.label.googletalk=Google Talk:
+
+.label.icquin|staleness=1
+.label.icquin=ICQ UIN:
+
+.label.interests|staleness=1
+.label.interests=Interests
+
+.label.interests.modifyyours|staleness=1
+.label.interests.modifyyours=Modify&nbsp;yours
+
+.label.interests.removesome|staleness=1
+.label.interests.removesome=Remove&nbsp;some
+
+.label.intsnotshown|staleness=1
+.label.intsnotshown=<b>... [[intnotshown]] interests not shown</b>
+
+.label.jabber|staleness=1
+.label.jabber=Jabber:
+
+.label.journalentrs|staleness=1
+.label.journalentrs=Journal entries:
+
+.label.location|staleness=1
+.label.location=Location:
+
+.label.maintainers|staleness=1
+.label.maintainers=Maintainers
+
+.label.manageschools|staleness=1
+.label.manageschools=Manage Schools
+
+.label.memberof|staleness=1
+.label.banuser|staleness=1
+.label.banuser=Ban this user
+
+.label.memberof=Member of
+
+.label.memories|staleness=1
+.label.memories=Memories:
+
+.label.moderators|staleness=1
+.label.moderators=Moderators
+
+.label.moredetails|staleness=1
+.label.moredetails=(more details...)
+
+.label.msnusername|staleness=1
+.label.msnusername=MSN Username:
+
+.label.mutual|staleness=1
+.label.mutual=Mutual Friends:
+
+.label.name|staleness=1
+.label.name=Name:
+
+.label.nofriends|staleness=1
+.label.nofriends=<i>None listed.</i>
+
+.label.noschools|staleness=1
+.label.noschools=None listed
+
+.label.post|staleness=1
+.label.post=Post to "[[journal]]"
+
+.label.postalt|staleness=1
+.label.postalt=Update your journal
+
+.label.reqfinduser|staleness=1
+.label.reqfinduser=Only users with 'finduser' priv can lookup users by userid.
+
+.label.schools|staleness=1
+.label.schools=Schools
+
+.label.searchjournal|staleness=1
+.label.searchjournal=Search This Journal
+
+.label.sendmessage|staleness=1
+.label.sendmessage=Send Message
+
+.label.shared|staleness=1
+.label.shared=Posting Access:
+
+.label.skype|staleness=1
+.label.skype=Skype:
+
+.label.supportpoints|staleness=1
+.label.supportpoints=Support points
+
+.label.syndicatedfrom|staleness=1
+.label.syndicatedfrom=Syndicated from:
+
+.label.syndicatedstatus|staleness=1
+.label.syndicatedstatus=Syndication Status:
+
+.label.textmessage|staleness=1
+.label.textmessage=<nobr>Text<br>Message</nobr>:
+
+.label.theme|staleness=1
+.label.theme=Theme:
+
+.label.todo|staleness=1
+.label.todo=To-Do List
+
+.label.unbanuser|staleness=1
+.label.unbanuser=Unban this user
+
+.label.user|staleness=1
+.label.user=User:
+
+.label.userprofile|staleness=1
+.label.userprofile=User Profile
+
+.label.viewfriends|staleness=1
+.label.viewfriends=View Friends
+
+.label.viewmembers|staleness=1
+.label.viewmembers=View Members
+
+.label.website|staleness=1
+.label.website=Website:
+
+.label.yahooid|staleness=1
+.label.yahooid=Yahoo! ID:
+
+.membership.body2|staleness=1
+.membership.body2=To join this community, <a [[aopts]]>click here</a>.
+
+.memories.entries|staleness=1
+.memories.entries=[[count]] entries
+
+.memories.entry|staleness=1
+.memories.entry=[[count]] entry
+
+.monitor.comm2|staleness=1
+.monitor.comm2=Watch Community
+
+.monitor.user|staleness=1
+.monitor.user=Add this user to your friends list
+
+.nonexist.body|staleness=1
+.nonexist.body=The username <b>[[user]]</b> is not currently registered.
+
+.nonexist.name|staleness=1
+.nonexist.name=Unknown user
+
+.sendmessage.body2|staleness=1
+.sendmessage.body2=<a [[aopts]]>Send [[user]] a text message</a><br />on his/her cellphone/pager.
+
+.syn.last.never|staleness=1
+.syn.last.never=Never
+
+.syn.lastcheck|staleness=1
+.syn.lastcheck=Last checked:
+
+.syn.nextcheck|staleness=1
+.syn.nextcheck=Next check:
+
+.syn.parseerror|staleness=1
+.syn.parseerror=Error Message:
+
+.syndinfo.body2|staleness=1
+.syndinfo.body2=If you would like articles from the syndicated site to appear on your friends page, you can <a [[aopts]]>add this journal to your friends list</a>.
+
+.syndinfo.name|staleness=1
+.syndinfo.name=Syndication Journal
+
+.tellafriend|staleness=1
+.tellafriend=Tell a Friend!
+
+.timeupdate.dayago|staleness=1
+.timeupdate.dayago=1 day ago
+
+.timeupdate.daysago|staleness=1
+.timeupdate.daysago=[[num]] days ago
+
+.timeupdate.hourago|staleness=1
+.timeupdate.hourago=1 hour ago
+
+.timeupdate.hoursago|staleness=1
+.timeupdate.hoursago=[[num]] hours ago
+
+.timeupdate.minuteago|staleness=1
+.timeupdate.minuteago=1 minute ago
+
+.timeupdate.minutesago|staleness=1
+.timeupdate.minutesago=[[num]] minutes ago
+
+.timeupdate.secondago|staleness=1
+.timeupdate.secondago=1 second ago
+
+.timeupdate.secondsago|staleness=1
+.timeupdate.secondsago=[[num]] seconds ago
+
+.timeupdate.weekago|staleness=1
+.timeupdate.weekago=1 week ago
+
+.timeupdate.weeksago|staleness=1
+.timeupdate.weeksago=[[num]] weeks ago
+
+.title|staleness=1
+.title=User Info
+
+.title.communityinfo|staleness=1
+.title.communityinfo=Community Info
+
+.title.syndicated|staleness=1
+.title.syndicated=Syndicated Account
+
+.title1|staleness=1
+.title1=Profile
+
+.userinfo.body3|staleness=1
+.userinfo.body3=You can edit your information (or choose what information is considered public) at the <a [[aopts]]>Edit Personal Information</a> page.
+
+.userinfo.name|staleness=1
+.userinfo.name=User Information
+
+.userpic.none|staleness=1
+.userpic.none=no default userpic
+

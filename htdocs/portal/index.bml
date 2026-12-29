@@ -1,0 +1,381 @@
+<?_code
+{
+    use strict;
+    use vars qw($title $body $bodyopts $head %GET %POST);
+    use LJ::Portal::Config;
+
+    my $disabled =  $LJ::DISABLED{'portal'};
+
+    my $remote = LJ::get_remote();
+
+    if (ref $disabled eq "CODE") {
+        $disabled = $disabled->($remote);
+    }
+
+    if ($disabled) {
+        $title = 'Disabled';
+        $body = 'Sorry, the portal is disabled at this time.';
+        return;
+    }
+
+    my $remote = LJ::get_remote;
+
+    $title = BML::ml('.pagetitle', { 'sitenameabbrev' => $LJ::SITENAMEABBREV });
+    $body = '';
+    $bodyopts = '';
+
+    # browser caching causes lots of issues
+    $head = '<META HTTP-EQUIV="CACHE-CONTROL" CONTENT="NO-CACHE">';
+
+
+    if (!$remote) {
+        $body = "<?needlogin?>";
+        return;
+    }
+
+    # JSON-ops RPC path (CSP-strict-compatible alternative to the
+    # eval-the-server-response protocol). Every XHR action routes to its
+    # *_ops variant and emits `{ops: [...]}` for the client to dispatch
+    # declaratively. See LJ::Portal protocol header.
+    my $returnjson = sub {
+        my $ops = shift || [];
+        require JSON::PP;
+        my $body = JSON::PP::encode_json({ ops => $ops });
+        BML::set_content_type('application/json; charset=utf-8');
+        BML::finish();
+        BML::noparse();
+        return $body;
+    };
+
+    # include the default style:
+    LJ::need_res('stc/portal/MainStyle.css');
+    # lj base css
+    LJ::need_res('stc/lj_base.css');
+    # javascript crap
+    LJ::need_res('js/core.js');
+    LJ::need_res('js/dom.js');
+    LJ::need_res('js/hourglass.js');
+    LJ::need_res('js/x/x_core.js');
+    LJ::need_res('js/x/x_dom.js');
+    LJ::need_res('js/portal.js');
+    LJ::need_res('js/x/x_event.js');
+    LJ::need_res('js/commentmanage.js');
+
+    # get the current scheme and load the correct style
+    my $scheme = BML::get_scheme();
+    if ($scheme eq 'dystopia' && -e "$LJ::HOME/htdocs/stc/portal/Dystopia.css") {
+        LJ::need_res('stc/portal/Dystopia.css');
+    } elsif (-e "$LJ::HOME/htdocs/stc/portal/XColibur.css") {
+        LJ::need_res('stc/portal/XColibur.css');
+    }
+
+    #-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=
+
+    # this is the url to do XML HTTP posts to
+    my $selflink = $LJ::SITEROOT . BML::get_uri();
+    $selflink =~ s/\?.*//;
+
+    # fading special effects?
+   my $doFadeDefault = 1;
+    my $doFade = $LJ::DISABLED{'portal_fade'} ? 0 : $doFadeDefault;
+
+    # parameters for portal.js
+    $head .= qq{
+        <script language="JavaScript">
+            var Site;
+        if (!Site)
+            Site = new Object();
+        Site.postUrl = "$selflink";
+        Site.doFade = $doFade;
+        Site.doAnimate = 1;
+        </script>
+        };
+
+    # reset debug output
+    $LJ::PORTAL_DEBUG_CONTENT = '';
+
+    # do profiling? requires siteadmin portal priv
+    my $profile = $GET{'profile'} + 0 && LJ::check_priv($remote, 'siteadmin', 'portal') ;
+    $profile = $profile > 9999999 ? 9999999 : $profile;
+
+    my $portalconfig = LJ::Portal::Config->new($remote, $profile);
+    return unless $portalconfig; # should never happen!
+
+    # if profiling, add debug box
+    $portalconfig->add_box('Debug', 'R') if $profile;
+
+    # see if there was a request to be handled by a module:
+    my $portalboxaction = ($POST{'portalboxaction'} || $GET{'portalboxaction'}) + 0;
+    my $actionbox = $portalconfig->get_box_by_id($portalboxaction);
+
+    # verify it's a action for a valid module
+    if ($portalboxaction && $actionbox && LJ::check_referer('/portal')) {
+        if ($actionbox->can('handle_request')) {
+            # handle_request applies the box's side effect and may return
+            # its own ops arrayref (Note does; Notifications returns undef
+            # and just wants the box redrawn).
+            my $ops = $actionbox->handle_request(\%GET, \%POST);
+
+            if ($POST{'portalboxaction'}) {
+                $ops = LJ::Portal->ops_for_box_update($portalconfig, $actionbox)
+                    unless $ops && @$ops;
+                return $returnjson->($ops);
+            }
+            # GET: side effect is done, fall through and render the page.
+        }
+    }
+
+    # super-secret add hidden module URL option:
+    if ($GET{'addmodule'}) {
+        my $module = $GET{'addmodule'};
+        $module =~ s/\W+//g;
+        $portalconfig->add_box($module, 'R') if $module;
+      }
+
+    # firstly process any box changes:
+    my @actions = ('addbox', 'configbox', 'delbox', 'getmenu', 'movebox',
+                   'resetbox', 'saveconfig', 'updatebox', 'resetalldo');
+
+    for(@actions) {
+
+        # if a POST request then it was an XML HTTP request. Do processing and return
+        # to the client info.
+        # if it was a GET, then the client cannot do XML HTTP requests. Do processing
+        # and display the new page.
+
+        # did they do a POST or GET?
+        my $didpost = $POST{$_} ? 1 : undef;
+        my $didget  = $GET{$_}  ? 1 : undef;
+        my $action  = $_;
+
+        if (($didget || $didpost) && LJ::check_referer('/portal')) {
+
+            # ----- POST: XHR action from the browser. The JSON ops
+            # protocol is the RPC contract. -----
+            if ($didpost) {
+                if ($action eq 'addbox') {
+                    return $returnjson->( LJ::Portal->addbox_ops(
+                        $portalconfig,
+                        $POST{'boxtype'} || $GET{'boxtype'},
+                        $POST{'boxcol'}  || $GET{'boxcol'},
+                    ) );
+                }
+                if ($action eq 'configbox') {
+                    return $returnjson->( LJ::Portal->configbox_ops(
+                        ($POST{'pboxid'} || $GET{'pboxid'}) + 0,
+                        $portalconfig,
+                        $POST{'jsmode'},
+                    ) );
+                }
+                if ($action eq 'movebox') {
+                    return $returnjson->( LJ::Portal->movebox_ops(
+                        ($POST{'pboxid'}    || $GET{'pboxid'}) + 0,
+                        $portalconfig,
+                        $POST{'boxcol'}     || $GET{'boxcol'},
+                        ($POST{'boxcolpos'} || $GET{'boxcolpos'}) + 0,
+                        $POST{'up'}         || $GET{'up'},
+                        $POST{'down'}       || $GET{'down'},
+                    ) );
+                }
+                if ($action eq 'getmenu') {
+                    return $returnjson->( LJ::Portal->getmenu_ops(
+                        $portalconfig,
+                        $POST{'menu'} || $GET{'menu'},
+                    ) );
+                }
+                if ($action eq 'resetbox') {
+                    return $returnjson->( LJ::Portal->resetbox_ops(
+                        ($POST{'pboxid'} || $GET{'pboxid'}) + 0,
+                        $portalconfig,
+                    ) );
+                }
+                if ($action eq 'saveconfig') {
+                    my $realform = $POST{'realform'} + 0;
+                    my $ops = LJ::Portal->saveconfig_ops(
+                        $portalconfig,
+                        $POST{'pboxid'} + 0,
+                        $realform,
+                        \%POST,
+                    );
+                    # A full-page form submit (no-JS) can't consume ops:
+                    # the props are saved, so fall through to the redirect
+                    # back to /portal/ below.
+                    return $returnjson->($ops) unless $realform;
+                }
+                if ($action eq 'delbox') {
+                    return $returnjson->( LJ::Portal->delbox_ops(
+                        $portalconfig,
+                        ($POST{'pboxid'} || $GET{'pboxid'}) + 0,
+                    ) );
+                }
+                if ($action eq 'updatebox') {
+                    my $pboxid = $POST{'pboxid'} + 0;
+                    my $box = $portalconfig->get_box_by_id($pboxid);
+                    return $returnjson->(
+                        $box
+                          ? LJ::Portal->ops_for_box_update($portalconfig, $box)
+                          : LJ::Portal->_alert_op('Box not found.')
+                    );
+                }
+                if ($action eq 'resetalldo' && $POST{'resetyes'}) {
+                    $portalconfig->reset_all;
+                    return $returnjson->( [
+                        { type => 'reload_page', url => $LJ::SITEROOT . '/portal' },
+                    ] );
+                }
+            }
+
+            # ----- GET: no-JS fallback. A user landed on /portal/?action=...
+            # directly (no XHR), by following one of the plain <a href>
+            # links the menus and titlebars carry. The *_ops methods above
+            # only run on POST, so the mutating actions have to be applied
+            # here too — the ops they return are thrown away and the user
+            # is redirected back to a freshly-rendered /portal/.
+            # configbox and getmenu render HTML pages instead.
+            if ($didget) {
+                if ($action eq 'addbox') {
+                    LJ::Portal->addbox_ops($portalconfig,
+                                           $GET{'boxtype'}, $GET{'boxcol'});
+                } elsif ($action eq 'delbox') {
+                    LJ::Portal->delbox_ops($portalconfig, $GET{'pboxid'} + 0);
+                } elsif ($action eq 'resetbox') {
+                    LJ::Portal->resetbox_ops($GET{'pboxid'} + 0, $portalconfig);
+                } elsif ($action eq 'movebox') {
+                    LJ::Portal->movebox_ops($GET{'pboxid'} + 0, $portalconfig,
+                                            $GET{'boxcol'}, $GET{'boxcolpos'} + 0,
+                                            $GET{'up'}, $GET{'down'});
+                }
+            }
+
+            if ($action eq 'configbox' && $didget) {
+                my $pboxid = ($POST{'pboxid'} || $GET{'pboxid'}) + 0;
+                my $box = $portalconfig->get_box_by_id($pboxid);
+                if ($box) {
+                    $title = "Configure " . $box->box_name;
+                    $body = $box->generate_box_config_dialog($POST{'jsmode'});
+                    my $returnlinktext = BML::ml('.returnlink',
+                                 { 'sitenameabbrev' => $LJ::SITENAMEABBREV });
+                    $body .= "<div class='PortalReturn'><b><a href=\"$LJ::SITEROOT/portal\">$returnlinktext</a></b></div>";
+                } else {
+                    $title = "Error.";
+                    $body = "Could not load box.";
+                }
+                return;
+            }
+            if ($action eq 'getmenu' && $didget) {
+                my $menu = $POST{'menu'} || $GET{'menu'};
+                $title = 'Add Module' if $menu eq 'addbox';
+                $body = LJ::Portal->getmenu($portalconfig, $menu);
+                my $returnlinktext = BML::ml('.returnlink',
+                             { 'sitenameabbrev' => $LJ::SITENAMEABBREV });
+                $body .= "<div class='PortalReturn'><b><a href=\"$LJ::SITEROOT/portal\">$returnlinktext</a></b></div>";
+                return;
+            }
+
+            # make sure we're at /portal/ because of referral checking
+            BML::redirect($selflink);
+        }
+    }
+
+    # create the hidden menu at the top
+    my $configmenu = qq {
+        <span id="PortalConfigMenuBar">
+            <div id="AddPortalMenuButton" class="midalign PortalMenuItem" onclick="return showAddPortalBoxMenu();">
+            <a href="$selflink?getmenu=1&menu=addbox" class="PortalMenuItem">Add Content Module</a></div>
+            </span>
+        };
+
+    # user pressed "reset all"
+    # are they sure?
+    if ($POST{'resetall'}) {
+        my $returnlinktext = BML::ml('.returnlink',
+                                     { 'sitenameabbrev' => $LJ::SITENAMEABBREV });
+        $title = BML::ml('.resetalltitle', { 'sitenameabbrev' => $LJ::SITENAMEABBREV });
+        $body .= qq {
+            <p><?_ml .resetall _ml?></p>
+                <div class="standout">
+            <form action="$selflink" method="POST">
+                <input type="hidden" name="resetalldo" value="1" />
+                <input type="Submit" name="resetyes" value="Yes" />
+                <input type="Submit" name="resetno" value="No" />
+            </form>
+            </div>
+            <b><a href=\"$LJ::SITEROOT/portal\">$returnlinktext</a></b>
+        };
+
+    } elsif ($GET{'mode'} eq 'config') {
+
+        # the config page for non-JS users
+        my $returnlinktext = BML::ml('.returnlink',
+                                     { 'sitenameabbrev' => $LJ::SITENAMEABBREV });
+        $title = BML::ml('.configtitle', { 'sitenameabbrev' => $LJ::SITENAMEABBREV });
+        $body .= "<ul><li><a href=\"$selflink?getmenu=1&menu=addbox\"><?_ml .addbox _ml?></a></li></ul>";
+        $body .= "<b><a href=\"$LJ::SITEROOT/portal\">$returnlinktext</a></b>";
+    } else {
+        $body .= $configmenu;
+
+        $body .= '<div id="PortalContentContainer">';
+
+        # print out each column with boxes
+        my $cols = {};
+        map { $cols->{$_} = 1 if $_ } $portalconfig->get_cols;
+        my $debugbox;
+        foreach my $col (keys %$cols) {
+            next unless $col;
+
+            my @colboxes = $portalconfig->get_col_boxes($col);
+            $body .= "<div id='PortalCol$col'>";
+            foreach my $box (@colboxes) {
+                next unless $box;
+                if ($box) {
+                    # if it's the debug module, generate it last
+                    if ($box->box_class eq 'Debug') {
+                        $debugbox = $box;
+                        next;
+                    }
+
+                    # get the contents of the box
+                    $body .= $portalconfig->generate_box_with_container($box->pboxid);
+                }
+            }
+            $body .= '</div>';
+        }
+
+        # print out columns that didn't have boxes so you can move boxes around
+        for (('L', 'R')) {
+            if (!$cols->{$_}) {
+                $body .= "<div id='PortalCol$_'></div>";
+            }
+        }
+
+        $body .= '<div class="clearing" />&nbsp;</div></div>';
+
+        if ($debugbox) {
+            $body .= "<div style=\"z-index: 5; position: absolute; width: 80%; height: 300; overflow-Y: auto;\"> ";
+            my $debug = $portalconfig->generate_box_with_container($debugbox->pboxid);
+            $body .= $debug;
+            $body .= "</div>";
+        }
+
+        %LJ::PORTAL_PROFILED_BOX = ();
+    }
+}
+
+#_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-_-
+
+return;
+
+_code?><?page
+    title=><?_code return $title; _code?>
+    head<=
+    <?_c TODO: configurable meta tags could go here? _c?>
+    <?_code return $head; _code?>
+    <?_code return (! LJ::get_remote() &&
+                    ! $LJ::REQ_HEAD_HAS{'chalresp_js'}++) ?
+    $LJ::COMMON_CODE{'chalresp_js'} : "";
+_code?>
+    <=head
+    bodyopts=><?_code return $bodyopts; _code?>
+    body=><?_code return $body; _code?>
+    page?><?_c <LJDEP>
+    </LJDEP> _c?>

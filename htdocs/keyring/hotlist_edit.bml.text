@@ -1,0 +1,8 @@
+.title=Pinned journals
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.error.needlogin.head=Please sign in
+.error.needlogin.text=You need to <a [[aopts]]>sign in to your keyring</a> to change this.
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.

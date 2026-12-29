@@ -1,0 +1,15 @@
+# -*- coding: utf-8 -*-
+domain:100:faq
+domain:101:journal/news
+
+# English (LJ) is a shift of English
+lang:100:en_LJ:English (LJ):sim:en
+langdomain:en_LJ:general
+
+# English (InsaneJournal) is child of English for general domain
+lang:101:en_IJ:English (InsaneJournal):diff:en_LJ
+langdomain:en_IJ:general
+
+#English (InsaneJournal) is root of FAQ & news journal:
+langdomain:en_IJ:faq:1
+langdomain:en_IJ:journal/news:1

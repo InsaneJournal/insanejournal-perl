@@ -1,0 +1,28 @@
+;; -*- coding: utf-8 -*-
+.back2|staleness=1
+.back2=Back
+
+.nopreview|staleness=1
+.nopreview=(no preview available)
+
+.nopreviews|staleness=1
+.nopreviews=No previews available.
+
+.specialstyles.header|staleness=1
+.specialstyles.header=Special Styles
+
+.title|staleness=1
+.title=Layout Previews
+
+.unavailable_haveuser|staleness=1
+.unavailable_haveuser=This layout is unavailable to your account type.
+
+.unavailable_nouser|staleness=1
+.unavailable_nouser=This layout is unavailable to some account types.
+
+.viewmore|staleness=1
+.viewmore=View More Previews
+
+.viewthemes|staleness=1
+.viewthemes=View Themes
+

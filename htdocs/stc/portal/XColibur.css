@@ -1,0 +1,90 @@
+.Todo p {
+	display: inline;
+	color: #FEC46D;
+	margin-right: 10px;
+	}
+	
+ .Todo td a b {
+ 	color: #FEC46D !important;
+ 	}
+
+.PortalPatternedTitleBar {
+	display: table;
+	width: 100%;
+	background-color: #FEC46D;
+	_margin-right: 1px;
+	padding: 2px 0px 2px 2px;
+	}
+	
+.PortalBoxTitleBar {
+	display: table;
+	width: 100%;
+	background-color: #FEC46D;
+	padding: 2px;
+	height: 15px;
+	font-size: 12px;
+	color: #fff;
+	clear: both;
+	}
+
+.PortalConfigMenuBar {
+        display: table;
+        width: 100%;
+        background-color: #FEC46D;
+        padding: 2px;
+        height: 15px;
+        font-size: 12px;
+        color: #fff;
+        clear: both;
+        }
+	
+.PortalMenuItem {
+        display: table;
+        width: 100%;
+        background-color: #FEC46D;
+        padding: 2px;
+        height: 15px;
+        font-size: 12px;
+        color: #fff;
+        clear: both;
+        }
+
+.PortalBoxContent a:link, .PortalBoxContent a:visited {
+	font-size: 10px;
+	color: #FEC46D;
+	text-decoration: none; 
+	font-weight: bold;
+ 	}
+ 	
+ .Manage table a {
+	line-height: 150%;
+	border-left: 3px solid #FEC46D;
+	padding-left: 3px;
+	}
+
+.DropDownMenuContent table tbody tr td {
+	margin: 0px;
+	color: #666;
+        padding: 0px;
+	}
+
+.PortalRow2 {
+	background-color: #dfecfa;
+	}
+
+.PortalRow1 {
+	background-color: #adcada;
+	}
+
+.PortalRow1:hover, .PortalRow2:hover {
+	background-color: #74a9dd;
+	}
+
+.PortalTableHeader td {
+	background-color: #c5dff9 !important;
+	padding: 2px;
+	font-size: 9px !important;
+	font-weight: bold !important;
+	color: #000 !important;
+	text-transform: uppercase;
+	}

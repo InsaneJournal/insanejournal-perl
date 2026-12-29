@@ -1,0 +1,26 @@
+.title=Switching account
+
+.error.head=Could not switch
+.error.generic=You could not be switched to that journal.
+.error.back=<a [[aopts]]>Back to your keyring</a>.
+
+.error.nouser=That journal could not be found.
+.error.notlinked=That journal is not on your keyring.
+.error.expunged=That journal has been deleted.
+.error.nocluster=That journal is not available.
+.error.readonly=The site is temporarily read-only, so new sessions cannot be created. Please try again shortly.
+.error.locked=That journal is locked and cannot be signed in to.
+.error.suspended=That journal is suspended.
+.error.tos=That journal needs to accept the current Terms of Service before it can be used. Sign in to it directly once to do that.
+
+.error.method.head=Nothing to do
+.error.method.text=Switching happens from the account switcher. <a [[aopts]]>Go to your keyring</a>.
+
+.error.needlogin.head=Please sign in
+.error.needlogin.text=You need to <a [[aopts]]>sign in to your keyring</a> to switch accounts.
+
+.error.stale.head=Please try again
+.error.stale.text=That request expired before it reached us. Go back and try again.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.

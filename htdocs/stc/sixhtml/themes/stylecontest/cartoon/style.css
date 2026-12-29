@@ -1,0 +1,411 @@
+ .comment-userpic,.entry-userpic{
+  DISPLAY:none
+}
+BODY{
+  FONT-SIZE:62.5%;
+  FONT-FAMILY:Verdana;
+  BACKGROUND-COLOR:#5abe32
+}
+.module-powered,.module-search,BODY.layout-two-column-right #alpha-inner,BODY.layout-two-column-right #beta-inner{
+  BACKGROUND-COLOR:#fff
+}
+BODY.layout-two-column-right #alpha{
+  BACKGROUND-POSITION:left top;
+  PADDING-LEFT:10px;
+  FLOAT:left;
+  BACKGROUND-IMAGE:url(./images/kertas_kiri.gif?v=1);
+  WIDTH:570px;
+  BACKGROUND-REPEAT:repeat-y
+}
+BODY.layout-two-column-right #beta{
+  PADDING-RIGHT:10px;
+  BACKGROUND:url(./images/kertas_kanan.gif?v=1) #fff repeat-y right top;
+  FLOAT:right;
+  WIDTH:180px
+}
+BODY.layout-two-column-left #beta{
+  PADDING-RIGHT:10px;
+  BACKGROUND-POSITION:right top;
+  FLOAT:right;
+  BACKGROUND-IMAGE:url(./images/kertas_kanan.gif?v=1);
+  WIDTH:570px;
+  BACKGROUND-REPEAT:repeat-y
+}
+BODY.layout-two-column-left #alpha{
+  PADDING-LEFT:10px;
+  BACKGROUND:url(./images/kertas_kiri.gif?v=1) #fff repeat-y left top;
+  FLOAT:left;
+  WIDTH:180px
+}
+#banner,#pagebody{
+  WIDTH:776px;
+  BACKGROUND-REPEAT:no-repeat
+}
+.pkg{
+  BORDER-RIGHT:thin;
+  BORDER-TOP:thin;
+  MARGIN:0;
+  BORDER-LEFT:thin;
+  BORDER-BOTTOM:thin
+}
+#banner{
+  BACKGROUND-POSITION:left top;
+  BACKGROUND-IMAGE:url(./images/banner.gif?v=1);
+  HEIGHT:163px
+}
+#pagebody{
+  BACKGROUND-POSITION:left bottom;
+  BACKGROUND-IMAGE:url(./images/footer.gif?v=1);
+  PADDING-BOTTOM:146px
+}
+BODY.layout-two-column-right #pagebody-inner{
+  BACKGROUND:url(./images/kertas_kanan.gif?v=1) #fff repeat-y right top
+}
+.module-powered{
+  BACKGROUND-POSITION:center 7px;
+  FONT-WEIGHT:lighter;
+  FONT-SIZE:large;
+  BACKGROUND-IMAGE:url(./images/powered_by.gif?v=1);
+  COLOR:#fff;
+  PADDING-TOP:0;
+  BACKGROUND-REPEAT:no-repeat;
+  FONT-FAMILY:Verdana;
+  TEXT-ALIGN:center
+}
+.module-archives,.module-search{
+  BACKGROUND-POSITION:center top;
+  BACKGROUND-REPEAT:no-repeat
+}
+.module-header A,.module-powered A,A,FORM,INPUT{
+  FONT-WEIGHT:bolder
+}
+A{
+  COLOR:#499eff;
+  FONT-FAMILY:verdana;
+  TEXT-DECORATION:none
+}
+.date-header,.module-header A,.module-powered A,FORM,H3.entry-header{
+  FONT-FAMILY:Verdana
+}
+A:hover{
+  COLOR:#ffbd68;
+  TEXT-DECORATION:underline
+}
+.module-calendar,.module-categories,.module-pagesummary,.module-syndicate,.module-typelist{
+  BACKGROUND-POSITION:center top;
+  BACKGROUND-IMAGE:url(./images/categories.gif?v=1);
+  BACKGROUND-REPEAT:no-repeat;
+  BACKGROUND-COLOR:#fff
+}
+.module-search{
+  BACKGROUND-IMAGE:url(./images/search.gif?v=1)
+}
+.module-archives{
+  BACKGROUND-IMAGE:url(./images/recent_post.gif?v=1)
+}
+LI.module-list-item{
+  BACKGROUND-POSITION:left top;
+  PADDING-LEFT:12px;
+  BACKGROUND-IMAGE:url(./images/bul-category.gif?v=1);
+  BACKGROUND-REPEAT:no-repeat
+}
+H2.module-header{
+  font-weight:700;
+  font-size:12pt;
+  color:#fff;
+  text-indent:25px;
+  font-family:Verdana;
+  text-align:left
+}
+H1,H2{
+  text-align:center;
+  font-family:verdana
+}
+.module-header A{
+  FONT-SIZE:medium;
+  COLOR:#fff;
+  TEXT-INDENT:25px;
+  TEXT-ALIGN:left;
+  TEXT-DECORATION:none
+}
+.module-powered A{
+  FONT-SIZE:small;
+  COLOR:#499eff
+}
+INPUT{
+  BORDER-RIGHT:medium none;
+  BORDER-TOP:medium none;
+  BORDER-LEFT:medium none;
+  COLOR:#fff;
+  BORDER-BOTTOM:medium none;
+  BACKGROUND-COLOR:#499eff
+}
+.trackbacks-header,BODY.layout-three-column #alpha-inner,BODY.layout-three-column #beta-inner,BODY.layout-three-column #gamma-inner{
+  BACKGROUND-COLOR:#fff
+}
+.module-content #search{
+  border-right:#499eff 1px solid;
+  border-top:#499eff 1px solid;
+  margin-bottom:10px;
+  border-left:#499eff 1px solid;
+  border-bottom:#499eff 1px solid;
+  background-color:#fff;
+  color:#000;
+  font-family:verdana;
+  font-size:10pt;
+  font-weight:400
+}
+#trackbacks-info,.trackbacks,.trackbacks-content{
+  background-color:#c2ca44
+}
+H1,H2{
+  font-weight:700
+}
+FORM{
+  COLOR:#499eff
+}
+.entry{
+  BACKGROUND-POSITION:left 0;
+  BACKGROUND-IMAGE:url(./images/entry.gif?v=1);
+  BACKGROUND-REPEAT:no-repeat
+}
+BODY.layout-one-column .entry{
+  BACKGROUND-POSITION:left 2px;
+  BACKGROUND-IMAGE:url(./images/entry1.gif?v=1);
+  BACKGROUND-REPEAT:no-repeat
+}
+BODY.layout-three-column .entry{
+  BACKGROUND-POSITION:left 2px;
+  BACKGROUND-IMAGE:url(./images/entry3.gif?v=1);
+  BACKGROUND-REPEAT:no-repeat
+}
+H3.entry-header{
+  FONT-WEIGHT:bold;
+  FONT-SIZE:12pt;
+  COLOR:#fff;
+  TEXT-INDENT:50px;
+  TEXT-ALIGN:left
+}
+.entry-header A,.entry-header A:hover,.entry-header A:visited{
+  color:#000!important;
+  text-decoration:none!important
+}
+.entry-body UL LI{
+  BACKGROUND-POSITION:left top;
+  PADDING-LEFT:17px;
+  BACKGROUND-IMAGE:url(./images/bul-donat.gif?v=1);
+  PADDING-BOTTOM:10px;
+  PAGE-BREAK-AFTER:always;
+  LINE-HEIGHT:normal;
+  BACKGROUND-REPEAT:no-repeat;
+  LIST-STYLE-TYPE:none
+}
+BLOCKQUOTE{
+  BACKGROUND-POSITION:left top;
+  BACKGROUND-ATTACHMENT:fixed;
+  BACKGROUND-IMAGE:url(./images/quote.gif?v=1);
+  TEXT-INDENT:30px;
+  PADDING-TOP:18px;
+  BACKGROUND-REPEAT:no-repeat
+}
+BODY.layout-one-column #alpha{
+  BACKGROUND-POSITION:left top;
+  PADDING-LEFT:20px;
+  BACKGROUND-IMAGE:url(./images/kertas_kiri.gif?v=1);
+  WIDTH:746px;
+  MARGIN-RIGHT:10px;
+  BACKGROUND-REPEAT:repeat-y;
+  BACKGROUND-COLOR:#fff
+}
+LI.module-list-item .module-list-item{
+  BACKGROUND-POSITION:left top;
+  PADDING-LEFT:17px;
+  BACKGROUND-IMAGE:url(./images/bul-subcategory.gif?v=1);
+  BACKGROUND-REPEAT:no-repeat
+}
+#container{
+  WIDTH:776px
+}
+H1{
+  margin-top:10px;
+  font-size:24pt;
+  padding-top:20px
+}
+H1 A{
+  COLOR:#9f661c
+}
+H1 A:hover{
+  COLOR:#dc8c5b
+}
+H2{
+  font-size:10pt;
+  color:#000
+}
+.date-header{
+  BACKGROUND-POSITION:center center;
+  MARGIN-TOP:0;
+  FONT-WEIGHT:bold;
+  FONT-SIZE:10pt;
+  BACKGROUND-IMAGE:url(./images/date.gif?v=1);
+  MARGIN-BOTTOM:0;
+  WIDTH:164px;
+  COLOR:#fff;
+  PADDING-TOP:7px;
+  BACKGROUND-REPEAT:no-repeat;
+  HEIGHT:25px;
+  TEXT-ALIGN:center
+}
+.content-nav{
+  PADDING-RIGHT:0;
+  PADDING-LEFT:0;
+  PADDING-BOTTOM:0;
+  MARGIN:0;
+  PADDING-TOP:0
+}
+.entry-footer,BODY.layout-one-column .entry-footer,BODY.layout-three-column .entry-footer{
+  BACKGROUND-POSITION:left bottom;
+  PADDING-BOTTOM:8px;
+  MARGIN-LEFT:1px;
+  TEXT-ALIGN:left;
+  BACKGROUND-REPEAT:no-repeat
+}
+.entry-footer{
+  BACKGROUND-IMAGE:url(./images/entry-footer.gif?v=1)
+}
+BODY.layout-one-column .entry-footer{
+  BACKGROUND-IMAGE:url(./images/entry-footer1.gif?v=1)
+}
+BODY.layout-three-column .entry-footer{
+  BACKGROUND-IMAGE:url(./images/entry-footer3.gif?v=1)
+}
+.entry-body{
+  MARGIN-LEFT:15px;
+  MARGIN-RIGHT:15px;
+  TEXT-ALIGN:justify
+}
+.trackbacks-header{
+  BACKGROUND-POSITION:left center;
+  MARGIN-TOP:0;
+  PADDING-LEFT:37px;
+  FONT-WEIGHT:bold;
+  FONT-SIZE:14pt;
+  BACKGROUND-IMAGE:url(./images/trackback.gif?v=1);
+  WIDTH:550px;
+  COLOR:#c2ca44;
+  BACKGROUND-REPEAT:no-repeat;
+  FONT-FAMILY:verdana
+}
+.trackbacks-content{
+  margin-top:0;
+  margin-bottom:0;
+  font-family:Verdana;
+  padding:0 10px
+}
+BODY.layout-three-column #alpha{
+  BACKGROUND-POSITION:left top;
+  PADDING-LEFT:10px;
+  BACKGROUND-ATTACHMENT:scroll;
+  FLOAT:left;
+  BACKGROUND-IMAGE:url(./images/kertas_kiri.gif?v=1);
+  WIDTH:180px;
+  BACKGROUND-REPEAT:repeat-y
+}
+BODY.layout-three-column #beta{
+  WIDTH:396px
+}
+BODY.layout-three-column #gamma{
+  PADDING-RIGHT:10px;
+  FLOAT:right;
+  WIDTH:180px
+}
+#comments,.trackbacks{
+  margin-left:10px;
+  width:550px;
+  margin-right:10px
+}
+#trackbacks-info{
+  margin-top:0;
+  margin-bottom:0;
+  padding:0 10px
+}
+.trackbacks{
+  color:#fff;
+  font-family:verdana
+}
+#comments A,.trackbacks A{
+  color:#9dff98;
+  font-family:verdana
+}
+#comments A:hover{
+  COLOR:#ffbd68;
+  TEXT-DECORATION:underline
+}
+.comments-content{
+  FONT-FAMILY:Verdana;
+  BACKGROUND-COLOR:#c2ca44
+}
+#comment-bake-cookie,.comments-header,BODY.layout-two-column-left #alpha-inner,BODY.layout-two-column-left #beta-inner{
+  BACKGROUND-COLOR:#fff
+}
+.comments-header{
+  BACKGROUND-POSITION:left center;
+  PADDING-LEFT:37px;
+  FONT-WEIGHT:bold;
+  FONT-SIZE:14pt;
+  BACKGROUND-IMAGE:url(./images/comments.gif?v=1);
+  COLOR:#c2ca44;
+  BACKGROUND-REPEAT:no-repeat
+}
+#comment-author,#comment-email,#comment-text,#comment-url{
+  border-right:#c2ca44 1px solid;
+  border-top:#c2ca44 1px solid;
+  border-left:#c2ca44 1px solid;
+  border-bottom:#c2ca44 1px solid;
+  background-color:#fff;
+  color:#000;
+  font-family:verdana
+}
+BODY.layout-two-column-left #pagebody-inner{
+  BACKGROUND:url(./images/kertas_kiri.gif?v=1) #fff repeat-y left top
+}
+BODY.layout-one-column #alpha-inner{
+  PADDING-RIGHT:0;
+  PADDING-LEFT:0;
+  BACKGROUND-COLOR:#fff
+}
+BODY.layout-one-column #pagebody-inner{
+  BACKGROUND:url(./images/kertas_kanan.gif?v=1) #fff repeat-y right top
+}
+BODY.layout-three-column #pagebody-inner{
+  background:url(./images/kertas_tengah.gif?v=1) center top repeat-y #fff
+}
+BODY.layout-three-column #comments,BODY.layout-three-column .trackbacks,BODY.layout-three-column .trackbacks-header{
+  WIDTH:375px
+}
+.trackback{
+  border-top:#fff 1px dashed;
+  padding:0 0 0 12px
+}
+.comment{
+  padding-right:10px;
+  padding-left:10px;
+  color:#fff;
+  font-family:verdana;
+  padding-bottom:2px
+}
+.comments-open{
+  color:#707070;
+  font-family:verdana
+}
+#comment-post,#comment-preview{
+  background-color:#a8b210
+}
+.comments-open-header{
+  color:#c2ca44;
+  font-family:verdana;
+  font-weight:700;
+  font-size:14pt
+}
+.appwidget-journalpromo{
+  margin-bottom:40px
+}

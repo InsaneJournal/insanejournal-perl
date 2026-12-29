@@ -1,0 +1,235 @@
+#
+# Welcome to the anime.look scheme
+#
+# by ....
+#	 Jason Vervlied
+#	 squeaky@insanejournal.com
+#
+############################################
+
+##################### little stuff ######################
+
+_parent=>global.look
+AL=>{P}<I><A HREF=%%DATA1%%">%%DATA2%%</A></I> <IMG SRC="<?imgprefix?>/external_link.gif" WIDTH=16 HEIGHT=11 ALIGN=ABSMIDDLE>
+AWAYLINK=>{P}<I><A HREF="%%DATA1%%">%%DATA2%%</A></I> <IMG SRC="<?imgprefix?>/external_link.gif" WIDTH=16 HEIGHT=11 ALIGN=ABSMIDDLE>
+
+H1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#878787"><B>%%DATA%%</B></FONT>
+H1/FOLLOW_CHOICES=>{D}<FONT FACE="Arial,Helvetica" COLOR="#878787"><B>%%DATA%%</B></FONT>
+HEAD1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#878787"><B>%%DATA%%</B></FONT>
+
+H2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#878787" SIZE=-1><B>%%DATA%%</B></FONT>
+HEAD2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#878787" SIZE=-1><B>%%DATA%%</B></FONT>
+
+# Banner Header: search results banner, content desriptor, etc...
+BH=>{D}<P ALIGN=CENTER><FONT FACE="Arial,Helvetica" COLOR="#878787" SIZE=-1><B>%%DATA%%</B></FONT>
+
+HR=><P ALIGN="CENTER"><FONT COLOR=#B9B9B9>*</FONT></P>
+
+NEWLINE=>{D}<BR>&nbsp;&nbsp;&nbsp;&nbsp;
+
+STANDOUTO<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT><TABLE ALIGN=CENTER CELLPADDING=8 BORDER=1 BGCOLOR=#FFFFFF BORDERCOLORLIGHT=#BBBBBB
+BORDERCOLORDARK=#777777><TR><TD VALIGN=CENTER>
+%%DATA%%
+</TD></TR></TABLE></CENTER>
+<=STANDOUTO
+
+STANDOUT<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT>
+<table cellspacing=0 cellpadding=0 border=0 bgcolor="#DDDDDD">
+ <tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr><tr>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td valign=top>
+%%DATA%%
+
+  </td>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+ </tr><tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr>
+</table>
+
+</CENTER>
+<=STANDOUT
+
+CHOICE=>{P}<DT><A HREF="%%DATA2%%"><FONT FACE="Arial,Helvetica"><B>%%DATA1%%</B></FONT></A><DD><FONT SIZE="2">%%DATA3%%</FONT>
+
+CHOICES<=
+{F}<P><DIV CLASS="choice"><TABLE WIDTH="100%" CELLPADDING="2" CELLSPACING="5">
+<TR>
+<TD VALIGN=TOP WIDTH="80%">
+<DL>
+%%ITEMS%%
+</DL>
+</TD>
+<TD VALIGN=TOP WIDTH="80%">
+<DL>
+%%ITEMSB%%
+</DL>
+</TD>
+</TR>
+</TABLE></DIV>
+<=CHOICES
+
+EMCOLOR=>{S}#333333
+HOTCOLOR=>{S}#ff0000
+EMCOLORLITE=>{S}#FFFFFF
+screenedbarcolor=>{S}#d0d0d0
+
+#####################################
+##########Main Page##################
+#####################################
+
+PAGE<=
+{F}<!DOCTYPE html>
+<HTML>
+<HEAD>
+<?LOAD_PAGE_INFO?>
+<meta http-equiv="Content-Language" content="en-us">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <?schemecss anime.css schemecss?>
+  <link href="<?siteroot?>/stc/default.css" rel="stylesheet" type="text/css">
+<style type="text/css">
+<!--
+-->
+</style>
+<?_code
+    use strict;
+    LJ::need_res("stc/lj_base-app.css");
+
+    my $crumb_up;
+    if(LJ::get_active_crumb() ne '')
+    {
+        my $parentcrumb = LJ::get_parent_crumb();
+        $crumb_up = "<link rel='up' title='$parentcrumb->[0]' href='$parentcrumb->[1]' />";
+    }
+    return $crumb_up;
+_code?>
+<TITLE>%%title%%</TITLE>
+<?_code LJ::res_includes() _code?>
+%%head%%
+</HEAD>
+
+
+<body bgcolor="#FFFFFF"  %%bodyopts%%>
+<?_code LJ::MasterAccount->strip_frame_html(LJ::MasterAccount::current_url()) _code?>
+
+<?_code LJ::notify_pm() _code?>
+<div align="center">
+  <center>
+  <table border="0" cellpadding="0" cellspacing="0" width="760" >
+
+    <tr>
+      <td width="10" height="10" background='<?imgprefix?>/etteluap/anime/top-left.gif'></td>
+      <td colspan="4" height="10" background='<?imgprefix?>/etteluap/anime/top.gif'></td>
+      <td width="10" height="10" background='<?imgprefix?>/etteluap/anime/top-right.gif'></td>
+    </tr>
+
+    <tr>
+      <td rowspan="4" width="10" background='<?imgprefix?>/etteluap/anime/left.gif'>&nbsp;</td>
+        <td rowspan="3" width="115" valign=top>
+<?_include
+bml=>1
+code=>1
+file=>stylelinks
+_include?>
+      </td>
+      <td rowspan="2" width="259" height="367" valign=top>
+        <div align=right>
+        <img border="0" src="<?imgprefix?>/etteluap/anime/logo1.gif" width="259" height="367">
+        </div>
+      </td>
+      <td width="246" height="255" valign=top align=left>
+        <div align=left>
+        <img border="0" src="<?imgprefix?>/etteluap/anime/logo5.gif" width="246" height="255">
+        </div>
+      </td>
+      <td rowspan=3 width=120 valign=top>
+        <?_code
+         {
+          my $now = time();
+          unless ((defined $LJ::CACHE_STAT_ACCTS || defined $LJ::CACHE_STAT_ACCTS_ACTIVE) &&
+                 (! defined $LJ::CACHE_STAT_ACCTS_TIME || $LJ::CACHE_STAT_ACCTS_TIME > $now-600)) {
+           my $db = LJ::get_db_reader();
+           $LJ::CACHE_STAT_ACCTS = $db->selectrow_array("SELECT statval FROM stats WHERE statcat='size' AND statkey='accounts'")+0;
+           $LJ::CACHE_STAT_ACCTS_ACTIVE = $db->selectrow_array("SELECT statval FROM stats WHERE statcat='size' AND statkey='accounts_active'")+0;
+           $LJ::CACHE_STAT_ACCTS_TIME = $now;
+          }
+          return unless $LJ::CACHE_STAT_ACCTS && $LJ::CACHE_STAT_ACCTS_ACTIVE;
+          return <<"END_BOX";
+                   <table style='margin-top: 10px;' width="120" bgcolor="<?emcolor?>" border="0" cellpadding="1" cellspacing="0">
+                   <tr bgcolor="<?emcolor?>"><td bgcolor="<?emcolor?>"><b>&nbsp;<a href="/stats.bml"><?_ml portal.ministats.title _ml?></a></b></td></tr>
+                   <tr><td><table bgcolor="#ffffff" width="120"><tr><td valign='top' align='center'>
+
+                   <table><tr><td align="right"><strong><?_ml portal.ministats.total _ml?></strong></td><td align="right">$LJ::CACHE_STAT_ACCTS</td></tr>
+                   <tr><td align="right"><strong><?_ml portal.ministats.active _ml?></strong></td><td align="right">$LJ::CACHE_STAT_ACCTS_ACTIVE</td></tr></table>
+
+                   </td></tr></table>
+                   </td></tr></table>
+
+END_BOX
+
+          }
+      _code?>
+      <br><br>
+      </td>
+      <td width="10" rowspan="4" background='<?imgprefix?>/etteluap/anime/right.gif'></td>
+    </tr>
+    <tr>
+      <td width=246 height=112 valign=top>
+	        <?_code
+         my $remote = LJ::get_remote();
+         my $remuser;
+         if ($remote->{'user'}){
+          $remuser = $remote->{'user'};
+         }
+         my $uri = BML::get_uri();
+         if ($remuser) {
+          $ret .= '<p style="font-size:12px"><?_ml loggedin _ml?></b>&nbsp;';
+          $ret .= '<?ljuser ';
+          $ret .= $remuser;
+          $ret .= ' ljuser?>';
+          $ret .= '</p>';
+         } else {
+          $ret .= "<form action=\"$LJ::SITEROOT/login.bml\" method=\"post\">";
+          $ret .= "<input type='hidden' name='mode' value='login'>";
+          $ret .= "<input type='hidden' name='ref' value=\"$LJ::SITEROOT$uri\">\n";
+          $ret .= "<?_ml Username _ml?>:&nbsp;<input type=\"text\" name=\"user\" size=\"15\" class=\"login\"><br><?_ml Password _ml?>:&nbsp;<input type=\"password\" name=\"password\" size=\"10\" class=\"login\">&nbsp;&nbsp;<input type=image src=\"$LJ::IMGPREFIX/insane/login_but.gif\" width=\"48\" height=\"15\" border=\"0\">";
+            $ret .= '</form>';
+           }
+           return $ret;
+          _code?>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="2" valign=top align=left height=600>
+        <?breadcrumbs?>
+        %%BODY%%
+      </td>
+    </tr>
+    <tr>
+      <td colspan="4">Please read our <a href='<?siteroot?>/legal/coppa.bml'>COPPA</a>, <a href='<?siteroot?>/legal/tos.bml'>TOS</a>, and <a href='<?siteroot?>/legal/privacy.bml'>Privacy Policies</a></td>
+    </tr>
+    <tr>
+      <td width="10" height="10" background='<?imgprefix?>/etteluap/anime/bottom-left.gif'></td>
+      <td colspan="4" height="10" background='<?imgprefix?>/etteluap/anime/bottom.gif'></td>
+      <td width="10" height="10" background='<?imgprefix?>/etteluap/anime/bottom-right.gif'></td>
+    </tr>
+  </table>
+  </center>
+</div>
+
+</body>
+</html>
+
+<=PAGE

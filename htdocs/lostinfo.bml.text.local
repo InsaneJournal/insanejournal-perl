@@ -1,0 +1,49 @@
+;; -*- coding: utf-8 -*-
+.btn.proceed|staleness=1
+.btn.proceed=Proceed
+
+.enter_email|staleness=1
+.enter_email=Enter your email address:
+
+.enter_email_optional|staleness=1
+.enter_email_optional=Email address:  (optional)
+
+.enter_username|staleness=1
+.enter_username=Enter your username:
+
+.error.commnopassword|staleness=1
+.error.commnopassword=The account you are trying to retrieve the password for is a community. This kind of account does not have a password to retrieve. All community management can be accomplished by logging in as a maintainer of the community.
+
+.error.no_email|staleness=1
+.error.no_email=You must enter an email address in order to recover your username.
+
+.error.purged|staleness=1
+.error.purged=Cannot retrieve password for a deleted account once it has been purged.
+
+.error.renamed|staleness=1
+.error.renamed=Cannot retrieve password for a renamed account.
+
+.error.syndicated|staleness=1
+.error.syndicated=The account you are trying to retrieve the password for is a syndicated account. This kind of account does not have a password to retrieve.
+
+.error.sysbanned|staleness=1
+.error.sysbanned=Your account is not allowed to e-mail passwords.
+
+.error.toofrequent|staleness=1
+.error.toofrequent=You are trying to send too many e-mails at once. You may only request five lost information e-mails within twenty-four hours.
+
+.lostpassword.text|staleness=1
+.lostpassword.text=If you've lost your password, enter your username and optionally, the email address you'd like the password sent to.  Note that the email address must be one you've used at LiveJournal before and had confirmed at one point.  If you leave the email field blank, it'll be mailed to your current address.
+
+.lostpassword.title|staleness=1
+.lostpassword.title=Lost your password?
+
+.lostusername.text|staleness=1
+.lostusername.text=If you've lost your username, enter your email address and we'll send you your username.
+
+.lostusername.title|staleness=1
+.lostusername.title=Lost your username?
+
+.title|staleness=1
+.title=Lost Information
+

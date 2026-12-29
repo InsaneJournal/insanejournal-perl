@@ -1,0 +1,31 @@
+<?_code
+use GD;
+use CGI qw(:standard);
+
+  my $req = shift;
+  my $r = $req->{'r'};
+
+
+        # from now on, we manage our own output
+        BML::suppress_headers();
+        BML::suppress_content();
+
+$r->content_type("image/jpeg");
+
+
+$i = LJ::ehtml($FORM{'authin'});
+@letters = split(/,/,$i);
+foreach $a (@letters) {
+  $string .= chr($a + 96);
+}
+#  $ret =  "Content-type: image/jpeg\n\n";
+  $image = new GD::Image(120,20);
+  $white = $image->colorAllocate(255,255,255);
+  $black = $image->colorAllocate(0,0,0);
+  $image->string(gdGiantFont, 0, 0, $string, $black);
+  $ret .=  $image->jpeg(100);
+
+  $r->print("$ret");
+
+
+_code?>

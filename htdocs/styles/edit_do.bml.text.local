@@ -1,0 +1,139 @@
+;; -*- coding: utf-8 -*-
+.delete.confirmed.head|staleness=1
+.delete.confirmed.head=Deleted
+
+.delete.confirmed.text|staleness=1
+.delete.confirmed.text=The style has been deleted. You can view your current list of styles <a [[aopts]]>here</a>.
+
+.delete.head|staleness=1
+.delete.head=Are you sure?
+
+.delete.submit|staleness=1
+.delete.submit=Yes, delete it!
+
+.delete.text|staleness=1
+.delete.text=Are you sure you want to delete <b>[[style]]</b>?  If so, press the button below.  This will temporarily break your journal if you're using this style, until you select a different style to use.
+
+.edit.col.code|staleness=1
+.edit.col.code=Code
+
+.edit.col.description|staleness=1
+.edit.col.description=Description:
+
+.edit.col.transform|staleness=1
+.edit.col.transform=Transform
+
+.edit.colorcodes.head|staleness=1
+.edit.colorcodes.head=Color Codes
+
+.edit.colorcodes.text|staleness=1
+.edit.colorcodes.text=When designing a style, it's always best to avoid hard-coding colors in if possible.  That way, if you get bored of your colors you can change them at one place (the modify journal page) and it'll affect all your styles where you use that color code.  Obviously, if you need to use special images in your style, you may have to hard-code certain colors, but try to use them when you can.  It's your call.  <b>The following color codes can be used in any variable below that contains HTML:</b> 
+
+.edit.customize.head|staleness=1
+.edit.customize.head=Customizable Variables
+
+.edit.description|staleness=1
+.edit.description=Style Description:
+
+.edit.head|staleness=1
+.edit.head=Edit Style
+
+.edit.links.head|staleness=1
+.edit.links.head=Convenience Links
+
+.edit.links.text|staleness=1
+.edit.links.text=You can use these links to scroll the page up to where the variable is declared...
+
+.edit.options|staleness=1
+.edit.options=Style Options:
+
+.edit.override.head|staleness=1
+.edit.override.head=Override only.
+
+.edit.override.text|staleness=1
+.edit.override.text=Only end-users may override this.  You cannot define it in a style.
+
+.edit.preview|staleness=1
+.edit.preview=<a [[aopts]]>[Preview Current Style]</a> (must save below to see your changes, keep this window open and reload it whenever you save)
+
+.edit.styleid|staleness=1
+.edit.styleid=Style ID Number:
+
+.edit.submit|staleness=1
+.edit.submit=Save Style
+
+.edit.success.head|staleness=1
+.edit.success.head=Success
+
+.edit.success.text|staleness=1
+.edit.success.text=Style has been updated.  You can view it <a [[aopts]]>here</a>.
+
+.edit.text|staleness=1
+.edit.text=Make any desired changes and press "Save" when done.
+
+.edit.transforms.head|staleness=1
+.edit.transforms.head=Transforms
+
+.edit.transforms.text|staleness=1
+.edit.transforms.text=What if you want to use a property but don't like its formatting?  Any property can be transformed 0 or more times by transform rules.  Say you want to use <tt>%%monlong%%</tt> (March, April, May, etc...) but you don't like that the default has those upper case initial letters.  You can apply the <b><tt>lc</tt></b> (lowercase) transform to it:  <b><tt>%%lc:monlong%%</tt></b>.  Transform are applied in order from the right to the left, so if you went <tt>%%a:b:c:d:property%%</tt>, <i>d</i> would be applied first.  Here are a list of the supported transforms: 
+
+.edit.type|staleness=1
+.edit.type=Style View Type:
+
+.edit.variables.head|staleness=1
+.edit.variables.head=Style Variables:
+
+.edit.variables.text|staleness=1
+.edit.variables.text=(<a [[aopts]]>reference information</a>)
+
+.error.mode|staleness=1
+.error.mode=Unknown mode:
+
+.error.nostyle|staleness=1
+.error.nostyle=The requested style does not exist.
+
+.opts.colorfree.des|staleness=1
+.opts.colorfree.des=A style is color-free if it does not contain any hard-coded color tags, but only uses the generic color codes listed in the table below.
+
+.opts.colorfree.title|staleness=1
+.opts.colorfree.title=Color Free?
+
+.opts.embedded.des|staleness=1
+.opts.embedded.des=Is this style designed to be embedded in somebody's homepage?  Check if so, otherwise it's a full page style
+
+.opts.embedded.title|staleness=1
+.opts.embedded.title=Embedded?
+
+.opts.public.des|staleness=1
+.opts.public.des=Mark this style public if you want other people to be able to use it or copy it.
+
+.opts.public.title|staleness=1
+.opts.public.title=Public?
+
+.transforms.color.des|staleness=1
+.transforms.color.des=A weird transform that handles color codes.  See the color code table.
+
+.transforms.cons.des|staleness=1
+.transforms.cons.des=Access site constants.  Currently supported are 'siteroot', 'sitename', and 'img' (the image root).  Example use: %%cons:img%%/icon_protected.gif
+
+.transforms.lc.des|staleness=1
+.transforms.lc.des=Lower case.
+
+.transforms.ljcomm.des|staleness=1
+.transforms.ljcomm.des=Transform the variable as if it were surrounded by &lt;lj comm=%%variable%%&gt;.  ex: %%ljcomm:username%%"
+
+.transforms.ljuser.des|staleness=1
+.transforms.ljuser.des=Transform the variable as if it were surrounded by &lt;lj user=%%variable%%&gt;.  ex: %%ljuser:username%%
+
+.transforms.uc.des|staleness=1
+.transforms.uc.des=Upper case.
+
+.transforms.ue.des|staleness=1
+.transforms.ue.des=URL-Encode.  Turn spaces to +, and all weird characters to <tt>%hh</tt>, the hex representation.  This is useful for building data files to be used in Flash-4 movies.
+
+.transforms.userurl.des|staleness=1
+.transforms.userurl.des='Takes in a username and transforms it into a link to their journal.
+
+.transforms.xe.des|staleness=1
+.transforms.xe.des=XML-Encode.  Makes value acceptable for use in an XML attribute or element.  Escapes ampersands, angle brackets, and both types of quotes.  Does <i>not</i> however, escape ]]&gt;, so don't use CDATA elements.
+

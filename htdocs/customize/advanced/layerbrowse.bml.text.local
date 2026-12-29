@@ -1,0 +1,76 @@
+;; -*- coding: utf-8 -*-
+.back2|staleness=1
+.back2=Advanced Customization
+
+.classes.header|staleness=1
+.classes.header=Classes
+
+.classes.sort.alphabetical|staleness=1
+.classes.sort.alphabetical=Alphabetical
+
+.classes.sort.hierarchical|staleness=1
+.classes.sort.hierarchical=Hierarchical
+
+.classname.childclass|staleness=1
+.classname.childclass=Child class of [[name]].
+
+.classname.header|staleness=1
+.classname.header=[[name]] Class
+
+.error.cantviewlayer|staleness=1
+.error.cantviewlayer=You are not authorized to view this layer.
+
+.error.layerdoesntexist|staleness=1
+.error.layerdoesntexist=The specified layer does not exist.
+
+.globalfunctions.header|staleness=1
+.globalfunctions.header=Global Functions
+
+.layerchildren|staleness=1
+.layerchildren=[[numchildren]] [[?numchildren|child|children]]...
+
+.layerinfo.header|staleness=1
+.layerinfo.header=Layer Info
+
+.members.header|staleness=1
+.members.header=Members
+
+.members.readonly|staleness=1
+.members.readonly=(Read-only)
+
+.methods.header|staleness=1
+.methods.header=Methods
+
+.nav.editlayer|staleness=1
+.nav.editlayer=Edit Layer
+
+.nav.parentlayer|staleness=1
+.nav.parentlayer=Parent Layer
+
+.nav.publiclayers|staleness=1
+.nav.publiclayers=Public Layers
+
+.nav.viewsource|staleness=1
+.nav.viewsource=View source:
+
+.nav.viewsource.highlighted|staleness=1
+.nav.viewsource.highlighted=Syntax Highlighted
+
+.nav.viewsource.raw|staleness=1
+.nav.viewsource.raw=Raw Source Code
+
+.nav.yourlayers|staleness=1
+.nav.yourlayers=Your Layers
+
+.propertiesset.header|staleness=1
+.propertiesset.header=Properties Set
+
+.propformat.empty|staleness=1
+.propformat.empty=(empty)
+
+.propformat.object|staleness=1
+.propformat.object=[[type]] object
+
+.title|staleness=1
+.title=Public Layers
+

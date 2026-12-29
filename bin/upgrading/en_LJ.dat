@@ -1,0 +1,2574 @@
+;; -*- coding: utf-8 -*-
+/changepassword.bml.changepassword.instructions|staleness=1
+/changepassword.bml.changepassword.instructions=Fill out the form below to change your password. For help with choosing a good password and keeping your account secure, see <a href="http://www.livejournal.com/support/faqbrowse.bml?faqid=71">this FAQ</a>.
+
+/changepassword.bml.error.badnewpassword|staleness=1
+/changepassword.bml.error.badnewpassword=Your new password confirmation does not match your new password.  You may have made a mistake in typing. Please type and confirm your new password again.
+
+/changepassword.bml.error.notvalidated|staleness=1
+/changepassword.bml.error.notvalidated=You cannot change your password if your current e-mail address has not been validated. Please see <a href="http://www.livejournal.com/support/faqbrowse.bml?faqid=11">the FAQ</a> for instructions on doing this.
+
+/changepassword.bml.proceed.instructions|staleness=1
+/changepassword.bml.proceed.instructions=Press the button below and your password will be changed. You will receive an e-mail noting the password change.
+
+/changepassword.bml.success.text|staleness=1
+/changepassword.bml.success.text=Your password has been changed and an e-mail has been sent to you with a reminder message.
+
+/create.bml.email.head|staleness=1
+/create.bml.email.head=Your e-mail address
+
+/create.bml.email.input.head|staleness=1
+/create.bml.email.input.head=E-mail Address:
+
+/create.bml.email.text2|staleness=1
+/create.bml.email.text2=For verification and security purposes, we need your e-mail address.  It will never ever, under any circumstances, be sold or given away to spammers.  We hate that more than anything.  Read our <a [[aopts]]>privacy policy</a> for more information.
+
+/create.bml.error.email.blank|staleness=1
+/create.bml.error.email.blank=You must provide your e-mail address.
+
+/create.bml.error.email.lj_domain|staleness=1
+/create.bml.error.email.lj_domain=You cannot use a [[domain]] alias when creating an account.  Please enter a different e-mail address.
+
+/create.bml.error.email.nospaces|staleness=1
+/create.bml.error.email.nospaces=No spaces allowed in e-mail address.  If you're on AOL, remember that your Internet E-mail address is your screen name with all spaces removed, followed by <b>@aol.com</b>.
+
+/create.bml.error.username.purged|staleness=1
+/create.bml.error.username.purged=The username you entered is that of an account which has been deleted and purged. If you wish to use this username you must first purchase a <a [[aopts]]>rename token</a> for an existing account.
+
+/create.bml.initial.friend.lj_maintenance|staleness=1
+/create.bml.initial.friend.lj_maintenance=Reports of both planned &amp; unplanned downtimes and maintenance
+
+/create.bml.initial.friend.news|staleness=1
+/create.bml.initial.friend.news=LiveJournal news and events
+
+/create.bml.password.input.head2|staleness=1
+/create.bml.password.input.head2=Confirm password:
+
+/create.bml.success.text1|staleness=1
+/create.bml.success.text1=Your journal has been created.  Important registration information has been e-mailed to <font size="+1"><b>[[email]]</b></font> containing further instructions.  Be sure to confirm your journal creation by clicking on the link sent to you in e-mail.
+
+/create.bml.useacctcodes.entercode|staleness=1
+/create.bml.useacctcodes.entercode=To create a new account, enter an account creation code. For more information, see <a href="http://www.livejournal.com/support/faqbrowse.bml?faqid=104">How do I create an account?</a>
+
+/customize/index.bml.s2.customize.language|staleness=1
+/customize/index.bml.s2.customize.language=The following languages are fully or partially supported by this layout.
+
+/developer/index.bml.clients|staleness=1
+/developer/index.bml.clients<<
+So you want to create or improve a LiveJournal client on your platform?  Wonderful! 
+Below are some necessary resources to let you know how LiveJournal works.
+.
+
+/developer/index.bml.clients.header|staleness=1
+/developer/index.bml.clients.header=Writing LiveJournal Clients
+
+/developer/index.bml.clients.links|staleness=1
+/developer/index.bml.clients.links<<
+<dl>
+  <dt><a href="/doc/server/ljp.csp.guide.html"><b>LiveJournal Server&lt;-&gt;Client Protocol</b></a></dt>
+  <dd>Learn how the LiveJournal client on your desktop talks to the LiveJournal server and vice versa.
+  Understanding this is the primary thing you need to understand before developing or improving
+  a client for your platform.</dd>
+  <dt><a href="/doc/server/ljp.csp.protocol.html"><b>Complete Protocol Docs</b></a></dt>
+  <dd>All the different protocol modes &amp; methods.</dd>
+  <dt><a href="/download/"><b>List of Clients</b></a></dt>
+  <dd>A list of most clients used to connect to LiveJournal. The majority of these clients are
+  open source, and all of them are free to use. This is a great place to get examples for your
+  client.</dd>
+</dl>
+.
+
+/developer/index.bml.code|staleness=1
+/developer/index.bml.code<<
+To see the backend that makes LiveJournal tick, and to see the innards of a few
+of the available clients, go to the <a href="/code/">Code</a> page.
+.
+
+/developer/index.bml.code.header|staleness=1
+/developer/index.bml.code.header=LiveJournal Code Repository
+
+/developer/index.bml.dbschema|staleness=1
+/developer/index.bml.dbschema<<
+Curious about the <a href="/doc/server/ljp.dbschema.ref.html">database schema</a>? 
+The SQL to create all the tables and populate them is included with the server code.
+.
+
+/developer/index.bml.dbschema.header|staleness=1
+/developer/index.bml.dbschema.header=Database Schema
+
+/developer/index.bml.embedding|staleness=1
+/developer/index.bml.embedding<<
+Want to embed your journal right into your homepage?  There are 
+<a href="./embedding.bml">several ways</a> to do it, depending on what sort of control 
+you have over your server. You only have to worry about this if you don't like having 
+<tt>www.livejournal.com</tt> appear in your journal URL.
+.
+
+/developer/index.bml.embedding.header|staleness=1
+/developer/index.bml.embedding.header=Embedding LiveJournal
+
+/developer/index.bml.notice.header|staleness=1
+/developer/index.bml.notice.header=Notice
+
+/developer/index.bml.notice1|staleness=1
+/developer/index.bml.notice1<<
+The following information is intended for programmers and advanced users only. 
+If you just want to use LiveJournal to keep your journal, great!  Normal users 
+do not have to worry about this stuff.
+.
+
+/developer/index.bml.notice2|staleness=1
+/developer/index.bml.notice2<<
+That said, the content below is split up into two sections: information on how 
+to customize the look of LiveJournal pages, and information on writing 
+LiveJournal clients to the LiveJournal server.
+.
+
+/developer/index.bml.styles|staleness=1
+/developer/index.bml.styles<<
+Don't like the way your journal pages look?  Never you fear... everything is 
+flexible and if you read the documentation below you'll know all you need to make 
+your pages look any which way you want.
+.
+
+/developer/index.bml.styles.header|staleness=1
+/developer/index.bml.styles.header=Customizing the look of a LiveJournal
+
+/developer/index.bml.styles.s1.header|staleness=1
+/developer/index.bml.styles.s1.header=Style System 1
+
+/developer/index.bml.styles.s1.system|staleness=1
+/developer/index.bml.styles.s1.system=Style System
+
+/developer/index.bml.styles.s1.system.about|staleness=1
+/developer/index.bml.styles.s1.system.about=General overview of how the first style system is setup.
+
+/developer/index.bml.styles.s1.varlist|staleness=1
+/developer/index.bml.styles.s1.varlist=Variable List
+
+/developer/index.bml.styles.s1.varlist.about|staleness=1
+/developer/index.bml.styles.s1.varlist.about=Straight alphabetical list of all variables that you can customize.
+
+/developer/index.bml.styles.s1.views|staleness=1
+/developer/index.bml.styles.s1.views=View Types
+
+/developer/index.bml.styles.s1.views.about|staleness=1
+/developer/index.bml.styles.s1.views.about=A list of the different types of ways you can view your journal, and details on each.
+
+/developer/index.bml.styles.s2.header|staleness=1
+/developer/index.bml.styles.s2.header=Style System 2
+
+/developer/index.bml.styles.s2.layerbrowse|staleness=1
+/developer/index.bml.styles.s2.layerbrowse=S2 Layer Browser
+
+/developer/index.bml.styles.s2.layerbrowse.about|staleness=1
+/developer/index.bml.styles.s2.layerbrowse.about<<
+A full list of public S2 layers that comprise the S2 system styles. Of importance here
+are the core layers, that define the base variables, functions, and classes that make
+S2 the powerful design language that it is.
+.
+
+/developer/index.bml.styles.s2.manual|staleness=1
+/developer/index.bml.styles.s2.manual=The S2 Manual
+
+/developer/index.bml.styles.s2.manual.about|staleness=1
+/developer/index.bml.styles.s2.manual.about=Comprehensive information about using S2 on LiveJournal.
+
+/developer/index.bml.title|staleness=1
+/developer/index.bml.title=Developer Information
+
+/doc/index.bml.about|staleness=1
+/doc/index.bml.about<<
+Welcome to LiveJournal's documentation repository, where you can find information
+on most topics regarding LiveJournal's service or server software. Please select 
+a topic from below:
+.
+
+/doc/index.bml.about.header|staleness=1
+/doc/index.bml.about.header=Welcome
+
+/doc/index.bml.docs.faq.about|staleness=1
+/doc/index.bml.docs.faq.about=Frequently Asked Questions about LiveJournal.com
+
+/doc/index.bml.docs.faq.title|staleness=1
+/doc/index.bml.docs.faq.title=FAQ
+
+/doc/index.bml.docs.guides.about|staleness=1
+/doc/index.bml.docs.guides.about=Supplemental FAQ information
+
+/doc/index.bml.docs.guides.title|staleness=1
+/doc/index.bml.docs.guides.title=Guides
+
+/doc/index.bml.docs.header|staleness=1
+/doc/index.bml.docs.header=Documents
+
+/doc/index.bml.docs.howto.about|staleness=1
+/doc/index.bml.docs.howto.about=Tips and tricks to help customize your LiveJournal account
+
+/doc/index.bml.docs.server.about|staleness=1
+/doc/index.bml.docs.server.about=All you need to know to install, administrate, and hack a LiveJournal setup
+
+/doc/index.bml.docs.server.title|staleness=1
+/doc/index.bml.docs.server.title=LiveJournal Server Manual
+
+/doc/index.bml.docs.tour.about|staleness=1
+/doc/index.bml.docs.tour.about=Designed for new visitors to become familiar with the site
+
+/doc/index.bml.docs.tour.title|staleness=1
+/doc/index.bml.docs.tour.title=Tour
+
+/doc/index.bml.title|staleness=1
+/doc/index.bml.title=Documentation
+
+/doc/index.bml.volunteering.about|staleness=1
+/doc/index.bml.volunteering.about=If you'd like to help out with LiveJournal's documentation, check out the following forums:
+
+/doc/index.bml.volunteering.header|staleness=1
+/doc/index.bml.volunteering.header=Volunteering
+
+/doc/index.bml.volunteering.ljsysdoc|staleness=1
+/doc/index.bml.volunteering.ljsysdoc=Discussions regarding the LiveJournal documentation system
+
+/doc/index.bml.volunteering.ljuserdoc|staleness=1
+/doc/index.bml.volunteering.ljuserdoc=End user documentation discussions
+
+/doc/tour/index.bml.clients.caption|staleness=1
+/doc/tour/index.bml.clients.caption<<
+LiveJournal clients are small programs that run on your computer, allowing you to update your journal
+whenever you're online, without having to open a browser window.
+Clients are available for just about any platform, and many are easily customizable.
+.
+
+/doc/tour/index.bml.clients.title|staleness=1
+/doc/tour/index.bml.clients.title=Clients
+
+/doc/tour/index.bml.comms.caption|staleness=1
+/doc/tour/index.bml.comms.caption<<
+LiveJournal is a large interactive community, so it shouldn't be a surprise that there are many members
+with similar interests. To this end, we offer the ability to create communities, or journals that many 
+people can post to.
+.
+
+/doc/tour/index.bml.comms.title|staleness=1
+/doc/tour/index.bml.comms.title=Communities
+
+/doc/tour/index.bml.create.caption|staleness=1
+/doc/tour/index.bml.create.caption<<
+LiveJournal is a membership-based journaling community. This page explains what membership entails,
+why membership is important, and the benefits of membership. It also includes a form to create
+your own account.
+.
+
+/doc/tour/index.bml.create.title|staleness=1
+/doc/tour/index.bml.create.title=Creating an Account
+
+/doc/tour/index.bml.friends.caption|staleness=1
+/doc/tour/index.bml.friends.caption<<
+You can keep track of your friends through LiveJournal as well, by using the built&ndash;in "friends" feature.
+If you find a journal you think is interesting, add it to your friends list, which will let you read all of
+your friends' entries from the same page.
+.
+
+/doc/tour/index.bml.friends.title|staleness=1
+/doc/tour/index.bml.friends.title=Friends
+
+/doc/tour/index.bml.intro.caption|staleness=1
+/doc/tour/index.bml.intro.caption<<
+This tour is designed for new visitors to become familiar with the site.
+It will show you where the most important sections are located, as well
+as some of the more interesting features.
+.
+
+/doc/tour/index.bml.intro.title|staleness=1
+/doc/tour/index.bml.intro.title=Welcome
+
+/doc/tour/index.bml.modify.caption|staleness=1
+/doc/tour/index.bml.modify.caption<<
+It is also possible to format your journal in a number of different ways, by making use
+of predefined styles and color schemes. Make your journal as unique as you want!
+.
+
+/doc/tour/index.bml.modify.title|staleness=1
+/doc/tour/index.bml.modify.title=Personalizing
+
+/doc/tour/index.bml.nav.next|staleness=1
+/doc/tour/index.bml.nav.next=Next --&gt;
+
+/doc/tour/index.bml.nav.prev|staleness=1
+/doc/tour/index.bml.nav.prev=&lt;-- Prev
+
+/doc/tour/index.bml.profile.caption|staleness=1
+/doc/tour/index.bml.profile.caption<<
+LiveJournal members are encouraged to add information about themselves into their profiles, so that
+we can get an idea of who uses the site and how we can best serve them. However, none of this is required 
+&mdash; the only information that is required to start using LiveJournal is a name, an e-mail address, and a password.
+.
+
+/doc/tour/index.bml.profile.title|staleness=1
+/doc/tour/index.bml.profile.title=Profiles
+
+/doc/tour/index.bml.sitemap.caption|staleness=1
+/doc/tour/index.bml.sitemap.caption<<
+Hopefully this tour gave you some helpful starting information about the LiveJournal site and service.
+If you need help with anything LiveJournal related, feel free to contact 
+<a href="/support/">our support department</a>. If you want to explore further, please
+refer to <a href="/site/">the site map</a> to see a list of all the pages on this site.
+.
+
+/doc/tour/index.bml.sitemap.title|staleness=1
+/doc/tour/index.bml.sitemap.title=Site Map
+
+/doc/tour/index.bml.support.caption|staleness=1
+/doc/tour/index.bml.support.caption<<
+The support page lists areas that help explain what LiveJournal is, 
+frequently asked questions about the site, and other helpful information
+about the service, the company, and the community at large.
+.
+
+/doc/tour/index.bml.support.title|staleness=1
+/doc/tour/index.bml.support.title=Getting Help
+
+/doc/tour/index.bml.title|staleness=1
+/doc/tour/index.bml.title=Tour - [[title]]
+
+/doc/tour/index.bml.update.caption|staleness=1
+/doc/tour/index.bml.update.caption<<
+Updating a LiveJournal is the core of the LiveJournal service; here is where we offer members a chance to share their
+lives and say what's on their minds. Updating a journal is simple. Simply write an entry in the supplied
+box and press the "Update Journal" button. Of course, we also offer advanced features on our update page, like
+the ability to check for spelling mistakes, and the ability to supply extra information about your
+entries, such as your current music or current mood.
+.
+
+/doc/tour/index.bml.update.title|staleness=1
+/doc/tour/index.bml.update.title=Updating
+
+/editinfo.bml.allowshowcontact.about|staleness=1
+/editinfo.bml.allowshowcontact.about<<
+You should keep this option enabled.  This lets other people be able to contact 
+you by showing your e-mail address, ICQ number, and AOL Instant Messenger screenname 
+all on your LiveJournal.
+.
+
+/editinfo.bml.allowshowcontact.email|staleness=1
+/editinfo.bml.allowshowcontact.email=If visible, e-mail address to be displayed:
+
+/editinfo.bml.allowshowcontact.email.neither|staleness=1
+/editinfo.bml.allowshowcontact.email.neither=Neither. Don't show any e-mail address.
+
+/editinfo.bml.allowshowcontact.email.no_show|staleness=1
+/editinfo.bml.allowshowcontact.email.no_show=Don't show e-mail address
+
+/editinfo.bml.allowshowcontact.email.show|staleness=1
+/editinfo.bml.allowshowcontact.email.show=Show e-mail address
+
+/editinfo.bml.allowshowcontact.email.withoutdomainaddr|staleness=1
+/editinfo.bml.allowshowcontact.email.withoutdomainaddr<<
+With the option above, you may also choose to hide your e-mail address
+(while still showing other contact information).
+.
+
+/editinfo.bml.autotranslate.header|staleness=1
+/editinfo.bml.autotranslate.header=Auto-convert older entries from:
+
+/editinfo.bml.bdayreminders.about|staleness=1
+/editinfo.bml.bdayreminders.about=If you want to get e-mail reminding you of birthdays for your friends on LiveJournal, click this box.
+
+/editinfo.bml.bdayreminders.header|staleness=1
+/editinfo.bml.bdayreminders.header=Send me birthday reminders (currently disabled)
+
+/editinfo.bml.bio.about|staleness=1
+/editinfo.bml.bio.about=Here you can enter a little mini-biography about yourself. This will show up on your User Info page.
+
+/editinfo.bml.blockrobots.about|staleness=1
+/editinfo.bml.blockrobots.about<<
+If you check this option, robots will be told to go away.  
+Not all robots respect the rules.
+.
+
+/editinfo.bml.email.title|staleness=1
+/editinfo.bml.email.title=E-mail
+
+/editinfo.bml.enableboards.about|staleness=1
+/editinfo.bml.enableboards.about=Check this if you want people to be able to reply to journal entries you post.
+
+/editinfo.bml.error.email.lj_domain|staleness=1
+/editinfo.bml.error.email.lj_domain<<
+You cannot enter an @[[domain]] e-mail address.  
+Enter your real address in that field.  
+If you're a paid user, your [[user]]@[[domain]] address will forward to your real address.  
+To choose which e-mail address(es) are displayed publicly, see the option below the "Show your contact information" option.
+.
+
+/editinfo.bml.error.email.none|staleness=1
+/editinfo.bml.error.email.none=You must provide your e-mail address.
+
+/editinfo.bml.error.email.no_space|staleness=1
+/editinfo.bml.error.email.no_space<<
+No spaces are allowed in an e-mail address.  
+If you're on AOL, remember that your Internet E-mail address is your screen name with all spaces removed, followed by <b>@aol.com</b>
+.
+
+/editinfo.bml.error.locale.zip_requires_us|staleness=1
+/editinfo.bml.error.locale.zip_requires_us<<
+You entered a zip code but you did not select United States as your country.  
+We only collect zip code information about people in the US.  
+Please go back and remove the zip code or select United States as your country.
+.
+
+/editinfo.bml.error.tm.require_provider|staleness=1
+/editinfo.bml.error.tm.require_provider<<
+If you're going to use text messaging, you must select your service provider.
+
+If yours is not listed, please contact us with information about how your service's text messaging feature so we can add support for it.
+.
+
+/editinfo.bml.getreplies.about|staleness=1
+/editinfo.bml.getreplies.about=Check this if you want to get e-mail updates when people reply to your journal entries using the message boards (comments).
+
+/editinfo.bml.getselfemails.about|staleness=1
+/editinfo.bml.getselfemails.about=Check this if you wish to get an e-mail every time you post a comment in a journal or community.  You will not get e-mail for anonymous comments.
+
+/editinfo.bml.getselfemails.header|staleness=1
+/editinfo.bml.getselfemails.header=Get comments you post e-mailed to you
+
+/editinfo.bml.howhear.about|staleness=1
+/editinfo.bml.howhear.about<<
+Just for curiosity's sake, where did you hear about [[sitename]] from?  
+If it was a specific person, enter their username; if it 
+was from another source/article/link/website, enter the appropriate information.
+.
+
+/editinfo.bml.htmlemail.about|staleness=1
+/editinfo.bml.htmlemail.about<<
+Check this if your e-mail program fully supports HTML in your e-mail.  
+Some clients try to support it, but fail to display it properly.
+If you uncheck it, LiveJournal will only send text e-mails.
+.
+
+/editinfo.bml.htmlemail.header|staleness=1
+/editinfo.bml.htmlemail.header=Send HTML E-mails
+
+/editinfo.bml.mangleaddress.about|staleness=1
+/editinfo.bml.mangleaddress.about<<
+If you are afraid spam-robots will find your e-mail 
+address on LiveJournal, select this option. Your e-mail address will be modified 
+so it won't be found by address-collecting robots.
+.
+
+/editinfo.bml.mangleaddress.header|staleness=1
+/editinfo.bml.mangleaddress.header=Mangle your displayed e-mail address
+
+/editinfo.bml.newemail.body2|staleness=1
+/editinfo.bml.newemail.body2<<
+You have just changed the e-mail address for your [[sitename]] account "[[username]]".  To validate the change, please go to this address:
+
+[[conflink]]
+
+Regards,
+[[sitename]] Team
+[[sitelink]]
+.
+
+/editinfo.bml.newemail.subject|staleness=1
+/editinfo.bml.newemail.subject=E-mail Address Changed
+
+/editinfo.bml.opt_in.about|staleness=1
+/editinfo.bml.opt_in.about<<
+If you want to know when we add some cool new feature to LiveJournal, check this box.  
+We aren't currently using this feature, but we might in the future.  
+Your e-mail address will not be visible to other users, and you can turn this off at anytime.
+.
+
+/editinfo.bml.security.header|staleness=1
+/editinfo.bml.security.header=Who can view your contact info?
+
+/editinfo.bml.translatemailto.about|staleness=1
+/editinfo.bml.translatemailto.about<<
+In case you chose to receive message board replies by e-mail, and your e-mail client doesn't handle Unicode (UTF-8) 
+messages very well, use this option to specify a different encoding into which LiveJournal will automatically translate the text of comments sent to you.
+.
+
+/editinfo.bml.translatemailto.header|staleness=1
+/editinfo.bml.translatemailto.header=Translate e-mail notifications into: 
+
+/editinfo.bml.userpic.about|staleness=1
+/editinfo.bml.userpic.about<<
+Below is the miniature picture you have uploaded to represent you 
+throughout the LiveJournal site, in your journal, and in your friends' journals:
+.
+
+/editjournal_do.bml.btn.delete|staleness=1
+/editjournal_do.bml.btn.delete=Delete Journal Entry 
+
+/editjournal_do.bml.edit.text|staleness=1
+/editjournal_do.bml.edit.text=This is the journal entry you selected to be edited. Change all the information you would like to modify, then click the "Save Journal Entry" button at the bottom.<br /><br />To delete the entry, delete all the text in the text box and click the "Save Journal Entry" button at the bottom.
+
+/editjournal_do.bml.error.modify|staleness=1
+/editjournal_do.bml.error.modify=An error occurred modifying your journal:
+
+/editjournal_do.bml.opt.noemail|staleness=1
+/editjournal_do.bml.opt.noemail=Don't e-mail comments:
+
+/editjournal_do.bml.subject|staleness=1
+/editjournal_do.bml.subject=<b>Subject:</b> <i>(optional)</i>
+
+/export.bml.description|staleness=1
+/export.bml.description=This feature lets you download your entire journal to a custom format for backup purposes. For more information about backing up your journal, see <a href="http://www.livejournal.com/support/faqbrowse.bml?faqid=8">this FAQ</a>.
+
+/friends/add.bml.groups.nogroup|staleness=1
+/friends/add.bml.groups.nogroup=No friend groups set up.
+
+/friends/add.bml.remove.text|staleness=1
+/friends/add.bml.remove.text=User <?ljuser [[user]] ljuser?> was removed from your friend list. You can view your friends page <a href="[[url]]">here</a>.
+
+/friends/editgroups.bml.text|staleness=1
+/friends/editgroups.bml.text<<
+This page allows you to edit your custom friends groups.  Custom friends groups are used for setting security on items and for filtering your friends page. For help, see <a href="http://www.livejournal.com/support/faqbrowse.bml?faqid=102">What are custom friends groups? How do I use them?</a>
+
+This page requires JavaScript to work.
+.
+
+/friends/edit_do.bml.fellowfriends.text|staleness=1
+/friends/edit_do.bml.fellowfriends.text=The following people have listed you as a friend. You may want to list them as your friend too.  This is provided as a reference, so that you know their LiveJournal usernames.  You are under no obligation to add them to your list.
+
+/friends/index.bml.about|staleness=1
+/friends/index.bml.about<<
+This page allows you to manage your friends list.
+By adding other users to your friends list, you can easily see their entries from your friends page. You can also add communities and syndicated feeds to your friends list so that you see their entries on your friends page.
+.
+
+/friends/index.bml.edit.about|staleness=1
+/friends/index.bml.edit.about=Add or remove users from your friends list, or edit the colors used to represent them.
+
+/friends/index.bml.editgroups.about|staleness=1
+/friends/index.bml.editgroups.about=Create, edit, or delete subgroups of your friends.
+
+/friends/index.bml.filter|staleness=1
+/friends/index.bml.filter=These friend groups can be used to filter your friends view: you can view only the entries of a certain group. They can also be used for group-based security (see below).
+
+/friends/index.bml.filter.about|staleness=1
+/friends/index.bml.filter.about=Filter your friends list according to specific subgroups.
+
+/friends/index.bml.security|staleness=1
+/friends/index.bml.security=Your friends list is also used for entries with restricted access. You can find out more about friends list security at <cite><a href="/support/faqbrowse.bml?faqcat=security">Friends &amp; Security Levels</a></cite>.
+
+/friends/index.bml.security.custom|staleness=1
+/friends/index.bml.security.custom=With "Custom" entries, you can specify which friend groups can view your entry. However, not all <a href="/download/">clients</a> currently support custom security.
+
+/friends/index.bml.security.only|staleness=1
+/friends/index.bml.security.only=With "Friends-Only" entries, any user on your friends list can view your entries.
+
+/friends/popwithfriends.bml.account_type|staleness=1
+/friends/popwithfriends.bml.account_type=Sorry, your account type doesn't permit you to use this tool.
+
+/friends/popwithfriends.bml.count|staleness=1
+/friends/popwithfriends.bml.count=Count
+
+/friends/popwithfriends.bml.exclude_own|staleness=1
+/friends/popwithfriends.bml.exclude_own=Optionally, you may <a href='popwithfriends.bml'>exclude your friends</a>.
+
+/friends/popwithfriends.bml.include_own|staleness=1
+/friends/popwithfriends.bml.include_own=Optionally, you may <a href='popwithfriends.bml?own=1'>include your friends</a>.
+
+/friends/popwithfriends.bml.intro|staleness=1
+/friends/popwithfriends.bml.intro=The following friends are listed often by your friends, but not by you.
+
+/friends/popwithfriends.bml.intro_own|staleness=1
+/friends/popwithfriends.bml.intro_own=The following friends are listed often by your friends. The list also includes your own friends.
+
+/friends/popwithfriends.bml.no_users|staleness=1
+/friends/popwithfriends.bml.no_users=No users
+
+/friends/popwithfriends.bml.title|staleness=1
+/friends/popwithfriends.bml.title=Popular Users Amongst Your Friends
+
+/friends/popwithfriends.bml.user|staleness=1
+/friends/popwithfriends.bml.user=User
+
+/index.bml.about.header|staleness=1
+/index.bml.about.header=About LiveJournal
+
+/index.bml.about.joining|staleness=1
+/index.bml.about.joining=Joining the site is free.  Users can choose to <a [[aopts1]]>upgrade</a> their accounts for <a [[aopts2]]>extra features</a>.
+
+/index.bml.about.us|staleness=1
+/index.bml.about.us=LiveJournal is a simple-to-use (but extremely powerful and customizable) personal publishing ("blogging") tool, built on <a [[aopts]]>open source software</a>.
+
+/index.bml.boldcreate|staleness=1
+/index.bml.boldcreate=Create your own LiveJournal!
+
+/index.bml.frank.image.alt|staleness=1
+/index.bml.frank.image.alt=Frank, the LiveJournal mascot goat.
+
+/index.bml.frank.logo|staleness=1
+/index.bml.frank.logo=<b><i>"Baaaaah",</i> says <a href="/site/goat.bml">Frank</a>.</b>
+
+/index.bml.learnmore.header|staleness=1
+/index.bml.learnmore.header= Want to learn more?
+
+/index.bml.learnmore.text|staleness=1
+/index.bml.learnmore.text=Please read our <a [[aopts1]]>feature overview</a>.  Convinced?  <b><a [[aopts2]]>Create</a></b> your own LiveJournal!
+
+/index.bml.meta.desc|staleness=1
+/index.bml.meta.desc=LiveJournal.com is a place where you can share your thoughts with the world.
+
+/index.bml.meta.keywords|staleness=1
+/index.bml.meta.keywords=diary, journal, online journal, diaries, writing, online diary, web diary
+
+/index.bml.news.text|staleness=1
+/index.bml.news.text=The latest <a [[aopts]]>site news</a>:
+
+/index.bml.news.title|staleness=1
+/index.bml.news.title=Latest News
+
+/index.bml.post|staleness=1
+/index.bml.post=Live Post Stats
+
+/index.bml.post.hour|staleness=1
+/index.bml.post.hour=Per Hour: 
+
+/index.bml.post.latest|staleness=1
+/index.bml.post.latest=Latest Posts
+
+/index.bml.post.min|staleness=1
+/index.bml.post.min=Per Minute: 
+
+/interests.bml.add.btn.text|staleness=1
+/interests.bml.add.btn.text=Add [[interest]]
+
+/interests.bml.interested.in|staleness=1
+/interests.bml.interested.in=Find people and communities interested in:
+
+/interests.bml.interests.text|staleness=1
+/interests.bml.interests.text=Here are some fun things you can do with interests.
+
+/interests.bml.users.text|staleness=1
+/interests.bml.users.text=The following users are interested in <b>[[interest]]</b>.
+
+/invite/index.bml.code|staleness=1
+/invite/index.bml.code=Code
+
+/invite/index.bml.error|staleness=1
+/invite/index.bml.error=Error
+
+/invite/index.bml.genmore|staleness=1
+/invite/index.bml.genmore=Generate more codes
+
+/invite/index.bml.how_detail|staleness=1
+/invite/index.bml.how_detail=Depending on a <a href="[[factors_url]]">number of factors</a>, existing users are allowed to invite a certain number of other users to join the site.  To invite somebody you need to generate an invitation code and then give it to them.
+
+/invite/index.bml.how_header|staleness=1
+/invite/index.bml.how_header=How does it work?
+
+/invite/index.bml.invite_header|staleness=1
+/invite/index.bml.invite_header=Invitations?
+
+/invite/index.bml.none|staleness=1
+/invite/index.bml.none=None
+
+/invite/index.bml.redeemed|staleness=1
+/invite/index.bml.redeemed=Redeemed by
+
+/invite/index.bml.title|staleness=1
+/invite/index.bml.title=Invite others to LiveJournal...
+
+/invite/index.bml.unused|staleness=1
+/invite/index.bml.unused=Unused
+
+/invite/index.bml.use|staleness=1
+/invite/index.bml.use=use
+
+/invite/index.bml.why_codes|staleness=1
+/invite/index.bml.why_codes=As a means to keep the community tight, control growth, and prevent abuse, creating an account now requires either buying an account or getting invited by an existing user.  The point of this is to make this community a better place for the people that use it, at the added cost of a little inconvenience for new users.
+
+/legal/dmca.bml.title|staleness=1
+/legal/dmca.bml.title=Copyright Information (DMCA)
+
+/legal/index.bml.about|staleness=1
+/legal/index.bml.about<<
+LiveJournal is dedicated to offering a stable and meaningful experience for members from all 
+backgrounds and nations, so we have a few rules we've laid out to provide this. 
+Our documents here contain reasonable terms and information regarding how we will do our best to serve you, 
+and how we expect members to behave to us and others.  LiveJournal works best when people 
+follow these rules. Here are some important ones to remember: 
+<ul>
+<li>Do not harass, abuse, or threaten others.</li>
+<li>Do not harm minors in any way.</li>
+<li>Do not spam the site or any account on the site.</li>
+<li>Do not post copyrighted content without permission.</li>
+<li>Do not invade the privacy of others.</li>
+<li>Do not violate U.S. law or your local laws in any way.</li>
+</ul>
+The complete list of rules and policies can be found below:
+.
+
+/legal/index.bml.about.header|staleness=1
+/legal/index.bml.about.header=Overview
+
+/legal/index.bml.docs.dmca.about|staleness=1
+/legal/index.bml.docs.dmca.about<<
+The Digital Millenium Copyright Act (DMCA) describes the manner in which
+service providers must react to copyright infringement.  Our DMCA page
+describes how you may notify us that a user on our service is infringing
+upon your copyright.
+.
+
+/legal/index.bml.docs.header|staleness=1
+/legal/index.bml.docs.header=Documents
+
+/legal/index.bml.docs.privacy.about2|staleness=1
+/legal/index.bml.docs.privacy.about2<<
+The Privacy Policy outlines what information we gather from our members 
+and explains how we use that information.  This page also describes how
+we handle the Children's Online Privacy Protection Act (COPPA) and our
+policies about children on our site.
+.
+
+/legal/index.bml.docs.tos.about|staleness=1
+/legal/index.bml.docs.tos.about<<
+The Terms of Service outlines our usage policies, as well as the general terms and conditions 
+of membership. Membership and/or use of the system constitutes an agreement to abide by these 
+and all other agreed-upon terms.
+.
+
+/legal/index.bml.title|staleness=1
+/legal/index.bml.title=Legal Information
+
+/legal/privacy.bml.title|staleness=1
+/legal/privacy.bml.title=Privacy Policy
+
+/legal/tos.bml.title|staleness=1
+/legal/tos.bml.title=Terms of Service
+
+/login.bml.expire.sessiononly.text|staleness=1
+/login.bml.expire.sessiononly.text=Your login will expire after you close your browser.  If this is your own computer and you're the only user, you may want to set your login expiration such that it never expires:
+
+/login.bml.login.btn.login|staleness=1
+/login.bml.login.btn.login=Log in...
+
+/login.bml.login.head|staleness=1
+/login.bml.login.head=Log in
+
+/logout.bml.killall.text|staleness=1
+/logout.bml.killall.text=You have other active sessions. Do you want to expire all your sessions, and not just this one? (See <a href="http://www.livejournal.com/support/faqbrowse.bml?faqid=159">this FAQ</a> for more information.)
+
+/logout.bml.logout.btn|staleness=1
+/logout.bml.logout.btn=Log out
+
+/lostinfo.bml.enter_email|staleness=1
+/lostinfo.bml.enter_email=Enter your e-mail address:
+
+/lostinfo.bml.enter_email_optional|staleness=1
+/lostinfo.bml.enter_email_optional=E-mail address:  (optional)
+
+/lostinfo.bml.error.no_email|staleness=1
+/lostinfo.bml.error.no_email=You must enter an e-mail address in order to recover your username.
+
+/lostinfo.bml.lostpassword.text|staleness=1
+/lostinfo.bml.lostpassword.text=If you've lost your password, enter your username and optionally the e-mail address you'd like the password sent to.  In order to have your password sent to a previously listed e-mail address, that address must have been validated.  If you leave the e-mail field blank, it will be mailed to your current address.
+
+/lostinfo.bml.lostpassword.title|staleness=1
+/lostinfo.bml.lostpassword.title=Lost your password?
+
+/lostinfo.bml.lostusername.text|staleness=1
+/lostinfo.bml.lostusername.text=If you've lost your username, enter your e-mail address and we'll send you your username.
+
+/lostinfo.bml.lostusername.title|staleness=1
+/lostinfo.bml.lostusername.title=Lost your username?
+
+/lostinfo_do.bml.error.no_usernames_for_email|staleness=1
+/lostinfo_do.bml.error.no_usernames_for_email=No username(s) for this e-mail address: [[address]] .
+
+/lostinfo_do.bml.error1.text|staleness=1
+/lostinfo_do.bml.error1.text=You never used that e-mail address with this account or it was never validated.
+
+/lostinfo_do.bml.lostpasswordmail.part1|staleness=1
+/lostinfo_do.bml.lostpasswordmail.part1<<
+*** This is an automated e-mail.  You do not need to respond to it. ***
+
+This is your requested password reminder from [[sitename]].
+Below are the username, password, and e-mail address your journal is registered under.
+
+          Username: [[username]]
+          Password: [[password]]
+    E-mail Address: [[emailadr]]
+.
+
+/lostinfo_do.bml.lostpasswordmail.part2|staleness=1
+/lostinfo_do.bml.lostpasswordmail.part2=To validate your e-mail address, go here:
+
+/lostinfo_do.bml.lostpasswordmail.part3|staleness=1
+/lostinfo_do.bml.lostpasswordmail.part3<<
+This information was requested on the website from [[remoteip]].
+
+If you didn't request to have this password e-mailed to you, don't panic.
+After all, you're the one who's seeing this e-mail, and not the other person.
+It's possible that the user who made the request is mistaken and
+believes that he or she controls this username. It's also possible that
+someone made a typo in a username or e-mail address.
+.
+
+/lostinfo_do.bml.lostpasswordmail.part4|staleness=1
+/lostinfo_do.bml.lostpasswordmail.part4|notes=Site-local text.  For 'en', it's blank.
+/lostinfo_do.bml.lostpasswordmail.part4<<
+If you truly believe that your account isn't secure, read
+    http://www.livejournal.com/support/faqbrowse.bml?faqid=117
+for some information on how to re-secure it.
+.
+
+/lostinfo_do.bml.lostpasswordmail.part5|staleness=1
+/lostinfo_do.bml.lostpasswordmail.part5<<
+Useful links:
+
+  Your LiveJournal:
+    [[journalurl]]
+
+  Update your journal online:
+    [[updateurl]]
+
+Regards,
+LiveJournal Team
+
+[[rooturl]]
+.
+
+/manage/index.bml.customization.customize.about|staleness=1
+/manage/index.bml.customization.customize.about=Change the appearance of your journal and switch between S1 and S2 style systems
+
+/manage/index.bml.customization.moodtheme.editor|staleness=1
+/manage/index.bml.customization.moodtheme.editor=Create and edit your custom mood themes
+
+/manage/index.bml.customization.moodtheme.editor.header|staleness=1
+/manage/index.bml.customization.moodtheme.editor.header=Mood Theme Editor
+
+/manage/index.bml.customization.moodtheme.header|staleness=1
+/manage/index.bml.customization.moodtheme.header=Mood Themes
+
+/manage/index.bml.customization.moodtheme.set|staleness=1
+/manage/index.bml.customization.moodtheme.set=Select which mood theme set your journal will use
+
+/manage/index.bml.customization.moodtheme.set.header|staleness=1
+/manage/index.bml.customization.moodtheme.set.header=Set Your Mood Theme
+
+/manage/index.bml.entries.memories.about|staleness=1
+/manage/index.bml.entries.memories.about=View and work with your memorable entries
+
+/manage/index.bml.entries.tags.about|staleness=1
+/manage/index.bml.entries.tags.about=Organize your journal entry categories
+
+/manage/index.bml.entries.tags.header|staleness=1
+/manage/index.bml.entries.tags.header=Manage Entry Tags
+
+/manage/index.bml.friends.edit.about|staleness=1
+/manage/index.bml.friends.edit.about=Add or remove users from your friends list, or change the colors used to represent them.
+
+/manage/index.bml.information.phonepost|staleness=1
+/manage/index.bml.information.phonepost=Phonepost Settings
+
+/manage/index.bml.information.phonepost.about|staleness=1
+/manage/index.bml.information.phonepost.about=Manage your post-by-phone phone number and PIN.
+
+/manage/index.bml.information.status.about|staleness=1
+/manage/index.bml.information.status.about=Set your account's activation status (delete or undelete your account)
+
+/manage/phonepost.bml.delete|staleness=1
+/manage/phonepost.bml.delete=Delete Settings
+
+/manage/phonepost.bml.deleted|staleness=1
+/manage/phonepost.bml.deleted=Your phone post settings have been deleted.
+
+/manage/phonepost.bml.deleted.header|staleness=1
+/manage/phonepost.bml.deleted.header=Deleted
+
+/manage/phonepost.bml.error.inuse|staleness=1
+/manage/phonepost.bml.error.inuse=Invalid PIN, please try another
+
+/manage/phonepost.bml.error.phone.length|staleness=1
+/manage/phonepost.bml.error.phone.length=Your phone number must be at least ten digits long.
+
+/manage/phonepost.bml.error.pin|staleness=1
+/manage/phonepost.bml.error.pin=Your PIN must be numeric.
+
+/manage/phonepost.bml.error.transcription|staleness=1
+/manage/phonepost.bml.error.transcription=Invalid friend group for transcription
+
+/manage/phonepost.bml.format|staleness=1
+/manage/phonepost.bml.format=Recorded Post Format:
+
+/manage/phonepost.bml.format.help|staleness=1
+/manage/phonepost.bml.format.help='Ogg Vorbis' is less supported, but creates a higher quality file.  'Wav' is smaller and doesn't sound as nice, but plays natively nearly everywhere.
+
+/manage/phonepost.bml.intro.loggedin|staleness=1
+/manage/phonepost.bml.intro.loggedin<<
+<?p If you'd like to be able to <a href='/phonepost/'>Post by Phone</a>, fill out your phone number and PIN below. p?>
+<?p We won't use your phone number for anything but authenticating incoming calls (see our <a href='/legal/privacy.bml'>Privacy Policy</a> for more information)
+Calls made from numbers other than your authorized phone number will still be accepted, but you'll have to enter your authorized phone number before you can record your post. p?>
+<?p We accept any phone number, national or international, so long as it's at least 10 digits long. Spaces, punctuation, and letters are automatically stripped from the phone number text field when you save. p?>
+.
+
+/manage/phonepost.bml.intro.loggedout|staleness=1
+/manage/phonepost.bml.intro.loggedout=Members of <?sitename?> can <a href='/login.bml?ret=1'>log in</a> and change their <a href='/phonepost/'>Post by Phone</a> settings here:
+
+/manage/phonepost.bml.phone|staleness=1
+/manage/phonepost.bml.phone=Authorized Phone Number:
+
+/manage/phonepost.bml.phone.help|staleness=1
+/manage/phonepost.bml.phone.help=(515) 555-5555
+
+/manage/phonepost.bml.pin|staleness=1
+/manage/phonepost.bml.pin=Personal Identification Number:
+
+/manage/phonepost.bml.pin.help|staleness=1
+/manage/phonepost.bml.pin.help=4-6 digits recommended
+
+/manage/phonepost.bml.save|staleness=1
+/manage/phonepost.bml.save=Save Settings
+
+/manage/phonepost.bml.saved|staleness=1
+/manage/phonepost.bml.saved=Saved
+
+/manage/phonepost.bml.success.moreinfo|staleness=1
+/manage/phonepost.bml.success.moreinfo=For more information on recording a <a href='/phonepost/'>Post by Phone</a> entry, see <cite><a href='/support/faqbrowse.bml?faqid=183'>How do I record an audio post to my journal?</a></cite>.
+
+/manage/phonepost.bml.success.text|staleness=1
+/manage/phonepost.bml.success.text=Your phone settings have been saved.
+
+/manage/phonepost.bml.title|staleness=1
+/manage/phonepost.bml.title=Post by Phone Settings
+
+/manage/phonepost.bml.transcribers|staleness=1
+/manage/phonepost.bml.transcribers=Allowed Transcribers:
+
+/manage/phonepost.bml.transcribers.help|staleness=1
+/manage/phonepost.bml.transcribers.help=<a href="/friends/editgroups.bml">Edit Friend Groups</a>
+
+/manage/pubkey.bml.info|staleness=1
+/manage/pubkey.bml.info=Publishing your public key allows others to view it via your <a [[aoptsinfo]]>userinfo</a> page, and you can post to the e-mail gateway with signed messages.  See instructions <a [[aoptshelp]]>here</a>.
+
+/modify_do.bml.colortheme.about|staleness=1
+/modify_do.bml.colortheme.about=Here you can select what color theme will be applied to the layout options you pick above.  Or, if you don't like the provided colors, specify your own!
+
+/modify_do.bml.domainalias.helptext|staleness=1
+/modify_do.bml.domainalias.helptext=For this to work, you'll need to arrange to have your domain name's DNS point to the same IP address as [[sitename]]. For more information, see <a href="http://www.livejournal.com/support/faqbrowse.bml?faqid=129">this FAQ</a>.
+
+/modify_do.bml.friends.opt.usesharedpic.about|staleness=1
+/modify_do.bml.friends.opt.usesharedpic.about=This option controls what picture you see on your friends page when a user posts in a shared or community journal.  If you check it, then you'll see the community's icon.  If you leave it unchecked, then you'll see the user icon of the person who's actually posting.
+
+/modify_do.bml.moodicons.about|staleness=1
+/modify_do.bml.moodicons.about=When posting journal entries you can also specify your current mood.  Different users have submitted different sets of mood icons that you can use.  Or, select "None" if you don't want any pictures beside your moods.  (or, you don't even have to use the Current Mood feature at all.)
+
+/multisearch.bml.noaddress.text|staleness=1
+/multisearch.bml.noaddress.text=You did not enter an e-mail address.
+
+/paidaccounts/index.bml.costs.header|staleness=1
+/paidaccounts/index.bml.costs.header=Well, how much does it cost?
+
+/paidaccounts/index.bml.costs.rates|staleness=1
+/paidaccounts/index.bml.costs.rates=The rates are as follows:
+
+/paidaccounts/index.bml.costs.rates.amount.header|staleness=1
+/paidaccounts/index.bml.costs.rates.amount.header=Amount
+
+/paidaccounts/index.bml.costs.rates.inexpensive|staleness=1
+/paidaccounts/index.bml.costs.rates.inexpensive<<
+That works out to a little over <b>$2/month</b> for the year plan.
+That'll hardly break your pocketbook.
+The most annoying part will likely be pulling out your wallet, finding your credit card, and typing in your information.
+.
+
+/paidaccounts/index.bml.costs.rates.time.header|staleness=1
+/paidaccounts/index.bml.costs.rates.time.header=Time
+
+/paidaccounts/index.bml.features|staleness=1
+/paidaccounts/index.bml.features<<
+<dd>To show appreciation for users who have made contributions, there are a number of features that are only available to paid accounts. These features include, but aren't limited to:</dd>
+
+<dt>New! Post by E-mail</dt> 
+<dd>Paid accounts can post to their journals and communities quickly and securely through our e-mail gateway.</dd>
+
+<dt>Customizing your Journal</dt>
+<dd>In addition to just being able to pick the style of your journal and the colors, you'll also be able to create your own style using whatever HTML you like. This will also let you be able to make new styles that match your website that you can then easily embed, never revealing that you're using LiveJournal.com as your journal mechanism.</dd>
+
+<dt>Polls</dt>
+<dd>Paid accounts have the ability to create polls in their own journals and in any communities they are a part of and can post to.</dd>
+
+<dt>More User Picture Icons</dt>
+<dd>Paid accounts are allowed 15 user picture icons, rather than the 3 allotted to free users.</dd>
+
+<dt>LiveJournal.com E-mail Alias</dt>
+<dd>Paid accounts are given a LiveJournal.com e-mail address ([[username]]@livejournal.com) that can be turned on or off.</dd>
+
+<dt>Directory Searches</dt>
+<dd>Paid accounts are given access to use the directory to search for other users.</dd>
+
+<dt>LiveJournal.com Subdomain</dt>
+<dd>Instead of having your journal at 
+http://www.livejournal.com/users/[[username]]/, it'll also be available at http://[[username]].livejournal.com/, much shorter and more personal.</dd>
+
+<dt>Syndication</dt>
+<dd>Paid accounts have the ability to create new syndicated accounts, which are RSS feeds that are incarnated on LiveJournal.</dd>
+
+<dt>Text Messaging Interface</dt>
+<dd>Paid accounts are given access to the text messaging feature, which will allow them to receive text messages on their phone or pager through LiveJournal's custom interface.</dd>
+
+<dt>More To-Do Items</dt>
+<dd>Paid accounts can set up to 150 to-do list items in their to-do lists, and can set differing security levels on each item.</dd>
+
+<dt>Embedding</dt>
+<dd>Paid accounts have access to the complete range of options for embedding your journal into your home page, as explained on the "Embedding" page.</dd>
+
+<dt>Domain Forwarding</dt>
+<dd>Paid users can set up domain forwarding, so that their internet domain points to their LiveJournal.</dd>
+
+<dt>More...</dt>
+<dd>For a complete list of Paid Account benefits, please read <a href="http://www.livejournal.com/support/faqbrowse.bml?faqid=131">What are the Paid Account benefits</a>?</dd>
+.
+
+/paidaccounts/index.bml.features.header|staleness=1
+/paidaccounts/index.bml.features.header=So what cool features will I get?
+
+/paidaccounts/index.bml.title|staleness=1
+/paidaccounts/index.bml.title=About Paid Accounts
+
+/paidaccounts/index.bml.whypay.argument|staleness=1
+/paidaccounts/index.bml.whypay.argument<<
+No, of course not. Paying for web services is annoying, we agree.
+That's why nearly all of LiveJournal's functionality is available free of charge.
+However, if you're happy with the service you're being provided, show your support and get a paid account.
+.
+
+/paidaccounts/index.bml.whypay.header|staleness=1
+/paidaccounts/index.bml.whypay.header=I have to pay to use LiveJournal?
+
+/paidaccounts/index.bml.whypay.no_ads|staleness=1
+/paidaccounts/index.bml.whypay.no_ads<<
+It takes money to run websites (for servers, colocation, and bandwidth), and this seems like a
+better way to pay for it than blasting you with pop-up banner ads and spamming you with advertisements.
+.
+
+/paidaccounts/index.bml.your_username|staleness=1
+/paidaccounts/index.bml.your_username=your_username
+
+/paidaccounts/usepaypal.bml.delivery.badformat|staleness=1
+/paidaccounts/usepaypal.bml.delivery.badformat=Invalid delivery date format.  Must be of form <i>yyyy-mm-dd</i> or <i>yyyy-mm-dd hh:mm</i>.
+
+/paidaccounts/usepaypal.bml.delivery.past|staleness=1
+/paidaccounts/usepaypal.bml.delivery.past=Delivery date cannot be in the past.  To send immediately, leave the delivery date box blank.
+
+/paidaccounts/usepaypal.bml.delivery.toofuture|staleness=1
+/paidaccounts/usepaypal.bml.delivery.toofuture=Delivery date cannot be more than a month in the future.
+
+/pay/index.bml.deliverydate.details|staleness=1
+/pay/index.bml.deliverydate.details=Format: <i>yyyy-mm-dd hh:mm</i> (GMT time)<br>(enter nothing for no delayed delivery)
+
+/pay/index.bml.deliverydate.label|staleness=1
+/pay/index.bml.deliverydate.label=Delivery Date:
+
+/pay/index.bml.gift.anonymous|staleness=1
+/pay/index.bml.gift.anonymous=Anonymous gift
+
+/press/staff.bml.accountserv|staleness=1
+/press/staff.bml.accountserv=Account Services
+
+/press/staff.bml.administration|staleness=1
+/press/staff.bml.administration=Administration
+
+/press/staff.bml.administration.about|staleness=1
+/press/staff.bml.administration.about<<
+LiveJournal.com started in 1999 as a project of Brad Fitzpatrick, and during the first two years of its life,
+was sustained by a <a href="/site/contributors.bml">large and loyal group of volunteers</a>. While a lot of 
+LiveJournal.com is still run by teams of volunteers, we now have a small senior staff who oversee all 
+operations: 
+.
+
+/press/staff.bml.avva.title|staleness=1
+/press/staff.bml.avva.title=Senior Developer
+
+/press/staff.bml.back2|staleness=1
+/press/staff.bml.back2=Back to the Press area
+
+/press/staff.bml.bleything.title|staleness=1
+/press/staff.bml.bleything.title=Senior Support Monkey
+
+/press/staff.bml.bradfitz.quip|staleness=1
+/press/staff.bml.bradfitz.quip=Focus on your product and not just on making money.
+
+/press/staff.bml.bradfitz.title|staleness=1
+/press/staff.bml.bradfitz.title=President / Lead Developer
+
+/press/staff.bml.contact|staleness=1
+/press/staff.bml.contact=If you need to get in touch with any of us, please e-mail <a href="mailto:webmaster@livejournal.com">webmaster@livejournal.com</a>.
+
+/press/staff.bml.custserv|staleness=1
+/press/staff.bml.custserv=Customer Service / Usability Research
+
+/press/staff.bml.david.title|staleness=1
+/press/staff.bml.david.title=The Intern
+
+/press/staff.bml.denisep.quip|staleness=1
+/press/staff.bml.denisep.quip=I'll have that to you next Thursday
+
+/press/staff.bml.denisep.title|staleness=1
+/press/staff.bml.denisep.title=Volunteer Relations / Usability Specialist
+
+/press/staff.bml.deveiant.title|staleness=1
+/press/staff.bml.deveiant.title=Remote Developer
+
+/press/staff.bml.developers|staleness=1
+/press/staff.bml.developers=Developers
+
+/press/staff.bml.ferrell.title|staleness=1
+/press/staff.bml.ferrell.title=Customer Service Manager
+
+/press/staff.bml.jproulx.quip|staleness=1
+/press/staff.bml.jproulx.quip=Geek to User Liaison
+
+/press/staff.bml.jproulx.title|staleness=1
+/press/staff.bml.jproulx.title=Community Site Supervisor / Press Relations
+
+/press/staff.bml.lisa.title|staleness=1
+/press/staff.bml.lisa.title=Lead Systems Administrator
+
+/press/staff.bml.mahlon.quip|staleness=1
+/press/staff.bml.mahlon.quip=Eek eek!
+
+/press/staff.bml.mahlon.title|staleness=1
+/press/staff.bml.mahlon.title=Code Monkey
+
+/press/staff.bml.matthew.title|staleness=1
+/press/staff.bml.matthew.title=Systems Administrator
+
+/press/staff.bml.ryanfitz.title|staleness=1
+/press/staff.bml.ryanfitz.title=Payment Services
+
+/press/staff.bml.sandy.title|staleness=1
+/press/staff.bml.sandy.title=Accounting and Administration 
+
+/press/staff.bml.smithy.title|staleness=1
+/press/staff.bml.smithy.title=Apprentice Hacker
+
+/press/staff.bml.sysadmin|staleness=1
+/press/staff.bml.sysadmin=Systems Administrators
+
+/press/staff.bml.title|staleness=1
+/press/staff.bml.title=Senior Staff
+
+/press/staff.bml.whitaker.quip|staleness=1
+/press/staff.bml.whitaker.quip=What next?
+
+/press/staff.bml.whitaker.title|staleness=1
+/press/staff.bml.whitaker.title=Remote Developer
+
+/register.bml.ask.body|staleness=1
+/register.bml.ask.body=Click the button below to have <?sitename?> send a validation e-mail to <b>[[email]]</b>.
+
+/register.bml.ask.header|staleness=1
+/register.bml.ask.header=Validate E-mail
+
+/register.bml.email.body|staleness=1
+/register.bml.email.body<<
+This is the validation e-mail you have requested.
+To complete validation of your account, please visit this URL:
+
+    [[conflink]]
+
+You may have to copy and paste this link into your browser's window.
+
+Regards,
+[[sitename]]
+[[sitelink]]
+.
+
+/register.bml.email.subject|staleness=1
+/register.bml.email.subject=Validate E-mail
+
+/register.bml.error.useralreadyvalidated|staleness=1
+/register.bml.error.useralreadyvalidated=The e-mail address for [[user]] has already been validated.
+
+/register.bml.sent.body|staleness=1
+/register.bml.sent.body=A validation e-mail has been sent to <b>[[email]]</b>. In order to complete validation, you need to click the link in that e-mail.
+
+/register.bml.title|staleness=1
+/register.bml.title=Validate E-mail
+
+/register.bml.trans.body|staleness=1
+/register.bml.trans.body=Your new e-mail address has been validated.
+
+/rename/index.bml.does|staleness=1
+/rename/index.bml.does=Renaming the account only changes the username.  Everything else - paid or permanent account status, user privileges, personal info, friends, and other account-related data - remains the same, and will be associated with the new username.  All existing comments in other journals and entries in communities will display the new username.
+
+/rename/index.bml.faqurl|staleness=1
+/rename/index.bml.faqurl=For more details on the rename process, see <a [[aopts]]>the rename FAQ</a>.
+
+/rename/index.bml.fee|staleness=1
+/rename/index.bml.fee=There is a fee of <b>[[fee]]</b> to change your LiveJournal username.
+
+/rename/index.bml.heading.cost|staleness=1
+/rename/index.bml.heading.cost=Cost
+
+/rename/index.bml.heading.details|staleness=1
+/rename/index.bml.heading.details=Details
+
+/rename/index.bml.heading.how|staleness=1
+/rename/index.bml.heading.how=How To Buy
+
+/rename/index.bml.option|staleness=1
+/rename/index.bml.option=You have the option to either redirect the old username to the new username or mark it as deleted.  You may also choose to either have people who list you as a friend continue to list your new username as a friend, or be removed from the friends lists of all other users.
+
+/rename/index.bml.options.buy|staleness=1
+/rename/index.bml.options.buy=Buy Token
+
+/rename/index.bml.options.buy.desc|staleness=1
+/rename/index.bml.options.buy.desc=Buy a rename token.
+
+/rename/index.bml.options.use|staleness=1
+/rename/index.bml.options.use=Use Token
+
+/rename/index.bml.options.use.desc|staleness=1
+/rename/index.bml.options.use.desc=Use a rename token.
+
+/rename/index.bml.redeem|staleness=1
+/rename/index.bml.redeem=You first buy a rename token, which is e-mailed to you, then use that token to do the actual rename when you receive it.  Rename tokens are non-refundable, but are transferrable.  That is, you can buy a rename token for another user.
+
+/rename/index.bml.reserve|staleness=1
+/rename/index.bml.reserve=You do not have to create an account with your new username in order to be renamed to it.  However, if you are worried that someone might take the name before you have a chance to buy and use your token, you should create an account with the new username.  Be sure to use the same e-mail address and password that you use for your current account for the new one.
+
+/rename/index.bml.title|staleness=1
+/rename/index.bml.title=Account Renaming Service
+
+/rename/index.bml.whatrename|staleness=1
+/rename/index.bml.whatrename=You may only rename your personal account, not a community you run.
+
+/rename/use.bml.keyring.confirmed=Your keyring has confirmed moving "[[newuser]]" aside, so no password is needed.
+
+/rename/use.bml.keyring.expired=That keyring confirmation has run out, so nothing has been renamed. <a [[aopts]]>Confirm again on your keyring</a> and then finish here within five minutes.
+
+/rename/use.bml.keyring.live="[[newuser]]" belongs to another journal on your keyring.
+
+/rename/use.bml.keyring.button=Confirm on your keyring
+
+/rename/use.bml.keyring.offer="[[name]]" belongs to another journal on your keyring, so you can take it without that journal's password.
+
+/rename/use.bml.keyring.ready=Your keyring has confirmed moving "[[newuser]]" aside. Finish within five minutes; what you typed before has been filled back in.
+
+/rename/use.bml.changes|staleness=1
+/rename/use.bml.changes=The following changes will be made once the rename is completed:
+
+/rename/use.bml.changes.move|staleness=1
+/rename/use.bml.changes.move="[[newuser]]" will be moved out of the way to "[[exname]]"
+
+/rename/use.bml.changes.rename|staleness=1
+/rename/use.bml.changes.rename="[[oldname]]" will be renamed to "[[newuser]]"
+
+/rename/use.bml.confirm.click|staleness=1
+/rename/use.bml.confirm.click=And then, click 'Rename':
+
+/rename/use.bml.confirm2|staleness=1
+/rename/use.bml.confirm2=After you click 'Rename' below, there is no way to undo the change.  As a means of confirmation, type the word "[[confirmword]]" in the box below in uppercase.
+
+/rename/use.bml.error.allocating|staleness=1
+/rename/use.bml.error.allocating=Error allocating name to move away destination account.
+
+/rename/use.bml.error.badpass|staleness=1
+/rename/use.bml.error.badpass=The passwords for the old and new usernames do not match.
+
+/rename/use.bml.error.differentusername|staleness=1
+/rename/use.bml.error.differentusername=This isn't the username you were logged in as when you loaded this form.
+
+/rename/use.bml.error.login|staleness=1
+/rename/use.bml.error.login=But first, you have to <a [[aopts]]>login</a>.
+
+/rename/use.bml.error.notvalidated|staleness=1
+/rename/use.bml.error.notvalidated=The email address on one or more of the accounts involved has not been validated.  Before you rename your journal, you must first validate your email address.  Please see <a href="http://www.livejournal.com/support/faqbrowse.bml?faqid=11">How do I validate my email address?</a> for information on how to validate your email address.
+
+/rename/use.bml.error.readit|staleness=1
+/rename/use.bml.error.readit=Read the paragraph above.
+
+/rename/use.bml.error.reserved|staleness=1
+/rename/use.bml.error.reserved=Error moving away reserved account name.
+
+/rename/use.bml.error.same|staleness=1
+/rename/use.bml.error.same=This is the same as your old username.
+
+/rename/use.bml.error.token|staleness=1
+/rename/use.bml.error.token=Invalid rename token.
+
+/rename/use.bml.error.type|staleness=1
+/rename/use.bml.error.type=Only normal accounts can be renamed, not community accounts.
+
+/rename/use.bml.error.unknown|staleness=1
+/rename/use.bml.error.unknown=Unknown error renaming.
+
+/rename/use.bml.error.usedtoken|staleness=1
+/rename/use.bml.error.usedtoken=This token has already been used.
+
+/rename/use.bml.error.username|staleness=1
+/rename/use.bml.error.username=Invalid username.
+
+/rename/use.bml.error.usernametaken|staleness=1
+/rename/use.bml.error.usernametaken=That username is already taken.
+
+/rename/use.bml.heading.changes|staleness=1
+/rename/use.bml.heading.changes=Changes
+
+/rename/use.bml.heading.success|staleness=1
+/rename/use.bml.heading.success=Success
+
+/rename/use.bml.heading.sure|staleness=1
+/rename/use.bml.heading.sure=Are you sure?
+
+/rename/use.bml.intent|staleness=1
+/rename/use.bml.intent=This page is for renaming an account after you've <a [[aopts0]]>read the introduction</a> and <a [[aopts1]]>bought a rename token</a>.
+
+/rename/use.bml.label.desired|staleness=1
+/rename/use.bml.label.desired=Desired username:
+
+/rename/use.bml.label.proceed|staleness=1
+/rename/use.bml.label.proceed=Proceed ...
+
+/rename/use.bml.label.rename|staleness=1
+/rename/use.bml.label.rename=Rename
+
+/rename/use.bml.label.token|staleness=1
+/rename/use.bml.label.token=Rename token:
+
+/rename/use.bml.label.username|staleness=1
+/rename/use.bml.label.username=Current username:
+
+/rename/use.bml.options|staleness=1
+/rename/use.bml.options=Rename options:
+
+/rename/use.bml.options.delfriends|staleness=1
+/rename/use.bml.options.delfriends=Remove all users from your Friends list and leave all communities.
+
+/rename/use.bml.options.forward|staleness=1
+/rename/use.bml.options.forward=Automatically forward users from [[oldname]] to new username.
+
+/rename/use.bml.options.keepfriends|staleness=1
+/rename/use.bml.options.keepfriends=Keep all users and communities on your Friends list.
+
+/rename/use.bml.options.keepself|staleness=1
+/rename/use.bml.options.keepself=Keep everyone on your Friend Of list.
+
+/rename/use.bml.options.removeself|staleness=1
+/rename/use.bml.options.removeself=Remove everyone from your Friend Of list.
+
+/rename/use.bml.options.unlink|staleness=1
+/rename/use.bml.options.unlink=Do not keep a connection between [[oldname]] and the new journal.
+
+/rename/use.bml.success.login|staleness=1
+/rename/use.bml.success.login=You'll need to <a [[aopts]]>login</a> again now.
+
+/rename/use.bml.success.moved|staleness=1
+/rename/use.bml.success.moved="[[newuser]]" has been moved out of the way to "[[exname]]"
+
+/rename/use.bml.success.renamed|staleness=1
+/rename/use.bml.success.renamed="[[olduser]]" has been renamed to "[[newuser]]"
+
+/rename/use.bml.success.usernamerenamed|staleness=1
+/rename/use.bml.success.usernamerenamed=Username renamed.
+
+/rename/use.bml.title|staleness=1
+/rename/use.bml.title=Use A Rename Token
+
+/site/contract.bml.promise|staleness=1
+/site/contract.bml.promise=We stand firm in saying that we will:
+
+/site/contract.bml.promise.account|staleness=1
+/site/contract.bml.promise.account=Honor the status of every account
+
+/site/contract.bml.promise.account.about|staleness=1
+/site/contract.bml.promise.account.about<<
+Permanent accounts will be honored for the life of the site. Paid accounts will remain as 
+paid accounts until they expire, unless they are renewed in advance. Early adopters will be granted access to the paid 
+features that were freely available in the early history of the site. (Account status valid 
+with the exception of account termination by means of <a href="/legal/tos.bml">Terms of Service</a> 
+violation.)
+.
+
+/site/contract.bml.promise.ads|staleness=1
+/site/contract.bml.promise.ads=Stay advertisement free
+
+/site/contract.bml.promise.ads.about|staleness=1
+/site/contract.bml.promise.ads.about<<
+It may be because it's one of our biggest pet peeves, or it may be because they don't 
+garner a lot of money, but nonetheless, we promise to never offer advertising space in our 
+service or on our pages.
+.
+
+/site/contract.bml.promise.community|staleness=1
+/site/contract.bml.promise.community=Work with the community, for the community
+
+/site/contract.bml.promise.community.about|staleness=1
+/site/contract.bml.promise.community.about<<
+We promise to keep you informed of changes to the best of our abilities without being intrusive. 
+We promise to run our business based on feedback from the LiveJournal community, and with the 
+LiveJournal community's best interests in mind.
+.
+
+/site/contract.bml.promise.opensource|staleness=1
+/site/contract.bml.promise.opensource=Support the Free Software movement
+
+/site/contract.bml.promise.opensource.about|staleness=1
+/site/contract.bml.promise.opensource.about<<
+All of the code that is used to run a complete, highly-customizable LiveJournal installation 
+is available to the public. We promise to keep this source free and open so that we can give 
+something back to the Free Software community.
+.
+
+/site/contract.bml.promise.spam|staleness=1
+/site/contract.bml.promise.spam=Never send you unsolicited e-mail
+
+/site/contract.bml.promise.spam.about|staleness=1
+/site/contract.bml.promise.spam.about<<
+We strongly believe that spam has no place on the internet, and we promise never to send you 
+any e-mail without your implied or explicit consent. We promise to never sell lists of users' e-mail 
+addresses or personal information, and we promise never to spam on the behalf of an interested 
+third party.
+.
+
+/site/contract.bml.promise.uptime|staleness=1
+/site/contract.bml.promise.uptime=Maintain reliable uptime within the limits of technical considerations
+
+/site/contract.bml.promise.uptime.about|staleness=1
+/site/contract.bml.promise.uptime.about<<
+We try to keep things running smoothly for everyone, especially since we use the system just 
+as much as anyone else. Unfortunately server hangups do occur, but we will plan ahead as best 
+as possible to avoid them.
+.
+
+/site/contract.bml.promisetoyou|staleness=1
+/site/contract.bml.promisetoyou<<
+We at LiveJournal try to ensure that our service is as pleasant as possible for each user, 
+so we've assembled a list of promises we will keep.
+.
+
+/site/contract.bml.promisetoyou.header|staleness=1
+/site/contract.bml.promisetoyou.header=Our Promise to You
+
+/site/contract.bml.title|staleness=1
+/site/contract.bml.title=Social Contract
+
+/site/goat.bml.image.alt|staleness=1
+/site/goat.bml.image.alt=Frank, the LiveJournal mascot goat.
+
+/site/goat.bml.image.caption|staleness=1
+/site/goat.bml.image.caption=<i>"Baaaah,"</i> says Frank.
+
+/site/goat.bml.meet.body|staleness=1
+/site/goat.bml.meet.body<<
+This is Frank.  Frank is the LiveJournal.com mascot.  He helps us with random <a href="/code/">programming</a>
+when we get behind, and occasionally he answers <a href="/support/">tech support</a> requests.  Frank's really quite versatile.... he even does the yardwork sometimes.  When the lawn gets overgrown we go, <i>"Hey Frank!  It's lunch time.... go eat the lawn!"</i>.  It's really a win-win situation.
+.
+
+/site/goat.bml.meet.header|staleness=1
+/site/goat.bml.meet.header=Meet Frank
+
+/site/goat.bml.title|staleness=1
+/site/goat.bml.title=Frank the Goat
+
+/styles/index.bml.nav.edit|staleness=1
+/styles/index.bml.nav.edit=Edit or delete an existing style
+
+/suggestions/index.bml.howto.text|staleness=1
+/suggestions/index.bml.howto.text<<
+<dl>
+<dt><span style='font-size: 1.2em'><strong><a href="/tools/memories.bml?user=suggestions">Check prior suggestions</a></strong></span></dt><dd>
+First, read over past suggestions to make sure that something similar hasn't already been brought up. If it has, you can read the comments on the entry. Sometimes, things might look as though they've been ignored, but they might be in development. Sometimes, ideas are rejected or delayed due to other concerns.
+</dd>
+<dt><span style='font-size: 1.2em'><strong>Couldn't find your idea? <a href="/suggestions/generator.bml">Share it with us!</a></strong></span></dt><dd>
+The template must be used for all suggestions. Be sure to fill out all areas of the template, and make sure your suggestion is correct and complete before you post it. Also, the suggestion generator does not add in line breaks, so you can use the &lt;br&gt; tag to produce whitespace. This makes your suggestion easier to read.
+</dd>
+<dt><span style='font-size: 1.2em'><strong>Submit It!</strong></span></dt><dd>
+You can add the <lj comm=suggestions> community to your Friends list <a href="http://www.livejournal.com/friends/add.bml?user=suggestions">here</a>. Once a suggestion is posted, people will discuss it. If we think it's a good idea, it will be added to the list of developer projects, and will be worked on as time permits. Not all suggestions can be implemented immediately, so please be patient with the process.
+</dd></dl>
+.
+
+/suggestions/index.bml.howto.title|staleness=1
+/suggestions/index.bml.howto.title=How do I make a suggestion?
+
+/suggestions/index.bml.info.text|staleness=1
+/suggestions/index.bml.info.text<<
+Feel that you can contribute to the implementation of your suggestions? Feel free to 'watch' or join the communities below:
+<dl>
+<dt><strong><a href="/community/lj_dev/">LiveJournal Developer's Forum</a></strong> -- talking about technical things.</dt>
+<dd><ul>
+  <li><a href="/community/lj_dev/info">Community Info</a></li>
+  <li><a href="/todo/?user=lj_dev">To-Do List</a></li>
+</ul></dd>
+<dt><strong><a href="/community/lj_biz/">LiveJournal Business Forum</a></strong> -- talking about general LiveJournal business opportunities and related areas.</dt>
+<dd><ul>
+  <li><a href="/community/lj_biz/info">Community Info</a></li>
+  <li><a href="/todo/?user=lj_biz">To-Do List</a></li>
+</ul></dd>
+<dt><strong><a href="/community/lj_userdoc/">LiveJournal User Documentation Forum</a></strong> -- discussing and editing most forms of end user documentation.</dt>
+<dd><ul>
+  <li><a href="/community/lj_userdoc/info">Community Info</a></li>
+  <li><a href="/todo/?user=lj_userdoc">To-Do List</a></li>
+</ul></dd>
+<dt><strong><a href="/community/lj_art/">LiveJournal Art Forum</a></strong> -- discussing and sharing icons, mood themes, color themes and userpics.</dt>
+<dd><ul>
+  <li><a href="/community/lj_art/info">Community Info</a></li>
+  <li><a href="/todo/?user=lj_art">To-Do List</a></li>
+</ul></dd>
+</dl>
+<i>Please remember that the people who implement LiveJournal changes and additions are fellow users like yourself.  These things can take time and the more you can help with implementing, the more that can be achieved.</i> 
+.
+
+/suggestions/index.bml.info.title|staleness=1
+/suggestions/index.bml.info.title=Other Information
+
+/suggestions/index.bml.rules|staleness=1
+/suggestions/index.bml.rules<<
+There are a few things to keep in mind:
+<ul>
+<li>Many suggestions have already been proposed and discussed, but simply not implemented yet. Be sure that you're not submitting a duplicate.</li>
+<li>Flaming will not be tolerated. Everyone has different ideas about how LiveJournal should work; remember that promoting your opinion is all right, but flaming someone else's opinion is not.</li>
+<li>Be as thorough as possible with your suggestion. A suggestion that contains detailed implementation notes is more likely to be accepted than one that doesn't. You don't need to know how to program; just try to think about what else your idea would affect, and bring up any problems you can see with it.</li>
+<li>Be sure to read the <a href="/support/faq.bml">FAQs</a> first, to see if your idea already exists, or if an existing aspect of the site can be used to do what you want.</li>
+<li>If you want to ask a question about how LiveJournal works,  aren't certain if something exists or not, or are having a problem, don't submit a suggestion. Ask <a href="/support/">Support</a> instead.</li>
+</ul>
+.
+
+/suggestions/index.bml.title|staleness=1
+/suggestions/index.bml.title=Suggestion Area
+
+/suggestions/index.bml.welcome.text|staleness=1
+/suggestions/index.bml.welcome.text=User suggestions are an important part of LiveJournal. If you have something that you think would be a cool idea, you can follow these procedures to bring it to the attention of the people who run the site.
+
+/suggestions/index.bml.welcome.title|staleness=1
+/suggestions/index.bml.welcome.title=Welcome!
+
+/support/append_request.bml.bounce.noemail|staleness=1
+/support/append_request.bml.bounce.noemail=No e-mail address specified for bounce.
+
+/support/append_request.bml.bounce.toomany|staleness=1
+/support/append_request.bml.bounce.toomany=You can only send to up to five e-mail addresses.  You have specified more than five.
+
+/support/append_request.bml.internal.touch|staleness=1
+/support/append_request.bml.internal.touch=To change a request's status, you must select "Internal Comment / Action" and explain why you're changing it.
+
+/support/encodings.bml.overview.text|staleness=1
+/support/encodings.bml.overview.text<<
+<?p LiveJournal uses Unicode to store and display everything: 
+text of journal entries, comments, names and personal information... everything. 
+Unicode is a very powerful standard for working with text. 
+For example, it allows users to store and input information in many languages at once. 
+It supports the infrastructure of translating and maintaining the user interface in 
+languages other than English. p?>
+
+<?p Journal entries and comments which had been stored before LiveJournal switched
+to Unicode need to be converted to Unicode on-the-fly in order for the user to be able 
+to view or edit them. This page explains how to deal with some of the common problems in
+that area. p?>
+.
+
+/support/help.bml.interim|staleness=1
+/support/help.bml.interim<<
+<?p Every LiveJournal user is welcome to volunteer in 
+Support. There are many resources that you may find helpful. 
+The most important for new volunteers are listed here. p?>
+
+<ul><li><a href="/doc/guide/support.bml">The Support Guide</a></li>
+<li><?ljcomm lj_support ljcomm?></li> 
+<li><?ljcomm helpscreening ljcomm?></li></ul>
+
+<?p Both of the above communities have particularly helpful posts 
+listed as memories. The <cite><a href="/tools/memories.bml?user=helpscreening&keyword=Getting+Started&filter=all">Getting 
+Started</a></cite> category in <a href="/tools/memories.bml?user=helpscreening">HelpScreening's memories</a> 
+is an especially good place for new 
+volunteers to get information. p?>
+
+<?p New volunteers should keep the following basic rules of  
+Support in mind: p?>
+
+<ul><li>Be professional and courteous.</li>
+<li>Don't contact people submitting requests outside the Support 
+board to discuss their request or give them information.</li>
+<li>Keep information in Support requests private.</li>
+<li>Don't copy other people's answers.</li></ul>
+
+<?hr?>
+
+<?p When you first start answering requests in Support, your 
+answers will be screened. You won't be able to see other 
+screened answers. Experienced Support volunteers will approve 
+the first answer that fully answers the request and follows 
+Support's guidelines. If your answer isn't approved, it either 
+wasn't first or had some problem with it. You can learn why 
+answers are or aren't approved by asking in <?ljcomm helpscreening ljcomm?>, but 
+please wait until there is an approved answer in the request. p?>
+
+<?p Points are awarded when a request is closed. They are given 
+only to an approved answer. People who submit requests also 
+have the option of closing without credit. Because of this, 
+many requests will close with no points awarded. It generally 
+takes about a week for a request to close, but this time can vary
+based on the type of request. p?>
+
+<?p Support points can be difficult to earn, but if you have patience 
+and persistence, you can learn how to write approvable answers 
+and both earn Support points and help people. p?>
+
+<?p Support requests can be found on the <a 
+href="/support/help.bml">Support 
+board</a>. p?>
+.
+
+/support/see_overrides.bml.error.noprivs|staleness=1
+/support/see_overrides.bml.error.noprivs=Only users with the supportviewscreened or supporthelp privilege can view another user's overrides.
+
+/syn/index.bml.promo.text|staleness=1
+/syn/index.bml.promo.text=If you would like to see a list of the syndicated feeds that <?sitename?> users have advertised in the past, you may wish to visit <?ljcomm syn_promo ljcomm?>, where users post announcements of feeds they create and watch.
+
+/talkmulti.bml.error.comms_deleted|staleness=1
+/talkmulti.bml.error.comms_deleted=One of the comments has been deleted since you selected it. For security reasons, please go back and try again.
+
+/talkpost.bml.error.noreply_deleted|staleness=1
+/talkpost.bml.error.noreply_deleted=This comment has been deleted. You cannot reply to it.
+
+/talkpost.bml.loginq|staleness=1
+/talkpost.bml.loginq=Log in?
+
+/talkpost.bml.opt.friendsonly|staleness=1
+/talkpost.bml.opt.friendsonly=- this user has disabled anonymous and non-friend posting.  You may post here if [[username]] lists you as a friend.
+
+/talkpost_do.bml.preview|staleness=1
+/talkpost_do.bml.preview=This is how your comment will look when posted. Using the form below, you can edit your comment further, or you can submit it as is.
+
+/talkpost_do.bml.title|staleness=1
+/talkpost_do.bml.title=Comment Posted
+
+/talkscreen.bml.screened.body|staleness=1
+/talkscreen.bml.screened.body=The comment has been screened. You can view it <a href="[[link]]">here</a>.
+
+/talkscreen.bml.unscreened.body|staleness=1
+/talkscreen.bml.unscreened.body=The comment has been unscreened. You can view it <a href="[[link]]">here</a>.
+
+/tools/emailmanage.bml.address.old.text|staleness=1
+/tools/emailmanage.bml.address.old.text<<
+The following is a list of e-mail addresses that were used with your account,
+and the time they were deactivated as the primary e-mail address. Check the ones
+you wish to delete.
+.
+
+/tools/emailmanage.bml.desc.notfirst|staleness=1
+/tools/emailmanage.bml.desc.notfirst<<
+This page only lets you remove e-mail addresses that were used after the first time 
+you used the e-mail address your account is currently validated with. In particular, 
+this means an attacker isn't able to remove your original e-mail address.
+.
+
+/tools/emailmanage.bml.desc.text|staleness=1
+/tools/emailmanage.bml.desc.text<<
+This page lets you remove past e-mail addresses that were used with your account.
+If you remove an address, it will no longer be possible to have your password mailed to that address.
+This is useful if somebody discovered your password and hijacked your journal. Simply
+have the new password mailed to your old address, change the password, and remove the
+attacker's e-mail address.
+.
+
+/tools/emailmanage.bml.notvalidated.title|staleness=1
+/tools/emailmanage.bml.notvalidated.title=E-mail not validated
+
+/tools/emailmanage.bml.title|staleness=1
+/tools/emailmanage.bml.title=E-mail Management
+
+/tools/memadd.bml.add_previous|staleness=1
+/tools/memadd.bml.add_previous<<
+<?h1 Add to memories... h1?> 
+<?p To add the journal entry you were just viewing to your list of memorable entries, fill out the form below. p?>
+.
+
+/tools/memadd.bml.description.text|staleness=1
+/tools/memadd.bml.description.text<<
+  Give this journal entry a description that you can remember it by.  
+  To delete this entry from your list of memorable entries, enter a blank description.
+.
+
+/tools/memadd.bml.error.deleted.body|staleness=1
+/tools/memadd.bml.error.deleted.body=The journal entry previously described as "[[desc]]" has been removed from your list of memorable entries.
+
+/tools/memadd.bml.error.fivekeywords|staleness=1
+/tools/memadd.bml.error.fivekeywords=Only 5 keywords/categories are allowed per memorable entry.
+
+/tools/memadd.bml.keywords.select|staleness=1
+/tools/memadd.bml.keywords.select=You can also select keywords you've used in the past:
+
+/tools/memadd.bml.keywords.text|staleness=1
+/tools/memadd.bml.keywords.text=Why is this entry memorable? Enter up to five comma-separated keywords or categories so you can find it later. 
+
+/tools/memadd.bml.whocansee|staleness=1
+/tools/memadd.bml.whocansee<<
+  Who can see that you've marked this entry as memorable?
+  Everybody, only people you list as a friend, or just you?
+.
+
+/tools/memories.bml.body.keyword|staleness=1
+/tools/memories.bml.body.keyword<<
+<?h1 [[keyword]] h1?> 
+<?p The following is a list of "[[keyword]]" journal entries that user <B>[[user]]</B> found memorable. p?>
+.
+
+/tools/memories.bml.body.list_categories|staleness=1
+/tools/memories.bml.body.list_categories<<
+<?h1 Memorable Entries h1?> 
+<?p The following is a list of categories that user <b>[[user]]</b> has placed memorable journal entries in. p?>
+.
+
+/tools/memories.bml.error.noentries.body|staleness=1
+/tools/memories.bml.error.noentries.body<<
+This could be because: <ol>
+<li>the user hasn't defined any memorable events,</li>
+<li>the user's memorable events are protected and you don't have access to view them, or</li>
+<li>the user doesn't have any memories that match your filter criteria.</li></ol>
+.
+
+/tools/memories.bml.title.keyword|staleness=1
+/tools/memories.bml.title.keyword=Memorable [[keyword]] Entries
+
+/tools/memories.bml.title.memorable|staleness=1
+/tools/memories.bml.title.memorable=Memorable Entries
+
+/tools/recent_comments.bml.maxnotshown|staleness=1
+/tools/recent_comments.bml.maxnotshown=Upgrade to a <a href="/paidaccounts/">Paid Account</a> to see [[max]] recent comments, instead of [[current]].
+
+/update.bml.note|staleness=1
+/update.bml.note=<b>Note:</b> The time and date above are from our server.  Correct them for your timezone before posting.
+
+/update.bml.opt.noemail|staleness=1
+/update.bml.opt.noemail=Don't e-mail comments:
+
+/update.bml.subject|staleness=1
+/update.bml.subject=<b>Subject:</b> <i>(optional)</i>
+
+/userinfo.bml.about.comm|staleness=1
+/userinfo.bml.about.comm=About:
+
+/userinfo.bml.about.user|staleness=1
+/userinfo.bml.about.user=Bio:
+
+/userinfo.bml.error.malfname|staleness=1
+/userinfo.bml.error.malfname=Malformed username: too long, or contains invalid characters.
+
+/userinfo.bml.friendof.comm|staleness=1
+/userinfo.bml.friendof.comm=Watched by:
+
+/userinfo.bml.friendof.user|staleness=1
+/userinfo.bml.friendof.user=Friend of:
+
+/userinfo.bml.friends.user|staleness=1
+/userinfo.bml.friends.user=Friends
+
+/userinfo.bml.label.email|staleness=1
+/userinfo.bml.label.email=E-mail:
+
+/userinfo.bml.label.interests.modifyyours|staleness=1
+/userinfo.bml.label.interests.modifyyours=Modify&nbsp;yours
+
+/userinfo.bml.label.interests.removesome|staleness=1
+/userinfo.bml.label.interests.removesome=Remove&nbsp;some
+
+/userinfo.bml.label.shared|staleness=1
+/userinfo.bml.label.shared= Posting Access:
+
+/userinfo.bml.membership.paidmembers|staleness=1
+/userinfo.bml.membership.paidmembers=After your <a href="/paidaccounts/">paid account</a> is set up, you may <a href="/paidaccounts/joincommunity.bml">join the paidmembers community</a>.
+
+/userinfo.bml.nonexist.body|staleness=1
+/userinfo.bml.nonexist.body=The username <b>[[user]]</b> is not currently registered.
+
+/userinfo.bml.syn.parseerror|staleness=1
+/userinfo.bml.syn.parseerror=Error Message:
+
+crumb.about|staleness=1
+crumb.about=About LiveJournal
+
+crumb.abusereport|staleness=1
+crumb.abusereport=Report Abuse
+
+crumb.acctfeatures|staleness=1
+crumb.acctfeatures=Features By Account Type
+
+crumb.advsearch|staleness=1
+crumb.advsearch=Advanced
+
+crumb.banners|staleness=1
+crumb.banners=Advertising Banners
+
+crumb.code|staleness=1
+crumb.code=LiveJournal Code
+
+crumb.contract|staleness=1
+crumb.contract=Our Social Contract
+
+crumb.contributors|staleness=1
+crumb.contributors=Contributors
+
+crumb.coppa|staleness=1
+crumb.coppa=COPPA
+
+crumb.dmca|staleness=1
+crumb.dmca=DMCA Information
+
+crumb.download|staleness=1
+crumb.download=Download a Client
+
+crumb.emailgateway|staleness=1
+crumb.emailgateway=E-mail Gateway
+
+crumb.emailmanage|staleness=1
+crumb.emailmanage=E-mail Management
+
+crumb.filemanager|staleness=1
+crumb.filemanager=File Manager
+
+crumb.goat|staleness=1
+crumb.goat=About Frank
+
+crumb.guidingprinciples|staleness=1
+crumb.guidingprinciples=Our Guiding Principles
+
+crumb.itsfree|staleness=1
+crumb.itsfree=It's Free?
+
+crumb.legal|staleness=1
+crumb.legal=Legal Information
+
+crumb.ljhome|staleness=1
+crumb.ljhome=Home
+
+crumb.memories|staleness=1
+crumb.memories=Memorable Entries
+
+crumb.paidaccounts|staleness=1
+crumb.paidaccounts=Paid Accounts
+
+crumb.paidacctstatus|staleness=1
+crumb.paidacctstatus=Paid Account Status
+
+crumb.press|staleness=1
+crumb.press=LiveJournal Press Area
+
+crumb.pressarticles|staleness=1
+crumb.pressarticles=LiveJournal in the Press
+
+crumb.privacy|staleness=1
+crumb.privacy=Privacy Policy
+
+crumb.register|staleness=1
+crumb.register=Validate E-mail
+
+crumb.search|staleness=1
+crumb.search=Search
+
+crumb.searchinterests|staleness=1
+crumb.searchinterests=By Interest
+
+crumb.searchregion|staleness=1
+crumb.searchregion=By Region
+
+crumb.securechangepass|staleness=1
+crumb.securechangepass=Change Password
+
+crumb.securecreatejournal|staleness=1
+crumb.securecreatejournal=Create Journal
+
+crumb.securelogin|staleness=1
+crumb.securelogin=Login
+
+crumb.securemanage|staleness=1
+crumb.securemanage=Manage Accounts
+
+crumb.singles|staleness=1
+crumb.singles=LiveJournal Singles
+
+crumb.singlesopts|staleness=1
+crumb.singlesopts=Modify Availability
+
+crumb.singlessearch|staleness=1
+crumb.singlessearch=Search for Singles
+
+crumb.sitemap|staleness=1
+crumb.sitemap=Site Map
+
+crumb.sizechart|staleness=1
+crumb.sizechart=Sizing Chart
+
+crumb.staff|staleness=1
+crumb.staff=Senior Staff
+
+crumb.stats|staleness=1
+crumb.stats=Statistics
+
+crumb.store|staleness=1
+crumb.store=LiveJournal Store
+
+crumb.storeitem|staleness=1
+crumb.storeitem=View Item Detail
+
+crumb.suggestions|staleness=1
+crumb.suggestions=Suggestions Generator
+
+crumb.suggview|staleness=1
+crumb.suggview=Suggestions
+
+crumb.tos|staleness=1
+crumb.tos=Terms of Service
+
+dystopia.btn.login|staleness=1
+dystopia.btn.login=LOGIN
+
+dystopia.hello_anonymous|staleness=1
+dystopia.hello_anonymous=Welcome to LiveJournal!
+
+dystopia.hello_loggedin|staleness=1
+dystopia.hello_loggedin=Hello, [[username]]!
+
+dystopia.nav.contact|staleness=1
+dystopia.nav.contact=Contact Info
+
+dystopia.nav.createjournal|staleness=1
+dystopia.nav.createjournal=Create a Journal
+
+dystopia.nav.developer|staleness=1
+dystopia.nav.developer=Developer Area
+
+dystopia.nav.download|staleness=1
+dystopia.nav.download=Download
+
+dystopia.nav.editentries|staleness=1
+dystopia.nav.editentries=Edit Entries
+
+dystopia.nav.editfriends|staleness=1
+dystopia.nav.editfriends=Your Friends
+
+dystopia.nav.editpassword|staleness=1
+dystopia.nav.editpassword=Your Password
+
+dystopia.nav.editpics|staleness=1
+dystopia.nav.editpics=Your Pictures
+
+dystopia.nav.editstyle|staleness=1
+dystopia.nav.editstyle=Edit Style
+
+dystopia.nav.faq|staleness=1
+dystopia.nav.faq=LiveJournal FAQ
+
+dystopia.nav.findcomm|staleness=1
+dystopia.nav.findcomm=By Community
+
+dystopia.nav.finddir|staleness=1
+dystopia.nav.finddir=Directory Search
+
+dystopia.nav.findint|staleness=1
+dystopia.nav.findint=By Interest
+
+dystopia.nav.findrandom|staleness=1
+dystopia.nav.findrandom=Random
+
+dystopia.nav.findregion|staleness=1
+dystopia.nav.findregion=By Region
+
+dystopia.nav.home|staleness=1
+dystopia.nav.home=Home
+
+dystopia.nav.journalcalendar|staleness=1
+dystopia.nav.journalcalendar=Calendar
+
+dystopia.nav.journalfriends|staleness=1
+dystopia.nav.journalfriends=Friends
+
+dystopia.nav.journalinfo|staleness=1
+dystopia.nav.journalinfo=User Info
+
+dystopia.nav.journalrecent|staleness=1
+dystopia.nav.journalrecent=Recent
+
+dystopia.nav.legaldmca|staleness=1
+dystopia.nav.legaldmca=DMCA
+
+dystopia.nav.legalprivacy|staleness=1
+dystopia.nav.legalprivacy=Privacy
+
+dystopia.nav.legaltos|staleness=1
+dystopia.nav.legaltos=Terms of Service
+
+dystopia.nav.login|staleness=1
+dystopia.nav.login=Login
+
+dystopia.nav.logout|staleness=1
+dystopia.nav.logout=Logout
+
+dystopia.nav.lostinfo|staleness=1
+dystopia.nav.lostinfo=Lost Password
+
+dystopia.nav.manage|staleness=1
+dystopia.nav.manage=Manage Accounts
+
+dystopia.nav.memories|staleness=1
+dystopia.nav.memories=Memories
+
+dystopia.nav.modifyjournal|staleness=1
+dystopia.nav.modifyjournal=Modify Journal
+
+dystopia.nav.news|staleness=1
+dystopia.nav.news=News
+
+dystopia.nav.paidaccts|staleness=1
+dystopia.nav.paidaccts=Paid Accounts
+
+dystopia.nav.paymentarea|staleness=1
+dystopia.nav.paymentarea=Payment Area
+
+dystopia.nav.personalinfo|staleness=1
+dystopia.nav.personalinfo=Personal Info
+
+dystopia.nav.sitemap|staleness=1
+dystopia.nav.sitemap=Site Map
+
+dystopia.nav.siteopts|staleness=1
+dystopia.nav.siteopts=Browse Options
+
+dystopia.nav.support|staleness=1
+dystopia.nav.support=Have a question?
+
+dystopia.nav.updatejournal|staleness=1
+dystopia.nav.updatejournal=Update Journal
+
+dystopia.nav.width|staleness=1
+dystopia.nav.width|notes=Some languages require the bar on the left to be wider.  Feel free to keep the default value.
+dystopia.nav.width=122
+
+dystopia.navhead.findusers|staleness=1
+dystopia.navhead.findusers=Find Users
+
+dystopia.navhead.help|staleness=1
+dystopia.navhead.help=Help & Support
+
+dystopia.navhead.journal|staleness=1
+dystopia.navhead.journal=Your Journal
+
+dystopia.navhead.legal|staleness=1
+dystopia.navhead.legal=Legal
+
+dystopia.navhead.settings|staleness=1
+dystopia.navhead.settings=Your Settings
+
+dystopia.navhead.welcome|staleness=1
+dystopia.navhead.welcome=Welcome!
+
+dystopia.search.aolim|staleness=1
+dystopia.search.aolim=AOL IM
+
+dystopia.search.icq|staleness=1
+dystopia.search.icq=ICQ Number
+
+dystopia.search.int|staleness=1
+dystopia.search.int=Interest
+
+dystopia.search.jabber|staleness=1
+dystopia.search.jabber=Jabber
+
+dystopia.search.msn|staleness=1
+dystopia.search.msn=MSN Username
+
+dystopia.search.region|staleness=1
+dystopia.search.region=Region
+
+dystopia.search.yahoo|staleness=1
+dystopia.search.yahoo=Yahoo! ID
+
+dystopia.searchlj|staleness=1
+dystopia.searchlj=Search LiveJournal:
+
+Email|staleness=1
+Email=E-mail
+
+email.newacct.body|staleness=1
+email.newacct.body<<
+Congratulations, you have a new LiveJournal account!
+
+To complete your journal creation and verify your e-mail address, go
+here:
+
+   [[regurl]]
+
+The URL that your new journal is located at is:
+
+   [[siteroot]]/users/[[username]]/
+
+and also:
+
+   [[siteroot]]/~[[username]]/
+
+Below is your LiveJournal username and password:
+
+   Username: [[username]]
+   Password: [[password]]
+
+You can go to [[siteroot]]/ to access your account, create
+new journal entries, and modify your journal options, but we recommend 
+downloading a LiveJournal client. It's the easiest way to update your 
+journal, and there are clients available for many platforms! Get one at:
+
+   [[siteroot]]/download/
+
+Getting started on LiveJournal can be difficult when you don't know
+anyone. Visit http://newbies.livejournal.com for smart, helpful advice...
+with a little luck, you'll be a LiveJournal pro in no time!
+
+We hope you appreciate LiveJournal as much as we appreciate bringing it to
+you.  If you have any questions regarding how to use LiveJournal, please
+visit the support area at:
+
+   [[siteroot]]/support/ 
+
+There you'll find answers to almost any question you could ask about 
+LiveJournal.
+
+Our goal is to make LiveJournal totally rock... if we can do anything to
+make it easier, more powerful, more customizable, whatever... let us know.
+We're not running the site to make money.  We're not a dot-com company
+funded by venture-capital hoping to go IPO ... this site is run by all the
+people that use it.  Let us know what you want out of it.
+
+If you have questions, the support team will get you an answer usually
+in less than 24 hours.
+
+Enjoy!
+
+[[sitename]] Team
+[[siteroot]]/
+.
+
+email.newacct.subject|staleness=1
+email.newacct.subject=Welcome to LiveJournal
+
+error.nodb|staleness=1
+error.nodb=Database temporarily unavailable.
+
+error.purged.text|staleness=1
+error.purged.text=This journal has been deleted and purged.
+
+error.suspended.text|staleness=1
+error.suspended.text=This account has been either temporarily or permanently suspended. If you are [[user]], please refer to the FAQ entitled <cite><a href="http://www.livejournal.com/support/faqbrowse.bml?faqid=106">My account has been suspended! How can I get it back?</a></cite> for more information. Please note that in order to maintain our users' privacy, [[sitename]] cannot discuss the reasons for any suspension with anyone except the account's owner.
+
+langname.be|staleness=1
+langname.be=Belarusian
+
+langname.da|staleness=1
+langname.da=Danish
+
+langname.de|staleness=1
+langname.de=German
+
+langname.en_GB|staleness=1
+langname.en_GB=English (UK)
+
+langname.en_LJ|staleness=1
+langname.en_LJ=English
+
+langname.eo|staleness=1
+langname.eo=Esperanto
+
+langname.es|staleness=1
+langname.es=Spanish
+
+langname.et|staleness=1
+langname.et=Estonian
+
+langname.fi|staleness=1
+langname.fi=Finnish
+
+langname.fr|staleness=1
+langname.fr=French
+
+langname.ga|staleness=1
+langname.ga=Irish
+
+langname.gd|staleness=1
+langname.gd=Gaelic
+
+langname.gr|staleness=1
+langname.gr=Greek
+
+langname.he|staleness=1
+langname.he=Hebrew
+
+langname.hi|staleness=1
+langname.hi=Hindi
+
+langname.hu|staleness=1
+langname.hu=Hungarian
+
+langname.is|staleness=1
+langname.is=Icelandic
+
+langname.it|staleness=1
+langname.it=Italian
+
+langname.ja|staleness=1
+langname.ja=Japanese
+
+langname.la|staleness=1
+langname.la=Latin
+
+langname.lv|staleness=1
+langname.lv=Latvian
+
+langname.ms|staleness=1
+langname.ms=Malay
+
+langname.nb|staleness=1
+langname.nb=Norwegian Bokmål
+
+langname.nl|staleness=1
+langname.nl=Dutch
+
+langname.nn|staleness=1
+langname.nn=Norwegian Nynorsk
+
+langname.pl|staleness=1
+langname.pl=Polish
+
+langname.pt|staleness=1
+langname.pt=Portuguese
+
+langname.ru|staleness=1
+langname.ru=Russian
+
+langname.sv|staleness=1
+langname.sv=Swedish
+
+langname.tr|staleness=1
+langname.tr=Turkish
+
+langname.uk|staleness=1
+langname.uk=Ukrainian
+
+langname.zh|staleness=1
+langname.zh=Chinese Simplified
+
+ljcom.account.feature|staleness=1
+ljcom.account.feature=Feature
+
+ljcom.account.feature.email|staleness=1
+ljcom.account.feature.email=LiveJournal e-mail address
+
+ljcom.account.feature.full2|staleness=1
+ljcom.account.feature.full2=For the full table, <a [[aopts]]>see this page</a>.
+
+ljcom.account.feature.limit|staleness=1
+ljcom.account.feature.limit=limited
+
+ljcom.account.feature.ownblog|staleness=1
+ljcom.account.feature.ownblog=Your own journal/weblog
+
+ljcom.account.feature.photo|staleness=1
+ljcom.account.feature.photo=100MiB Integrated photo hosting
+
+ljcom.account.feature.pp|staleness=1
+ljcom.account.feature.pp=Phone Posting
+
+ljcom.account.feature.search|staleness=1
+ljcom.account.feature.search=Directory search
+
+ljcom.account.feature.styles|staleness=1
+ljcom.account.feature.styles=Create/customize styles
+
+ljcom.account.feature.syn|staleness=1
+ljcom.account.feature.syn=Friends and syndicated feeds aggregator
+
+ljcom.account.free|staleness=1
+ljcom.account.free=Free Account
+
+ljcom.account.paid|staleness=1
+ljcom.account.paid=Paid Account
+
+ljcom.account.paid12|staleness=1
+ljcom.account.paid12=Paid for 12 Months ($25 USD)
+
+ljcom.account.paid2|staleness=1
+ljcom.account.paid2=Paid for 2 Months ($5 USD)
+
+ljcom.account.paid6|staleness=1
+ljcom.account.paid6=Paid for 6 Months ($15 USD)
+
+ljcom.accounttype|staleness=1
+ljcom.accounttype=Account Type
+
+ljcom.badpass.email|staleness=1
+ljcom.badpass.email=Your password cannot be based on your e-mail address.
+
+ljcom.badpass.realname|staleness=1
+ljcom.badpass.realname=Your password cannot be based on your real name.
+
+ljcom.badpass.username|staleness=1
+ljcom.badpass.username=Your password cannot be based on your username.
+
+ljcom.meetup.head|staleness=1
+ljcom.meetup.head=Meetup!
+
+ljcom.meetup.link|staleness=1
+ljcom.meetup.link|notes=This string will be inserted into the [[link]] variable in ljcom.meetup.text.
+ljcom.meetup.link=International [[name]] Meetup Day
+
+ljcom.meetup.moreinfo|staleness=1
+ljcom.meetup.moreinfo=(<a href="[[link]]">more info</a>)
+
+ljcom.meetup.text|staleness=1
+ljcom.meetup.text|notes=[[link]] will be replaced with the contents of ljcom.meetup.link.
+ljcom.meetup.text=Want to meet people in real life from around your area to discuss this interest? Check out the [[link]]!
+
+ljcom.menu.upgrade|staleness=1
+ljcom.menu.upgrade=Upgrade your account
+
+ljcom.userinfo.accounttype|staleness=1
+ljcom.userinfo.accounttype=Account type
+
+ljcom.userinfo.paiduser|staleness=1
+ljcom.userinfo.paiduser=Paid User
+
+ljcom.userinfo.types.early|staleness=1
+ljcom.userinfo.types.early=Early Adopter
+
+ljcom.userinfo.types.free|staleness=1
+ljcom.userinfo.types.free=Free Account
+
+ljcom.userinfo.types.paid|staleness=1
+ljcom.userinfo.types.paid=Paid Account
+
+ljcom.userinfo.types.paid_early|staleness=1
+ljcom.userinfo.types.paid_early=Paid Account, previously an Early Adopter
+
+ljcom.userinfo.types.paid_early_expiring|staleness=1
+ljcom.userinfo.types.paid_early_expiring=Paid Account, expiring [[paiduntil]], previously an Early Adopter
+
+ljcom.userinfo.types.paid_expiring|staleness=1
+ljcom.userinfo.types.paid_expiring=Paid Account, expiring [[paiduntil]]
+
+ljcom.userinfo.types.permanent|staleness=1
+ljcom.userinfo.types.permanent=Permanent Account
+
+ljcom.userinfo.types.permanent_early|staleness=1
+ljcom.userinfo.types.permanent_early=Permanent Account, previously an Early Adopter
+
+portal.goat.name|staleness=1
+portal.goat.name=Site Mascot
+
+portal.goattext.des|staleness=1
+portal.goattext.des=What do you want your goat to say?  The only true thing goats can say is 'Baaaaah', but you can pretend your goat can say something else if you really want.
+
+portal.goattext.name|staleness=1
+portal.goattext.name=Goat Text
+
+portal.memories.portalname|staleness=1
+portal.memories.portalname=Memorable Entries
+
+portal.memories.portaltitle|staleness=1
+portal.memories.portaltitle=Memorable Entries
+
+portal.misbehaved.des|staleness=1
+portal.misbehaved.des=You really wanted to leave this unchecked.  Goats that aren't housetrained are nothing but trouble.
+
+portal.misbehaved.name|staleness=1
+portal.misbehaved.name=Mishaved Goat
+
+portal.newtolj.name|staleness=1
+portal.newtolj.name=Site Links
+
+portal.recent.items.description|staleness=1
+portal.recent.items.description=By default, only the most recent entry is shown.
+
+portal.recent.showtext.description|staleness=1
+portal.recent.showtext.description=By default only subjects will be shown.
+
+protocol.mail_bouncing|staleness=1
+protocol.mail_bouncing=You are currently using a bad e-mail address.  All mail we try to send you is bouncing.  [[sitename]] requires a valid e-mail address for continued use.  Visit [[siteroot]]/support/faqbrowse.bml?faqid=19 for how to change your e-mail address.
+
+protocol.must_revalidate|staleness=1
+protocol.must_revalidate=You need to validate your new e-mail address.  Your old one was good, but since you've changed it, you need to revalidate the new one.  If you don't validate your address, you will not have access to all of the functions of [[sitename]].  Visit [[siteroot]]/support/faqbrowse.bml?faqid=11 for more information.
+
+protocol.not_validated|staleness=1
+protocol.not_validated=Your e-mail address has not been validated.  You may continue to use [[sitename]], but if you do not validate your address, you will not have access to all functions of the site.  See the instructions that were mailed to you when you created your journal, or visit [[siteroot]]/support/faqbrowse.bml?faqid=11 for more information.
+
+talk.spellcheck|staleness=1
+talk.spellcheck=Check spelling during preview
+
+thislang.community|staleness=1
+thislang.community|notes=Name of community you use to discuss the translation for this language.
+thislang.community=lj_english
+
+xcolibur.greeting.anon|staleness=1
+xcolibur.greeting.anon=Welcome to LiveJournal!
+
+xcolibur.greeting.logged_in|staleness=1
+xcolibur.greeting.logged_in=Welcome, [[name]]! [[logout]]
+
+xcolibur.login|staleness=1
+xcolibur.login=Login?
+
+xcolibur.logout|staleness=1
+xcolibur.logout=Log&nbsp;out?
+
+xcolibur.nav.about|staleness=1
+xcolibur.nav.about=About
+
+xcolibur.nav.about.download|staleness=1
+xcolibur.nav.about.download=Download
+
+xcolibur.nav.about.general|staleness=1
+xcolibur.nav.about.general=General Info
+
+xcolibur.nav.about.paidaccounts|staleness=1
+xcolibur.nav.about.paidaccounts=Paid Accounts
+
+xcolibur.nav.about.press|staleness=1
+xcolibur.nav.about.press=Press
+
+xcolibur.nav.about.sitenews|staleness=1
+xcolibur.nav.about.sitenews=Site News
+
+xcolibur.nav.about.stats|staleness=1
+xcolibur.nav.about.stats=Statistics
+
+xcolibur.nav.footer.sitemap|staleness=1
+xcolibur.nav.footer.sitemap=Site Map
+
+xcolibur.nav.help|staleness=1
+xcolibur.nav.help=Help
+
+xcolibur.nav.help.ask|staleness=1
+xcolibur.nav.help.ask=Ask a Question
+
+xcolibur.nav.help.contact|staleness=1
+xcolibur.nav.help.contact=Contact&nbsp;Info
+
+xcolibur.nav.help.faq|staleness=1
+xcolibur.nav.help.faq=<abbr title="Frequently Asked Questions">FAQ</abbr>
+
+xcolibur.nav.help.lostpassword|staleness=1
+xcolibur.nav.help.lostpassword=Lost Password
+
+xcolibur.nav.home|staleness=1
+xcolibur.nav.home=Home
+
+xcolibur.nav.journal|staleness=1
+xcolibur.nav.journal=Journal
+
+xcolibur.nav.journal.archive|staleness=1
+xcolibur.nav.journal.archive=Archive
+
+xcolibur.nav.journal.edit.entries|staleness=1
+xcolibur.nav.journal.edit.entries=Edit Entries
+
+xcolibur.nav.journal.friends|staleness=1
+xcolibur.nav.journal.friends=Friends
+
+xcolibur.nav.journal.info|staleness=1
+xcolibur.nav.journal.info=Info
+
+xcolibur.nav.journal.memories|staleness=1
+xcolibur.nav.journal.memories=Memories
+
+xcolibur.nav.journal.recent|staleness=1
+xcolibur.nav.journal.recent=Recent
+
+xcolibur.nav.journal.update|staleness=1
+xcolibur.nav.journal.update=Update
+
+xcolibur.nav.manage|staleness=1
+xcolibur.nav.manage=Manage
+
+xcolibur.nav.manage.community|staleness=1
+xcolibur.nav.manage.community=Communities
+
+xcolibur.nav.manage.customize|staleness=1
+xcolibur.nav.manage.customize=Customize
+
+xcolibur.nav.manage.entries|staleness=1
+xcolibur.nav.manage.entries=Entries
+
+xcolibur.nav.manage.friends|staleness=1
+xcolibur.nav.manage.friends=Friends
+
+xcolibur.nav.manage.info|staleness=1
+xcolibur.nav.manage.info=Info
+
+xcolibur.nav.manage.password|staleness=1
+xcolibur.nav.manage.password=Password
+
+xcolibur.nav.manage.pics|staleness=1
+xcolibur.nav.manage.pics=User Pictures
+
+xcolibur.nav.manage.styles|staleness=1
+xcolibur.nav.manage.styles=Styles
+
+xcolibur.nav.manage.tags|staleness=1
+xcolibur.nav.manage.tags=Tags
+
+xcolibur.nav.search|staleness=1
+xcolibur.nav.search=Search
+
+xcolibur.nav.search.directory|staleness=1
+xcolibur.nav.search.directory=Region
+
+xcolibur.nav.search.directory.search|staleness=1
+xcolibur.nav.search.directory.search=Advanced
+
+xcolibur.nav.search.interests|staleness=1
+xcolibur.nav.search.interests=Interests
+
+xcolibur.nav.search.random|staleness=1
+xcolibur.nav.search.random=Random
+
+xcolibur.nav.siteopts|staleness=1
+xcolibur.nav.siteopts=Browse Options
+
+xcolibur.nav.title|staleness=1
+xcolibur.nav.title=Navigate:
+
+xcolibur.nav.welcome|staleness=1
+xcolibur.nav.welcome=Welcome
+
+xcolibur.nav.welcome.create|staleness=1
+xcolibur.nav.welcome.create=Create an Account
+
+xcolibur.nav.welcome.login|staleness=1
+xcolibur.nav.welcome.login=Login
+
+xcolibur.nav.welcome.update|staleness=1
+xcolibur.nav.welcome.update=Update Your Journal
+
+xcolibur.search|staleness=1
+xcolibur.search=Search:
+
+xcolibur.search.aolim|staleness=1
+xcolibur.search.aolim=AOL IM
+
+xcolibur.search.category|staleness=1
+xcolibur.search.category=Category:
+
+xcolibur.search.icq|staleness=1
+xcolibur.search.icq=ICQ Number
+
+xcolibur.search.int|staleness=1
+xcolibur.search.int=Interest
+
+xcolibur.search.jabber|staleness=1
+xcolibur.search.jabber=Jabber
+
+xcolibur.search.msn|staleness=1
+xcolibur.search.msn=MSN Username
+
+xcolibur.search.region|staleness=1
+xcolibur.search.region=Region
+
+xcolibur.search.yahoo|staleness=1
+xcolibur.search.yahoo=Yahoo! ID
+
+xcolibur.upgrade|staleness=1
+xcolibur.upgrade=Upgrade Your Account
+

@@ -1,0 +1,39 @@
+.title=Invite codes across your keyring
+
+.head=Invite codes
+.intro=Every invite code held by a journal on this keyring, with whether it has been used and by whom. Each row says which journal holds it. Using an unused code creates a new journal on this keyring.
+.nojournals=There are no journals on this keyring yet. <a [[aopts]]>Add one</a> and its invite codes will appear here.
+
+.filter.label=Show:
+.filter.all=All journals
+.filter.per=per page:
+.filter.unused=unused only
+.filter.btn=Show
+
+.count=[[total]] code(s).
+.none.all=No journal on this keyring holds any invite codes.
+.none.one=That journal holds no invite codes.
+.none.unused=Nothing unused. Untick "unused only" to see everything.
+
+.col.journal=Journal
+.col.code=Code
+.col.type=Account type
+.col.status=Status
+
+.status.unused=unused
+.status.used=Used
+.status.usedby=Used by [[user]]
+
+.use=Use
+
+.page.prev=&laquo; Previous
+.page.next=Next &raquo;
+
+.back=<a [[aopts]]>Back to your keyring</a>.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.error.needlogin.head=Please sign in
+.error.needlogin.text=<a [[aopts]]>Sign in to your keyring</a> first.
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.

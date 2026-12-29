@@ -1,0 +1,127 @@
+;; -*- coding: utf-8 -*-
+.commentnotify|staleness=1
+.commentnotify=Receive email copies of comments you make
+
+.commentnotify.text|staleness=1
+.commentnotify.text=You can receive e-mail copies of comments you make while logged in under your username. You will not receive copies of any anonymous comments you make.
+
+.disablecomment1|staleness=1
+.disablecomment1=If you disable commenting, all past comments on your journal will be hidden. They will re-appear if you enable commenting again.
+
+.disablecomment1.comm|staleness=1
+.disablecomment1.comm=If you disable commenting, all past comments on your community will be hidden. They will re-appear if you enable commenting again.
+
+.disablecomment2.1|staleness=1
+.disablecomment2.1=If you wish to disable commenting for only some for your entries, adjust the "Comments Settings" setting on each entry.
+
+.emailnotify|staleness=1
+.emailnotify=Receive email notifications when others comment
+
+.enablecommenting|staleness=1
+.enablecommenting=Enable commenting from
+
+.finished.save_button|staleness=1
+.finished.save_button=Save Changes
+
+.fn.commentnotify|staleness=1
+.fn.commentnotify=Comment notifications
+
+.fn.emailformat|staleness=1
+.fn.emailformat=Email format
+
+.fn.emailnotify|staleness=1
+.fn.emailnotify=Email notifications
+
+.fn.enablecomments|staleness=1
+.fn.enablecomments=Enable comments
+
+.fn.iplog|staleness=1
+.fn.iplog=IP address log
+
+.fn.screening|staleness=1
+.fn.screening=Comment screening
+
+.fn.unban|staleness=1
+.fn.unban=Unban users
+
+.formathtml|staleness=1
+.formathtml=HTML Formatted
+
+.formatplain|staleness=1
+.formatplain=Plain Text
+
+.intro|staleness=1
+.intro=Set your comment preferences below.
+
+.logip|staleness=1
+.logip=Log IPs for replies from
+
+.logip.text|staleness=1
+.logip.text=You can set this option to log the IP addresses of commenters to your journal. For logged-out (anonymous) commenters, a browser identifier is recorded alongside the IP to help investigate abuse.
+
+.logip.text.comm|staleness=1
+.logip.text.comm=You can set this option to log the IP addresses of commenters to your community. For logged-out (anonymous) commenters, a browser identifier is recorded alongside the IP to help investigate abuse.
+
+.screen|staleness=1
+.screen=Screen comments from
+
+.screen.text|staleness=1
+.screen.text=Screening allows you to read comments before publishing them for others to see.
+
+.section.banned|staleness=1
+.section.banned=Banned users
+
+.section.commcomments|staleness=1
+.section.commcomments=Comments on your community
+
+.section.journalcomments|staleness=1
+.section.journalcomments=Comments on your journal
+
+.section.makecomments|staleness=1
+.section.makecomments=Comments you make
+
+.security.visibility.anon|staleness=1
+.security.visibility.anon=Anonymous commenters
+
+.security.visibility.everybody|staleness=1
+.security.visibility.everybody=Everybody
+
+.security.visibility.everyone|staleness=1
+.security.visibility.everyone=Everyone
+
+.security.visibility.friends|staleness=1
+.security.visibility.friends=Friends only
+
+.security.visibility.members|staleness=1
+.security.visibility.members=Members only
+
+.security.visibility.nobody|staleness=1
+.security.visibility.nobody=Nobody
+
+.security.visibility.noone|staleness=1
+.security.visibility.noone=No one
+
+.security.visibility.notfriends|staleness=1
+.security.visibility.notfriends=Anyone not on my Friends list
+
+.security.visibility.notmember|staleness=1
+.security.visibility.notmember=Anyone who's not a member
+
+.security.visibility.regusers|staleness=1
+.security.visibility.regusers=Registered users
+
+.success.header|staleness=1
+.success.header=Success!
+
+.success.text|staleness=1
+.success.text=Your comment settings have been updated.
+
+.title|staleness=1
+.title=Comment Settings
+
+.unban|staleness=1
+.unban=You have the following users banned from posting in your journal. Check the checkbox by their username to remove the ban.
+
+.unban.comm|staleness=1
+.unban.comm=You have the following users banned from posting in your community. Check the checkbox by their username to remove the ban.
+

@@ -1,0 +1,99 @@
+#!/usr/bin/perl
+# -*-perl-*-
+#
+# Site configuration for the local Docker setup (docker-compose.yml).
+# Copy it to docker/ljconfig.pl, which git ignores, and edit there.
+# Anything not set here gets its default from cgi-bin/ljdefaults.pl;
+# doc/ljconfig.pl.txt describes most of the other settings.
+#
+# The site answers on http://www.ij.localhost:8080/. Browsers send every
+# *.localhost name to your own machine, so journal subdomains such as
+# http://someuser.ij.localhost:8080/ work with no hosts-file changes.
+
+{
+    package LJ;
+
+    $SITENAME       = "InsaneJournal (local)";
+    $SITENAMESHORT  = "IJ local";
+    $SITENAMEABBREV = "IJ";
+
+    $DOMAIN     = "ij.localhost";
+    $DOMAIN_WEB = "www.$DOMAIN";
+    $SITEROOT   = "http://www.$DOMAIN:8080";
+    $SSLROOT    = $SITEROOT;
+
+    # Serve /img, /stc and /js from this container rather than a CDN.
+    $STATIC_URL = $SITEROOT;
+
+    # Journal subdomains (someuser.ij.localhost).
+    $USER_VHOSTS = 1;
+    $USER_DOMAIN = $DOMAIN;
+
+    $ADMIN_EMAIL   = "webmaster\@$DOMAIN";
+    $SUPPORT_EMAIL = "support\@$DOMAIN";
+    $BOGUS_EMAIL   = "noreply\@$DOMAIN";
+
+    # Mail goes nowhere unless you add a relay to the image.
+    $SENDMAIL = "/bin/cat > /dev/null";
+
+    # The DB credentials come from docker-compose.yml.
+    %DBINFO = (
+        master => {
+            host => $ENV{IJ_DB_HOST} || 'db',
+            port => 3306,
+            user => $ENV{IJ_DB_USER} || 'lj',
+            pass => $ENV{IJ_DB_PASS} || 'ljpass',
+            dbname => $ENV{IJ_DB_NAME} || 'livejournal',
+            role => { cluster1 => 1 },
+        },
+    );
+    @CLUSTERS        = (1);
+    $DEFAULT_CLUSTER = [1];
+    $SYND_CLUSTER    = 1;
+
+    # Passwords are bcrypt hashes wrapped in AES under this key, which is
+    # kept out of the database. Generate one per site (see docs/docker.md)
+    # and never change it in place: add a new id and point
+    # $PASSWORD_PEPPER_KEY_CURRENT_ID at it instead.
+    %PASSWORD_PEPPER_KEYS = (
+        1 => $ENV{IJ_PASSWORD_PEPPER}
+            || die "Set IJ_PASSWORD_PEPPER (openssl rand -base64 32)\n",
+    );
+    $PASSWORD_PEPPER_KEY_CURRENT_ID = 1;
+
+    # Job queue for the background workers (the sch_* tables, created by
+    # setup in the global database).
+    @THESCHWARTZ_DBS = ({
+        dsn    => "dbi:mysql:$DBINFO{master}{dbname};host=$DBINFO{master}{host}",
+        user   => $DBINFO{master}{user},
+        pass   => $DBINFO{master}{pass},
+        prefix => 'sch_',
+    });
+
+    @MEMCACHE_SERVERS = ($ENV{IJ_MEMCACHE} || 'memcached:11211');
+
+    # Capability classes: each bit of user.caps is a class, and a user's
+    # limits are the most generous of their classes (see %CAP_DEF in
+    # doc/ljconfig.pl.txt for the defaults).
+    %CAP = (
+        1 => { _name => 'free user',         userpics => 15, userdomain => 1 },
+        3 => { _name => 'paid user',         userpics => 100, paid => 1, makepoll => 1, userdomain => 1 },
+        4 => { _name => 'permanent account', userpics => 100, paid => 1, makepoll => 1, userdomain => 1 },
+        5 => { _name => '_moveinprogress',   readonly => 1 },
+    );
+    $NEWUSER_CAPS = 2;   # bit 1: free user
+
+    # Site text: en_IJ (bin/upgrading/en_IJ.dat and the htdocs/*.text.local
+    # files) is layered over the stock LiveJournal English.
+    @LANGS = qw(en_IJ);
+
+    # Features whose code isn't in this repository.
+    %DISABLED = (
+        user_messaging => 1,
+    );
+
+    # Allow account creation without invite codes or captchas.
+    $USE_ACCT_CODES = 0;
+}
+
+1;

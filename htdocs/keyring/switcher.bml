@@ -1,0 +1,74 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::Switch;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    # The switcher as a page of its own, for journals served on custom
+    # domains. A frame there never receives the keyring cookie, so those
+    # pages carry a link here instead (launcher_html), and arriving by a
+    # top-level link is exactly what does carry it.
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+
+    # Confined to this site before it goes anywhere near the form, by the same
+    # check every switch uses. The launcher sends a journal subdomain, which
+    # passes; a custom domain never does, and falls back to the keyring page.
+    my $ret = LJ::MasterAccount::Switch->validate_return($GET{ret});
+
+    my $entries = LJ::MasterAccount->switcher_entries($sess->{masterid});
+    my $remote  = LJ::get_remote();
+    my $cur     = $remote ? $remote->user : undef;
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    unless (@$entries) {
+        $body .= "<?p " . BML::ml('.none',
+            { aopts => "href='$LJ::MASTER_SITEROOT/keyring/link.bml'" }) . " p?>";
+        return;
+    }
+
+    $body .= "<form method='post' action='$LJ::MASTER_SITEROOT/keyring/switch.bml'>";
+    $body .= LJ::html_hidden(
+        master_auth => LJ::MasterAccount->form_auth(session => $sess,
+                                                    uri => '/keyring/switch.bml'),
+        ret => $ret);
+    $body .= "<?p <label for='kr-user'>$ML{'.current'}</label> ";
+    $body .= "<select name='user' id='kr-user'>";
+    my $group = '';
+    foreach my $e (@$entries) {
+        my $want = $e->{hot} ? 'hot' : 'rest';
+        if ($want ne $group) {
+            $body .= "</optgroup>" if $group;
+            $body .= "<optgroup label='" .
+                     LJ::ehtml($want eq 'hot' ? $ML{'.pinned'} : $ML{'.all'}) . "'>";
+            $group = $want;
+        }
+        my $is_cur = defined $cur && $cur eq $e->{user};
+        $body .= "<option value='" . LJ::ehtml($e->{user}) . "'" .
+                 ($is_cur ? " selected='selected'" : "") . ">" .
+                 LJ::ehtml($e->{user}) . "</option>";
+    }
+    $body .= "</optgroup>" if $group;
+    $body .= "</select> ";
+    $body .= "<input type='submit' value='$ML{'.btn'}' /> p?>";
+    $body .= "</form>";
+
+    # Say where the switch will land, so arriving somewhere other than the
+    # custom-domain page is not a surprise.
+    $body .= "<?p " . ($ret =~ m{/keyring/index\.bml$} ? $ML{'.lands.keyring'}
+                                                          : $ML{'.lands.back'}) . " p?>";
+    $body .= "<?p " . BML::ml('.back',
+        { aopts => "href='$LJ::MASTER_SITEROOT/keyring/index.bml'" }) . " p?>";
+    return;
+}
+_code?>
+<?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

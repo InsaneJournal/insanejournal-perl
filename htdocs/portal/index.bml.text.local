@@ -1,0 +1,19 @@
+;; -*- coding: utf-8 -*-
+.addbox|staleness=1
+.addbox=Add a module
+
+.configtitle|staleness=1
+.configtitle=Configure My [[sitenameabbrev]] Options
+
+.pagetitle|staleness=1
+.pagetitle=My [[sitenameabbrev]]
+
+.resetall|staleness=1
+.resetall=Are you sure you want to reset all your portal modules to their default settings?
+
+.resetalltitle|staleness=1
+.resetalltitle=Reset?
+
+.returnlink|staleness=1
+.returnlink=Return to My [[sitenameabbrev]]
+

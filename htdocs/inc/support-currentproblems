@@ -1,0 +1,15 @@
+<!-- -- a known issues box for the support page -->
+
+<h2> These are the current known issues  on InsaneJournal</h2>
+<ul>
+<li><b>Is your username gone, or does your journal's name now start with ex_?</b> Your journal hasn't been deleted. Journals that haven't been used in years were moved to a new name that starts with ex_. Try to log in with your old username and usual password, and the page will tell you the new name. Then log in with that name and press <b>Restore the name</b> on the <a href="/tools/park.bml">Park a Journal</a> page. It's free, as long as nobody else has claimed the username. <a href="/support/faqbrowse.bml?faqid=169&amp;view=full">Read the full steps</a>, including asylums and lost passwords.</li>
+<li>The search function is unavailable.</li>
+<li>There is a known issue with not receiving email notifications of comments left by OpenID accounts.</li>
+<li>Suggestions for new features for implementation on InsaneJournal should go to the <a href="https://asylums.insanejournal.com/ideas">Ideas asylum</a> for their consideration!</li>
+<li>We are aware of issues creating new notifications or tracking posts.</li>
+<li>Session tracking is currently not updating. We are looking into this.</li>
+
+
+</ul>
+
+<!-- -- a known issues box for the support page -->

@@ -1,0 +1,36 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Login;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    unless (LJ::MasterAccount->enabled) {
+        $body = "<?h1 $ML{'.error.unavailable.head'} h1?><?p $ML{'.error.unavailable.text'} p?>";
+        return;
+    }
+
+    my ($ok, $why) = LJ::MasterAccount::Login->verify_address($GET{a}, $GET{c});
+
+    if ($ok) {
+        $body .= "<?h1 $ML{'.done.head'} h1?>";
+        $body .= "<?p " . BML::ml('.done.text',
+            { aopts => "href='$LJ::MASTER_SITEROOT/keyring/index.bml'" }) . " p?>";
+        return;
+    }
+
+    $body .= "<?h1 $ML{'.error.head'} h1?>";
+    $body .= "<?p " . ($ML{".error.$why"} || $ML{'.error.badtoken'}) . " p?>";
+    return;
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

@@ -1,0 +1,55 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::Link;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    # The way back from a creation page that was reached without a proof --
+    # an invite link in a mail, say, rather than the dashboard's own button.
+    # www cannot see the keyring cookie, so it cannot know the visitor has a
+    # keyring and cannot mint anything; it can only send them here, where the
+    # session is readable. Nothing is minted on this page either: it renders
+    # the same POST to proof.bml the dashboard renders, so minting stays in
+    # one place, behind one token, and stays a state change.
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+    my $acct = LJ::MasterAccount->load($sess->{masterid}) or return;
+
+    # Same shape proof.bml will accept; anything else is simply not carried,
+    # rather than refused, because the code is a convenience and the journey
+    # still works without it.
+    my $code = $GET{code} || '';
+    $code = '' unless $code =~ /\A[a-zA-Z0-9]{12}\z/;
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?p " . BML::ml('.intro',
+        { email => LJ::ehtml(LJ::MasterAccount::Link::mask_email($acct->{email})) }) . " p?>";
+    $body .= "<?p " . ($code ? BML::ml('.code', { code => LJ::ehtml(lc $code) })
+                             : $ML{'.nocode'}) . " p?>";
+
+    $body .= "<form method='post' action='$LJ::MASTER_SITEROOT/keyring/proof.bml'>";
+    $body .= LJ::html_hidden(
+        master_auth => LJ::MasterAccount->form_auth(session => $sess,
+                                                    uri => '/keyring/proof.bml'),
+        action => 'autolink',
+        ($code ? (code => $code) : ()));
+    $body .= "<input type='submit' value='$ML{'.btn'}' /> ";
+    $body .= "<a href='$LJ::SITEROOT/create.bml" .
+             ($code ? "?code=" . LJ::eurl(lc $code) : '') . "'>$ML{'.cancel'}</a>";
+    $body .= "</form>";
+
+    $body .= "<?p " . BML::ml('.back',
+        { aopts => "href='$LJ::MASTER_SITEROOT/keyring/index.bml'" }) . " p?>";
+    return;
+}
+_code?>
+<?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

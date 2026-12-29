@@ -1,0 +1,124 @@
+;; -*- coding: utf-8 -*-
+.body|staleness=1
+.body<<
+Edit the fields of your journal entry you'd like to modify and press the save button at the
+bottom of the page. Alternately, you can press the delete button to delete the entry.
+.
+
+.btn.delete|staleness=1
+.btn.delete=Delete Entry 
+
+.btn.deletespam|staleness=1
+.btn.deletespam=Delete and Mark As Spam
+
+.btn.edit|staleness=1
+.btn.edit=Edit Selected Entry
+
+.btn.preview|staleness=1
+.btn.preview=Preview Entry
+
+.btn.save|staleness=1
+.btn.save=Save Journal Entry
+
+.continue.head|staleness=1
+.continue.head=Press to continue...
+
+.continue.text|staleness=1
+.continue.text=After you select an item to edit or delete, press the Edit button below.
+
+.currmusic|staleness=1
+.currmusic=Current Music:
+
+.date|staleness=1
+.date=Date:
+
+.default|staleness=1
+.default=default
+
+.delete.confirm|staleness=1
+.delete.confirm=Are you sure you want to delete this entry?
+
+.deletespam.confirm|staleness=1
+.deletespam.confirm=Are you sure you want to delete this entry and mark it as spam?
+
+.edit.text|staleness=1
+.edit.text=Edit the fields of your journal entry you'd like to modify and press the save button at the bottom of the page.  To delete the entry, just delete all the text and press save... the entry will be deleted.
+
+.error.getting|staleness=1
+.error.getting=There was an error getting the journal entries to edit:
+
+.error.modify|staleness=1
+.error.modify=An error occurred modifying your journal:
+
+.error.nofind|staleness=1
+.error.nofind=Could not find selected journal entry.
+
+.event|staleness=1
+.event=Event:
+
+.localtime|staleness=1
+.localtime=Local time:
+
+.noneother|staleness=1
+.noneother=None, or other:
+
+.opt.backdate|staleness=1
+.opt.backdate=Backdate Entry:
+
+.opt.backdate.about|staleness=1
+.opt.backdate.about=won't show on friends view
+
+.opt.nocomments|staleness=1
+.opt.nocomments=Disallow Comments:
+
+.opt.noemail|staleness=1
+.opt.noemail=Don't email Comments:
+
+.opt.noformat|staleness=1
+.opt.noformat=Don't auto-format:
+
+.opt.spellcheck|staleness=1
+.opt.spellcheck=Spell check entry before saving
+
+.other|staleness=1
+.other=Other:
+
+.pickentry.head|staleness=1
+.pickentry.head=Pick an entry to edit
+
+.pickentry.text|staleness=1
+.pickentry.text=Select which item you want to edit and press the edit button at the bottom of the page.
+
+.preview.header|staleness=1
+.preview.header=Preview Entry
+
+.preview.text|staleness=1
+.preview.text=This is how the entry will look when posted. Using the form below, you can edit the entry further, or you can submit it as is.
+
+.save.head|staleness=1
+.save.head=Press to save...
+
+.save.text|staleness=1
+.save.text=After you're done editing your journal entry, press Save.
+
+.spellchecked|staleness=1
+.spellchecked=Your spell-checked post:
+
+.subject|staleness=1
+.subject=<b>Subject:</b> <i>(optional)</i>
+
+.success.delete|staleness=1
+.success.delete=Journal entry was deleted.
+
+.success.deletespam|staleness=1
+.success.deletespam=Additionally, the entry was marked as spam.  Thank you for your report.
+
+.success.head|staleness=1
+.success.head=Success
+
+.timeformat|staleness=1
+.timeformat=24 hour time
+
+.title|staleness=1
+.title=Edit Journal Entries
+

@@ -1,0 +1,402 @@
+ #
+# Welcome to the anime.look scheme
+#
+# by ....
+#	 Jason Vervlied
+#	 squeaky@insanejournal.com
+#
+############################################
+
+##################### little stuff ######################
+
+_parent=>global.look
+AL=>{P}<I><A HREF=%%DATA1%%">%%DATA2%%</A></I> <IMG SRC="<?imgprefix?>/external_link.gif" WIDTH=16 HEIGHT=11 ALIGN=ABSMIDDLE>
+AWAYLINK=>{P}<I><A HREF="%%DATA1%%">%%DATA2%%</A></I> <IMG SRC="<?imgprefix?>/external_link.gif" WIDTH=16 HEIGHT=11 ALIGN=ABSMIDDLE>
+
+H1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#878787"><B>%%DATA%%</B></FONT>
+H1/FOLLOW_CHOICES=>{D}<FONT FACE="Arial,Helvetica" COLOR="#878787"><B>%%DATA%%</B></FONT>
+HEAD1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#878787"><B>%%DATA%%</B></FONT>
+
+H2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#878787" SIZE=-1><B>%%DATA%%</B></FONT>
+HEAD2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#878787" SIZE=-1><B>%%DATA%%</B></FONT>
+
+# Banner Header: search results banner, content desriptor, etc...
+BH=>{D}<P ALIGN=CENTER><FONT FACE="Arial,Helvetica" COLOR="#878787" SIZE=-1><B>%%DATA%%</B></FONT>
+
+HR=><P ALIGN="CENTER"><FONT COLOR=#B9B9B9>*</FONT></P>
+
+NEWLINE=>{D}<BR>&nbsp;&nbsp;&nbsp;&nbsp;
+P=>{D}<BR>%%DATA%%
+P/FOLLOW_P=>{D}<BR><IMG SRC="<?imgprefix?>/dot_green.gif" WIDTH=1 VSPACE=6 HEIGHT=1><BR>%%DATA%%
+
+STANDOUTO<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT><TABLE ALIGN=CENTER CELLPADDING=8 BORDER=1 BGCOLOR=#FFFFFF BORDERCOLORLIGHT=#BBBBBB
+BORDERCOLORDARK=#777777><TR><TD VALIGN=CENTER>
+%%DATA%%
+</TD></TR></TABLE></CENTER>
+<=STANDOUTO
+
+STANDOUT<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT>
+<table cellspacing=0 cellpadding=0 border=0 bgcolor="#DDDDDD">
+ <tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr><tr>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td valign=top>
+%%DATA%%
+
+  </td>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+ </tr><tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr>
+</table>
+
+</CENTER>
+<=STANDOUT
+
+CHOICE=>{P}<DT><A HREF="%%DATA2%%"><FONT FACE="Arial,Helvetica"><B>%%DATA1%%</B></FONT></A><DD><FONT SIZE="2">%%DATA3%%</FONT>
+
+CHOICES<=
+{F}<P><DIV CLASS="choice"><TABLE WIDTH="100%" CELLPADDING="2" CELLSPACING="5">
+<TR>
+<TD VALIGN=TOP WIDTH="80%">
+<DL>
+%%ITEMS%%
+</DL>
+</TD>
+<TD VALIGN=TOP WIDTH="80%">
+<DL>
+%%ITEMSB%%
+</DL>
+</TD>
+</TR>
+</TABLE></DIV>
+<=CHOICES
+
+EMCOLOR=>{S}#333333
+HOTCOLOR=>{S}#ff0000
+EMCOLORLITE=>{S}#FFFFFF
+screenedbarcolor=>{S}#d0d0d0
+
+#####################################
+##########Main Page##################
+#####################################
+
+PAGE<=
+{F}<!DOCTYPE html>
+<HTML>
+<HEAD>
+<?LOAD_PAGE_INFO?>
+<meta http-equiv="Content-Language" content="en-us">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+
+<STYLE TYPE="text/css">
+<!--
+  BODY { scrollbar-face-color: #878787;
+         scrollbar-highlight-color: #d9d9d9;
+         scrollbar-3dlight-color: #000000;
+         scrollbar-darkshadow-color:#000000;
+         scrollbar-shadow-color: #000000;
+         scrollbar-arrow-color: #000000;
+         scrollbar-track-color: #d9d9d9; }
+
+  body, table, td, tr { font-family: Arial; font-size: 10pt; color: #000000; }
+  font.symbol { font-family: Arial; font-size: 10pt; color: #787878; font-weight: bold; }
+  font.head { font-family: Arial; font-size: 10pt; color: #676767; font-weight: bold; }
+  font.para { font-family: Arial; font-size: 8pt; color: #000000; font-weight: none; }
+  font.footer { font-family: Arial; font-size: 10pt; color: #000000; font-weight: bold; }
+  table.update { border: 1px solid #9a9a9a; width: 100%; }
+  td.head {background-color: #9a9a9a; }
+
+  A:link { color: #8C8D8C; text-decoration: none; font-weight: none; cursor: default; }
+  A:visited { color: #8C8D8C;text-decoration: none; font-weight: none; cursor: default; }
+  A:hover { color: #ffffff; text-decoration: underline; font-weight: none; cursor: crosshair; }
+  A:active { color: #ffffff; text-decoration: line-through; font-weight: none; cursor: default; }
+-->
+</style>
+%%HEAD%%
+<?_code LJ::res_includes() _code?>
+</head>
+
+<body leftmargin="1" topmargin="0" bottommargin="30" marginwidth="0" marginheight="0" bgcolor="#D9D9D9"  %%bodyopts%%>
+<?_code LJ::MasterAccount->strip_frame_html(LJ::MasterAccount::current_url()) _code?>
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td align=left>
+        <table border="0" cellpadding="0" cellspacing="0" width="700">
+        <tr><td align=left height="1"></td>
+        </tr></table>
+</td>
+</tr>
+<tr>
+<td align=right width='100%' bgcolor="#9a9a9a">
+
+        <table border=0 cellpadding=0 cellspacing=0 width='100%'>
+                <tr><td bgcolor="#ffffff">
+                        <table border=0 cellpadding=0 cellspacing=0>
+                                <tr><td height=1></td></tr>
+                        </table></td></tr>
+        </table>
+        <table border=0 cellpadding=0 cellspacing=0 width='100%'>
+        <tr><td>
+        <table border=0 cellpadding=0 cellspacing=0><tr><td height=1></td></tr></table></td></tr></table>
+
+        <table border=0 cellpadding=0 cellspacing=0>
+        <tr><td width=1></td>
+                <td>
+<?_code
+         my $remote = LJ::get_remote();
+         my $remuser;
+         if ($remote->{'user'}){
+          $remuser = $remote->{'user'};
+          $remuser = $remote->{'user'};
+         }
+         my $uri = BML::get_uri();
+         if ($remuser) {
+          $ret .= '<p style="font-size:12px"><?_ml anime.loggedin _ml?></b>&nbsp;';
+          $ret .= '<?ljuser ';
+          $ret .= $remuser;
+          $ret .= ' ljuser?>';
+          $ret .= '</p>';
+         } else {
+          $ret .= "<form action=\"$LJ::SITEROOT/login.bml\" method='post'>";
+          $ret .= "<input type='hidden' name='mode' value='login'><b>Patient Name</b>:&nbsp;";
+          $ret .= "<input type='hidden' name='ref' value='$LJ::SITEROOT$uri'>\n";
+          $ret .= '<input type="text" name="user" size="10" class="login">&nbsp;&nbsp;<b>Key</b>:&nbsp;';
+          $ret .= '<input type="password" name="password" size="10" class="login">&nbsp;&nbsp;';
+          $ret .= '<input type=image src="<?imgprefix?>/insane/login_but.gif" width="48" border="0">&nbsp;';
+          $ret .= '</form>';
+        }
+           return $ret;
+          _code?>
+                </td>
+        </tr></table>
+
+        <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+        <table border=0 cellpadding=0 cellspacing=0><tr><td height=1></td></tr></table></td></tr></table>
+        <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td bgcolor="#ffffff">
+        <table border=0 cellpadding=0 cellspacing=0><tr><td height=1></td></tr></table></td></tr></table>
+</td>
+</tr>
+
+<tr>
+<td align=left>
+        <table border="0" cellpadding="0" cellspacing="0">
+        <tr>
+                <!-- LEFT Column -->
+                <td align=left valign=top bgcolor=d9d9d9 height='100%' width=160>
+                        <table border="0" cellpadding="0" cellspacing="0" width=160>
+                        <!--
+                        <tr><td>
+                                        <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td bgcolor=white>
+                                        <table border=0 cellpadding=0 cellspacing=0><tr><td height=1></td></tr></table></td></tr></table>
+                                </td>
+                        </tr>
+                        -->
+                        <tr><td bgcolor=#d9d9d9 valign=top>
+
+                                <table border="0" cellpadding="0" cellspacing="0" width=160>
+                                <tr><td width=3></td>
+                                <td width='172' valign=top>
+
+                                <!-- Content Start -->
+                                <IMG src="<?imgprefix?>/etteluap/anime2/anime01.gif"><br><IMG src="<?imgprefix?>/etteluap/anime2/anime02.gif"><br>
+
+                                <?_code
+                                 my $remote = LJ::get_remote();
+                                 my $remuser;
+                                 my $ret;
+                                 if ($remote->{'user'}){
+                                  $remuser =$remote->{'user'};
+                                  $ret .= "<table border=0 cellpadding=0 cellspacing=0 width='100%' bgcolor=white><tr><td>\n";
+                                  $ret .= "<table border=0 cellpadding=0 cellspacing=0><tr><td height=1></td></tr></table></td></tr></table>\n";
+                                  $ret .= "<table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>\n";
+                                  $ret .= "<table border=0 cellpadding=0 cellspacing=0><tr><td height=8></td></tr></table></td></tr></table>\n";
+                                  $ret .= "<IMG src=\"<?imgprefix?>/etteluap/anime2/button.gif\"> <b><?_ml anime.greeting _ml?> <?ljuser $remuser ljuser?></b><br>\n";
+                                  $ret .= "<table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>\n";
+                                  $ret .= "<table border=0 cellpadding=0 cellspacing=0><tr><td height=2></td></tr></table></td></tr></table>\n";
+                                  $ret .= "<table border=0 cellpadding=0 cellspacing=0 width=170>\n";
+                                  $ret .= "<tr><td width=1></td>\n";
+                                  $ret .= "&nbsp; &nbsp; <font class=\"symbol\">-</font> <a href=\"/users/$remuser\"><?_ml anime.link.recent _ml?></a>\n";
+                                 } else {
+                                  $ret .= "<a href=\"$LJ::SITEROOT/login.bml\" class=nav><?_ml anime.link.login _ml?><br><br></a>";
+                                  $ret .= LJ::MasterAccount->nav_link_html(class => "nav", after => "<br><br>");
+                                 }
+                                 return $ret;
+                                _code?>
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%' bgcolor=white><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=1></td></tr></table></td></tr></table>
+
+
+
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=8></td></tr></table></td></tr></table>
+
+                                <IMG src="<?imgprefix?>/etteluap/anime2/button.gif"> <b>Home</b><br>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=2></td></tr></table></td></tr></table>
+
+        <table border=0 cellpadding=0 cellspacing=0 width=170>
+        <tr><td width=1></td>
+
+&nbsp; &nbsp; <font class="symbol"></font> <a href="">Create Journal</a><br>
+&nbsp; &nbsp; <font class="symbol">-</font> <a href="">Update Journal</a>
+
+                                </td><td width=1></td></tr></table>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=8></td></tr></table></td></tr></table>
+
+                                <!-- Line -->
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%' bgcolor="#ffffff"><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=1></td></tr></table></td></tr></table>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=8></td></tr></table></td></tr></table>
+
+                                <IMG src="<?imgprefix?>/etteluap/anime2/button.gif"> <b>Insane Journal</b><br>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=2></td></tr></table></td></tr></table>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width=170>
+                                <tr><td width=1></td>
+
+&nbsp; &nbsp; <font class="symbol">-</font> <a href="">Invite a Friend</a><br>
+&nbsp; &nbsp; <font class="symbol">-</font> <a href="">Asylums</a><br>
+&nbsp; &nbsp; <font class="symbol">-</font> <a href="">Journal Feeds</a><br>
+&nbsp; &nbsp; <font class="symbol">-</font> <a href="">Paid Accounts</a>
+
+                                </td><td width=1></td></tr></table>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=8></td></tr></table></td></tr></table>
+
+
+                                <!-- Line -->
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%' bgcolor="#ffffff"><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=1></td></tr></table></td></tr></table>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=8></td></tr></table></td></tr></table>
+
+                                <IMG src="<?imgprefix?>/etteluap/anime2/button.gif"> <b>Customize</b><br>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=2></td></tr></table></td></tr></table>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width=170>
+                                <tr><td width=1></td>
+
+&nbsp; &nbsp; <font class="symbol">-</font> <a href="">Modify Journal</a><br>
+&nbsp; &nbsp; <font class="symbol">-</font> <a href="">Create Style</a><br>
+&nbsp; &nbsp; <font class="symbol">-</font> <a href="">Edit Style</a><br>
+&nbsp; &nbsp; <font class="symbol">-</font> <a href="">S2 Style System</a>
+
+<td></td><td width=1></td></tr></table>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width=170>
+                                <tr><td width=1></td>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=8></td></tr></table></td></tr></table>
+
+                                <!-- Line -->
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%' bgcolor="#ffffff"><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=1></td></tr></table></td></tr></table>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=8></td></tr></table></td></tr></table>
+
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=2></td></tr></table></td></tr></table>
+                                <table border=0 cellpadding=0 cellspacing=0 width='100%'><tr><td>
+                                <table border=0 cellpadding=0 cellspacing=0><tr><td height=2></td></tr></table></td></tr></table>
+
+                                <!-- Content End -->
+                                </td>
+                                <td width=3></td>
+                                </tr>
+                                </table>
+
+                                </td>
+                        </tr>
+                        </table>
+                </td>
+                <!-- Middle Area -->
+                <td align=left valign=top width='*'>
+
+                <table border=0 cellpadding=0 cellspacing=0>
+                <tr><td valign=top>
+
+                        <table border=0 cellpadding=0 cellspacing=0>
+                        <tr valign=top><td>
+<img src="<?imgprefix?>/etteluap/anime2/anime03.gif"><img src="<?imgprefix?>/etteluap/anime2/anime04.gif"><br>
+                          %%BODY%%
+                        </td></tr>
+                        </table>
+
+
+                </td>
+
+
+
+        </tr>
+        </table>
+</td>
+</tr>
+<br>
+<br>
+
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td align=left>
+        <table border="0" cellpadding="0" cellspacing="0" width="700">
+        <tr><td align=left height="15"></td>
+        </tr></table>
+</td>
+</tr>
+<tr>
+<td align=center width='100%' bgcolor="#9a9a9a">
+
+        <table border=0 cellpadding=0 cellspacing=0 width='100%'>
+                <tr><td bgcolor="#ffffff">
+                        <table border=0 cellpadding=0 cellspacing=0>
+                                <tr><td height=1></td></tr>
+                        </table></td></tr>
+        </table>
+        <table border=0 cellpadding=0 cellspacing=0 width='100%'>
+        <tr><td>
+        <table border=0 cellpadding=0 cellspacing=0><tr><td height=1></td></tr></table></td></tr></table>
+
+        <table border=0 cellpadding=0 cellspacing=0>
+        <tr><td width=1 height=20></td>
+                <td><font class="footer">Please read our <a href='/legal/coppa.bml'>COPPA</a>, <a href='/legal/tos.bml'>TOS</a>, and <a href='/legal/privacy.bml'>Privacy Policies</a></td></font>
+        </tr></table>
+</td>
+<table border=0 cellpadding=0 cellspacing=0 width='100%'>
+                <tr><td bgcolor="#ffffff">
+                        <table border=0 cellpadding=0 cellspacing=0>
+                                <tr><td height=1></td></tr>
+                        </table></td></tr>
+        </table>
+</tr>
+</table>
+
+
+
+</body>
+</html>
+
+<=PAGE

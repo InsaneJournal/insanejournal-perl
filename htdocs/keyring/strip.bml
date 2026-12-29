@@ -1,0 +1,254 @@
+<?_code
+{
+    use strict;
+    use vars qw(%GET %POST);
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Switch;
+    use LJ::MasterAccount::Appearance;
+
+    my $r = eval { Apache2::RequestUtil->request };
+
+    # The height reporter below is inline, and default-src 'self' with no
+    # script-src blocks inline script -- the frame would never report a height
+    # and the parent would never expand it. A nonce allows exactly this one
+    # script rather than 'unsafe-inline', which would allow any injected one
+    # too.
+    my $nonce = LJ::rand_chars(16);
+
+    # This page exists to be framed, so it cannot use X-Frame-Options: DENY.
+    # frame-ancestors names who may do the framing instead -- our own zones and
+    # nobody else, so the switcher cannot be embedded on an unrelated site and
+    # dressed up as something it is not.
+    if ($r) {
+        my %seen;
+        my $ancestors = join " ", map { "https://*.$_ https://$_" }
+                        grep { $_ && !$seen{$_}++ } ($LJ::DOMAIN, $LJ::USER_DOMAIN);
+        $r->err_headers_out->set('Content-Security-Policy' =>
+            "frame-ancestors $ancestors; default-src 'self'; " .
+            "script-src 'nonce-$nonce'; style-src 'unsafe-inline' 'self'");
+        $r->err_headers_out->set('Cache-Control' => 'private, no-store');
+        $r->err_headers_out->set('Vary' => 'Cookie');
+        $r->err_headers_out->set('X-Content-Type-Options' => 'nosniff');
+    }
+
+    BML::set_content_type('text/html; charset=utf-8');
+    BML::finish();
+
+    # Framed, so it deliberately does not go through the site scheme: wrapping
+    # a one-line switcher in the full site chrome would defeat the point. It
+    # returns its own minimal document, the way the JSON endpoints do.
+    my $doc = sub {
+        my ($inner, $theme) = @_;
+        return "<!DOCTYPE html><html><head><meta charset='utf-8'>" .
+               "<title>Keyring</title><style>" .
+               "body{margin:0;font:12px sans-serif}" .
+               # One row, always. As loose inline content in a box one line
+               # tall the pieces wrap, and the second line renders clipped
+               # and looks broken. Flex keeps them on one line; a narrow
+               # window scrolls the strip instead of stacking it.
+               ".kr-strip{padding:.35em .6em;display:flex;align-items:center;" .
+               "gap:.5em;white-space:nowrap;overflow-x:auto}" .
+               ".kr-strip form{display:flex;align-items:center;gap:.4em;margin:0}" .
+               ".kr-sep{flex:0 0 auto}" .
+               # Underlined in the strip's own text colour rather than
+               # linked-blue: blue reads as an error on a coloured strip
+               # rather than as a link.
+               ".kr-strip a{text-decoration:underline;text-underline-offset:2px}" .
+               # a long journal name should not push everything else off the row
+               ".kr-strip select{max-width:14em;border-radius:3px;padding:.15em .25em}" .
+               ".kr-strip input[type=submit]{border-radius:3px;padding:.15em .6em;cursor:pointer}" .
+               ".kr-strip input.kr-linkish{background:none;border:0;padding:0;" .
+               "text-decoration:underline;text-underline-offset:2px;font:inherit;cursor:pointer}" .
+               ".kr-strip input.kr-linkish:hover{background:none}" .
+               # The colours are the keyring's own choice; color-scheme comes
+               # with them, so the browser draws the native parts of the menu
+               # and button to match rather than leaving them hand-painted.
+               LJ::MasterAccount::Appearance->css($theme) .
+               "</style></head><body>$inner</body></html>";
+    };
+
+    # The parent starts this frame at zero height and only grows it when told.
+    # A frame with nothing to show simply never sends this, which is what makes
+    # it invisible to someone without a keyring. The message is a number and
+    # nothing else.
+    my $tell_parent = "<script nonce=\"$nonce\">(function(){function s(){try{" .
+                      "parent.postMessage({kr:1,h:document.documentElement.scrollHeight},'*');" .
+                      "}catch(e){}}" .
+                      "if(document.readyState!=='loading')s();" .
+                      "else document.addEventListener('DOMContentLoaded',s);" .
+                      "window.addEventListener('resize',s);" .
+                      # Choosing a journal is the whole gesture on a pointer
+                      # device. On touch it cannot be: this frame is sandboxed
+                      # and navigates the top page, which needs a user
+                      # activation, and a programmatic submit out of a change
+                      # handler does not carry one on iOS -- the picker's Done
+                      # tap has already been spent dismissing the picker, so
+                      # the selection would simply do nothing.
+                      #
+                      # So touch devices get a real button to tap, which is a
+                      # genuine activation. requestSubmit() rather than
+                      # submit() because it goes through the normal submission
+                      # path instead of around it. Detected by pointer type,
+                      # not by sniffing the browser.
+                      "var u=document.getElementById('kr-user');" .
+                      "var g=document.getElementById('kr-go');" .
+                      "var coarse=window.matchMedia&&" .
+                      "window.matchMedia('(pointer: coarse)').matches;" .
+                      "if(g&&coarse){g.hidden=false;s();}" .   # re-measure: the button we
+                      # just revealed is what the parent needs room for
+                      "if(u)u.addEventListener('change',function(){" .
+                      "var f=this.form;if(!f)return;" .
+                      "if(f.requestSubmit)f.requestSubmit();else f.submit();" .
+                      # If the submit was blocked the page is still here a
+                      # moment later, so show the button rather than leaving a
+                      # selection that did nothing. Self-healing beats guessing
+                      # which engines enforce the activation rule: whoever
+                      # needs the button gets it, and only them.
+                      "setTimeout(function(){if(g&&g.hidden){g.hidden=false;s();}},600);" .
+                      "});" .
+                      "})();</script>";
+
+    return $doc->('') unless LJ::MasterAccount->enabled;
+
+    require "$ENV{LJHOME}/cgi-bin/ljlang.pl";
+    my $t = sub { LJ::Lang::ml("/keyring/strip.bml." . shift) };
+
+    my ($sess) = LJ::MasterAccount::Session->current();
+    # The framing origin is only visible HERE. A form submitted from inside the
+    # frame carries the frame's own address as Referer, so /switch.bml can
+    # never see which journal embedded it. On this request the Referer is the
+    # embedding page, so the check happens at the one moment the answer exists,
+    # and what is rendered into the form is the result.
+    my $ret = LJ::MasterAccount::Switch->validate_return($GET{ret});
+    if (defined $GET{ret} && length $GET{ret}) {
+        my $referer = $r ? $r->headers_in->{'Referer'} : undef;
+        my $origin_of = sub {
+            my $u = shift;
+            return '' unless defined $u && $u =~ m{\A(https?://[^/]+)};
+            return lc $1;
+        };
+        my $want = $origin_of->($GET{ret});
+        my $have = $origin_of->($referer);
+        # No Referer at all is not treated as a mismatch: it is the normal
+        # result of a privacy setting, and validate_return has already confined
+        # the destination to this site. A Referer that disagrees is the case
+        # worth refusing, and it falls back rather than failing.
+        $ret = LJ::MasterAccount::Switch->validate_return(undef)
+            if length $have && length $want && $have ne $want;
+    }
+
+    # Signed out of the keyring: nothing at all, and no message to the parent,
+    # so the frame stays at zero height and the page looks untouched. People
+    # without a keyring find it through the site's own navigation instead.
+    unless ($sess) {
+        return $doc->('');
+    }
+
+    my $entries = LJ::MasterAccount->switcher_entries($sess->{masterid});
+    my $remote = LJ::get_remote();
+
+    my $body = "<div class='kr-strip'>";
+
+    if (@$entries) {
+        $body .= "<form method='post' action='$LJ::MASTER_SITEROOT/keyring/switch.bml' target='_top'>";
+        $body .= LJ::html_hidden(master_auth =>
+            LJ::MasterAccount->form_auth(session => $sess,
+                                         uri => '/keyring/switch.bml'));
+        $body .= "<input type='hidden' name='ret' value='" . LJ::ehtml($ret) . "' />";
+
+        # One control that both states where you are and changes it. The
+        # selected option *is* the current journal -- or "Signed out" -- so
+        # the menu reads as a fact before it is used as a switch, and there is
+        # nothing else on the strip to keep in agreement with it.
+        #
+        # A select rather than a scripted menu: it is searchable by typing in
+        # every browser, works without JavaScript, and is the one control that
+        # already behaves well with two hundred options.
+        $body .= "<label for='kr-user'>" . LJ::ehtml($t->('current')) . "</label> ";
+        $body .= "<select name='user' id='kr-user'>";
+
+        my $cur = $remote ? $remote->user : undef;
+        my $cur_listed = 0;
+        # entries arrive pinned-first, so one transition is all that can occur
+        my $group = '';   # '', 'hot' or 'rest'
+        foreach my $e (@$entries) {
+            my $want = $e->{hot} ? 'hot' : 'rest';
+            if ($want ne $group) {
+                $body .= "</optgroup>" if $group;
+                $body .= "<optgroup label='" .
+                         LJ::ehtml($want eq 'hot' ? $t->('pinned') : $t->('all')) . "'>";
+                $group = $want;
+            }
+            my $is_cur = defined $cur && $cur eq $e->{user};
+            $cur_listed = 1 if $is_cur;
+            $body .= "<option value='" . LJ::ehtml($e->{user}) . "'" .
+                     ($is_cur ? " selected='selected'" : "") . ">" .
+                     LJ::ehtml($e->{user}) . "</option>";
+        }
+        $body .= "</optgroup>" if $group;
+
+        # Signed in to a journal that is not on this keyring: shown, because a
+        # selection that is not true would be worse than none -- but disabled,
+        # because there is nothing to switch *to*.
+        if (defined $cur && !$cur_listed) {
+            $body .= "<option value='' selected='selected' disabled='disabled'>" .
+                     LJ::ehtml($cur) . "</option>";
+        }
+
+        $body .= "<option value='" .
+                 LJ::ehtml($LJ::MasterAccount::Switch::SIGNED_OUT) . "'" .
+                 (defined $cur ? "" : " selected='selected'") . ">" .
+                 LJ::ehtml($t->('signedout')) . "</option>";
+        $body .= "</select>";
+
+        # With script on a pointer device, changing the selection submits on
+        # its own (wired in the nonced block above -- an onchange attribute
+        # would be refused by this page's own policy).
+        #
+        # The button is rendered for everyone and revealed by script only on
+        # touch, where the automatic submit is blocked; `hidden` rather than a
+        # stylesheet so it is inert for assistive technology too. The noscript
+        # copy stays for the no-JS case, where nothing reveals anything.
+        $body .= " <input type='submit' id='kr-go' hidden='hidden' value='" .
+                 LJ::ehtml($t->('btn.switch')) . "' />";
+        $body .= "<noscript> <input type='submit' value='" .
+                 LJ::ehtml($t->('btn.switch')) . "' /></noscript>";
+        $body .= "</form>";
+    } else {
+        $body .= "<a href='$LJ::MASTER_SITEROOT/keyring/link.bml' target='_top'>" .
+                 LJ::ehtml($t->('nojournals')) . "</a>";
+    }
+
+    # The signed-in journal's friends page, the same link the site's own
+    # control strip offers. It follows the menu, so it always opens the
+    # journal the menu says you are; signed out of journals, there is none.
+    if ($remote) {
+        $body .= "<span class='kr-sep'>&middot;</span>";
+        $body .= "<a href='" . LJ::ehtml($remote->journal_base . "/friends/") .
+                 "' target='_top'>" . LJ::ehtml($t->('friends')) . "</a>";
+    }
+
+    $body .= "<span class='kr-sep'>&middot;</span>";
+    $body .= "<a href='$LJ::MASTER_SITEROOT/keyring/index.bml' target='_top'>" .
+             LJ::ehtml($t->('keyring')) . "</a>";
+
+    # Out of the keyring itself, as distinct from "Signed out" in the menu,
+    # which leaves the keyring and drops only the journal. A POST behind a
+    # token like every other state change here, dressed as a link so it reads
+    # as one; it lands on the sign-out page, which says what was and was not
+    # closed.
+    $body .= "<span class='kr-sep'>&middot;</span>";
+    $body .= "<form method='post' action='$LJ::MASTER_SITEROOT/keyring/logout.bml' target='_top'>";
+    $body .= LJ::html_hidden(master_auth =>
+        LJ::MasterAccount->form_auth(session => $sess,
+                                     uri => '/keyring/logout.bml'));
+    $body .= "<input type='submit' class='kr-linkish' value='" .
+             LJ::ehtml($t->('signoutkeyring')) . "' />";
+    $body .= "</form>";
+    $body .= "</div>";
+
+    return $doc->($body . $tell_parent,
+                  LJ::MasterAccount::Appearance->theme_for($sess->{masterid}));
+}
+_code?>

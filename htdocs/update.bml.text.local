@@ -1,0 +1,190 @@
+;; -*- coding: utf-8 -*-
+.altpost|staleness=1
+.altpost=Journal to post in:
+
+.auth.poster|staleness=1
+.auth.poster=Poster:
+
+.btn.preview|staleness=1
+.btn.preview=Preview
+
+.btn.update|staleness=1
+.btn.update=Update Journal
+
+.currmusic|staleness=1
+.currmusic=Current Music:
+
+.date|staleness=1
+.date=Date:
+
+.default|staleness=1
+.default=default
+
+.defaultjournal|staleness=1
+.defaultjournal=([[user]]) -- default
+
+.draft.autosave|staleness=1
+.draft.autosave=Autosaved draft at [[time]]
+
+.draft.confirm|staleness=1
+.draft.confirm=Restore from saved draft?
+
+.draft.restored|staleness=1
+.draft.restored=Restored last saved draft
+
+.error.cantpost|staleness=1
+.error.cantpost=Sorry, you cannot post at this time.
+
+.error.cantpost.title|staleness=1
+.error.cantpost.title=Can't Post
+
+.error.disabled|staleness=1
+.error.disabled=Your account type does not permit posting.
+
+.error.disabled.title|staleness=1
+.error.disabled.title=Posting access disabled
+
+.error.login|staleness=1
+.error.login=Error logging on:
+
+.error.noentry|staleness=1
+.error.noentry=Must provide entry text.
+
+.error.nonusercantpost|staleness=1
+.error.nonusercantpost=Non-[[sitename]] users can't post, as they don't actually have journals here. You can leave comments in other journals, though.
+
+.error.nopass|staleness=1
+.error.nopass=Enter Password
+
+.error.update|staleness=1
+.error.update=Error updating journal:
+
+.event|staleness=1
+.event=Event:
+
+.full|staleness=1
+.full=Full Update Page
+
+.htmlokay.norich|staleness=1
+.htmlokay.norich=(HTML okay; by default, newlines will be auto-formatted to <tt>&lt;br&gt;</tt>)
+
+.htmlokay.rich|staleness=1
+.htmlokay.rich=(HTML okay; by default, newlines will be auto-formatted to <tt>&lt;br&gt;</tt> - or, use the <a [[opts]]>rich text</a> mode.)
+
+.htmlokay.rte_nosupport|staleness=1
+.htmlokay.rte_nosupport=(Sorry, your browser does not currently support the rich text environment.)
+
+.localtime|staleness=1
+.localtime=Local time:
+
+.loggedinas2|staleness=1
+.loggedinas2=You are currently logged in as [[user]].<br />To post as another user, <a [[aopts]]>click here</a>.
+
+.loggingin|staleness=1
+.loggingin=Logging in to server...
+
+.noneother|staleness=1
+.noneother=None, or other:
+
+.note|staleness=1
+.note=<b>Note:</b> The time/date above is from our server.  Correct them for your timezone before posting.
+
+.opt.backdate|staleness=1
+.opt.backdate=Backdate Entry:
+
+.opt.backdate.about|staleness=1
+.opt.backdate.about=won't show on friends view
+
+.opt.defpic|staleness=1
+.opt.defpic=(default)
+
+.opt.nocomments|staleness=1
+.opt.nocomments=Disallow Comments:
+
+.opt.noemail|staleness=1
+.opt.noemail=Don't email Comments:
+
+.opt.noformat|staleness=1
+.opt.noformat=Don't auto-format:
+
+.opt.spellcheck|staleness=1
+.opt.spellcheck=Spell check entry before posting
+
+.options|staleness=1
+.options=Optional Settings
+
+.other|staleness=1
+.other=Other:
+
+.password|staleness=1
+.password=Password:
+
+.preview.header|staleness=1
+.preview.header=Preview
+
+.preview.text|staleness=1
+.preview.text=This is how the entry will look when posted. Using the form below, you can edit the entry further, or you can submit it as is.
+
+.rowarn|staleness=1
+.rowarn=<b>Warning:</b> Your account is currently in [[a_open]]read-only mode[[a_close]]. Due to this maintenance you may be unable to post to your journal at this time.
+
+.security.custom|staleness=1
+.security.custom=Custom...
+
+.security.friends|staleness=1
+.security.friends=Friends
+
+.security.head|staleness=1
+.security.head=Security Level:
+
+.security.private|staleness=1
+.security.private=Private
+
+.security.public|staleness=1
+.security.public=Public
+
+.servermsg|staleness=1
+.servermsg=Also, the server has a message for you:
+
+.spellchecked|staleness=1
+.spellchecked=Your spell-checked post:
+
+.subject|staleness=1
+.subject=<b>Subject:</b> <i>(optional)</i>
+
+.success.links|staleness=1
+.success.links=Now that you've posted, you can:
+
+.success.links.edit|staleness=1
+.success.links.edit=Edit the entry
+
+.success.links.memories|staleness=1
+.success.links.memories=Add the entry to your memories
+
+.success.links.tags|staleness=1
+.success.links.tags=Edit this entry's tags
+
+.success.links.view|staleness=1
+.success.links.view=View the entry
+
+.timeformat|staleness=1
+.timeformat=24 hour time
+
+.title|staleness=1
+.title=Post to Journal
+
+.title.readonly|staleness=1
+.title.readonly=Read-only mode
+
+.update.head|staleness=1
+.update.head=Update your Journal...
+
+.update.success2|staleness=1
+.update.success2=Update successful. You can view your updated journal <a [[aopts]]>here</a>.
+
+.updating|staleness=1
+.updating=Updating journal...
+
+.username|staleness=1
+.username=Username:
+

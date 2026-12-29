@@ -1,0 +1,19 @@
+.title=Starting
+
+.error.generic.head=Please try again
+.error.generic.text=That could not be started just now. <a [[aopts]]>Go back to your keyring</a> and try again.
+
+.error.badaction.head=Nothing to do
+.error.badaction.text=That is not something the keyring can start. <a [[aopts]]>Go back to your keyring</a>.
+
+.error.method.head=Nothing to do
+.error.method.text=This step starts from your keyring. <a [[aopts]]>Go to your keyring</a>.
+
+.error.needlogin.head=Please sign in
+.error.needlogin.text=You need to <a [[aopts]]>sign in to your keyring</a> first.
+
+.error.stale.head=Please try again
+.error.stale.text=That request expired before it reached us. Go back and try again.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.

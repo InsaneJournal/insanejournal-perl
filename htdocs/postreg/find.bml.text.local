@@ -1,0 +1,37 @@
+;; -*- coding: utf-8 -*-
+.browse|staleness=1
+.browse=Browse [[sitename]]
+
+.browse.feeds|staleness=1
+.browse.feeds=Feeds
+
+.browse.feeds.desc|staleness=1
+.browse.feeds.desc=Add your favorite websites to your Friends page by subscribing to their RSS/Atom feeds.
+
+.browse.popinterests|staleness=1
+.browse.popinterests=Popular Interests
+
+.browse.popinterests.desc|staleness=1
+.browse.popinterests.desc=Explore the top listed interests on [[sitename]].
+
+.browse.schools|staleness=1
+.browse.schools=Schools
+
+.browse.schools.desc|staleness=1
+.browse.schools.desc=Find people who currently attend or used to attend your school.
+
+.home|staleness=1
+.home=Back to the [[sitename]] Homepage
+
+.intro|staleness=1
+.intro=Search for people you already know or explore all of the interesting niches on [[sitename]].
+
+.nav.editprofile|staleness=1
+.nav.editprofile=Edit Profile
+
+.nav.findfriends|staleness=1
+.nav.findfriends=Find Friends and Communities
+
+.title|staleness=1
+.title=Getting Started
+

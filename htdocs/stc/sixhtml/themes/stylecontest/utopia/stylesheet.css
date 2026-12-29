@@ -1,0 +1,376 @@
+/* 
+name: Utopia
+designer: Li'ao Wang
+designer_url: https://aery.livejournal.com
+description: A clean and fresh style promoting love and peace and freedom
+layouts: one-column, two-column-left, two-column-right, three-column
+*/
+
+body {
+background-color: #bbbbbb;
+background-image: url(images/1.jpg);
+font-family: arial;
+font-size: 10px;
+letter-spacing: 1px;
+color: #404040;
+margin: 10px;
+}
+
+a:link, a:visited, a:active {
+text-decoration: none;
+color: #FF0066;
+}
+
+a:hover {
+cursor: crosshair;
+background-color: #FFFFFF;
+-moz-border-radius: 10px;
+}
+
+img {
+border: none;
+}
+
+.layout-one-column #container {
+background-color: #FFFFFF;
+background-image: url(images/2.jpg);
+background-repeat: no-repeat;
+background-position: top center;
+width: 600px;
+position: relative;
+margin: 0 auto;
+padding-top: 120px;
+padding-bottom: 10px;
+}
+
+.layout-three-column #container {
+background-color: #FFFFFF;
+background-image: url(images/2.jpg);
+background-repeat: no-repeat;
+background-position: top center;
+width: 800px;
+position: relative;
+margin: 0 auto;
+padding-top: 120px;
+padding-bottom: 10px;
+}
+
+.layout-two-column-left #container {
+background-color: #FFFFFF;
+background-image: url(images/2.jpg);
+background-repeat: no-repeat;
+background-position: top center;
+width: 700px;
+position: relative;
+margin: 0 auto;
+padding-top: 120px;
+padding-bottom: 10px;
+}
+
+.layout-two-column-right #container {
+background-color: #FFFFFF;
+background-image: url(images/2.jpg);
+background-repeat: no-repeat;
+background-position: top center;
+width: 700px;
+position: relative;
+margin: 0 auto;
+padding-top: 120px;
+padding-bottom: 10px;
+}
+
+#banner a:link, #banner a:visited, #banner a:active {
+color: #bbbbbb;
+}
+
+#banner a:hover {
+color: #bbbbbb;
+}
+
+#banner-header {
+font-family: century gothic;
+font-size: 36px;
+font-weight: bold;
+color: #E6E6E6;
+text-align: center;
+text-transform: lowercase;
+}
+
+#banner-description {
+font-family: century gothic;
+font-size: 10px;
+color: #bbbbbb;
+text-transform: lowercase;
+text-align: center;
+position: relative;
+margin: 0 auto;
+border-top: 1px dotted #bbbbbb;
+border-bottom: 1px dotted #bbbbbb;
+}
+
+.layout-one-column #pagebody {
+width: 500px;
+position: relative;
+margin: 0 auto;
+margin-top: 20px;
+}
+
+.layout-three-column #pagebody {
+width: 780px;
+position: relative;
+margin: 0 auto;
+margin-top: 20px;
+}
+
+.layout-three-column #alpha {
+width: 180px;
+float: left;
+}
+
+.layout-three-column #beta {
+width: 370px;
+position: relative;
+margin: 0 auto;
+}
+
+.layout-three-column #gamma {
+width: 180px;
+float: right;
+}
+
+.layout-two-column-left #pagebody {
+width: 680px;
+position: relative;
+margin: 0 auto;
+margin-top: 20px;
+}
+
+.layout-two-column-left #alpha {
+width: 200px;
+float: left;
+}
+
+.layout-two-column-left #beta {
+width: 450px;
+}
+
+.layout-two-column-right #pagebody {
+width: 680px;
+position: relative;
+margin: 0 auto;
+margin-top: 20px;
+}
+
+.layout-two-column-right #alpha {
+width: 450px;
+float: left;
+}
+
+.layout-two-column-right #beta {
+width: 200px;
+float: right;
+}
+
+.content-nav {
+font-family: century gothic;
+font-size: 10px;
+text-transform: lowercase;
+text-align: center;
+position: relative;
+margin: 0px;
+padding: 0px;
+margin-bottom: 30px;
+color: #bbbbbb;
+}
+
+.content-nav a:link, .content-nav a:visited, .content-nav a:active {
+border-bottom: 3px solid #e6e6e6;
+color: #bbbbbb;
+}
+
+.content-nav a:hover {
+color: #bbbbbb;
+border-bottom: 3px solid #FF0066;
+-moz-border-radius: 0px;
+}
+
+.date-header {
+font-size: 10px;
+text-transform: uppercase;
+font-weight: normal;
+border-left: 3px solid #e6e6e6;
+padding-left: 5px;
+}
+
+.entry-header {
+background-image: url(images/5.jpg);
+background-repeat: no-repeat;
+background-position: center left;
+color: #FFFFFF;
+font-size: 10px;
+font-weight: normal;
+text-transform: uppercase;
+background-color: #bbbbbb;
+letter-spacing: 0px;
+padding: 5px 5px 5px 20px;
+}
+
+.entry {
+background-color: #E6E6E6;
+padding: 10px 10px 0px 10px;
+margin-bottom: 20px;
+-moz-border-radius: 10px;
+}
+
+.entry-body img {
+padding: 5px;
+background-color: #FFFFFF;
+}
+
+.entry-footer {
+color: #bbbbbb;
+font-weight: normal;
+text-align: right;
+padding-right: 5px;
+border-right: 1px dotted #bbbbbb;
+margin-top: 20px;
+}
+
+.post-footers {
+display: block;
+}
+
+.entry-header a:link, .entry-header a:active, .entry-header a:visited, .entry-header a:hover {
+color: #bbbbbb;
+background: transparent;
+}
+
+.entry-footer a:link, .entry-footer a:active, .entry-footer a:visited, .entry-footer a:hover {
+color: #bbbbbb;
+text-transform: lowercase;
+background: transparent;
+}
+
+.trackbacks, .comments {
+border: 1px solid #bbbbbb;
+padding: 10px 10px 10px 10px;
+margin-bottom: 40px;
+-moz-border-radius: 10px;
+color: #bbbbbb;
+}
+
+.trackbacks-header, .comments-header, .comments-open-header {
+background-image: url(images/5.jpg);
+background-repeat: no-repeat;
+background-position: center left;
+color: #FFFFFF;
+font-size: 10px;
+font-weight: normal;
+text-transform: uppercase;
+background-color: #bbbbbb;
+letter-spacing: 0px;
+padding: 5px 5px 5px 20px;
+}
+
+.trackbacks a:hover, .comments a:hover {
+background-color: #e6e6e6;
+}
+
+.trackback-footer {
+text-align: right;
+padding-right: 5px;
+border-right: 1px dotted #bbbbbb;
+}
+
+.trackback-content {
+padding-left: 5px;
+border-left: 1px dotted #404040;
+color: #404040;
+}
+
+.comment-content {
+margin-left: 10px;
+padding-left: 5px;
+border-left: 1px dotted #404040;
+color: #404040;
+}
+
+.comment-footer {
+text-align: right;
+border-right: 1px dotted #c6c6c6;
+padding-right: 5px;
+}
+
+input, textarea {
+border: none;
+background-color: #e6e6e6;
+color: #404040;
+font-family: arial;
+font-size: 10px;
+letter-spacing: 1px;
+}
+
+.module-header {
+font-size: 10px;
+text-transform: uppercase;
+font-weight: normal;
+border-left: 3px solid #e6e6e6;
+padding-left: 5px;
+}
+
+.module-header a:link, .module-header a:visited, .module-header a:active, module-header a:hover {
+color: #404040;
+}
+
+input#search {
+margin-bottom: 5px;
+display: block;
+}
+
+div.module-categories ul.module-list li.module-list-item {
+padding-left: 5px;
+font-weight: bold;
+border-bottom: 1px dotted #bbbbbb;
+line-height: 20px;
+margin: 0px;
+}
+
+div.module-categories ul.module-list li.module-list-item:hover {
+background-color: #e6e6e6;
+}
+
+div.module-categories ul.module-list li.module-list-item ul.module-list li.module-list-item {
+font-weight: normal;
+margin-left: 25px;
+border: none;
+line-height: auto;
+list-style: circle;
+}
+
+div.module-categories ul.module-list li.module-list-item ul.module-list li.module-list-item:hover {
+background-color: #bbbbbb;
+}
+
+.module-content {
+border-left: 1px dotted #bbbbbb;
+}
+
+div.module-search div.module-content, div.module-syndicate div.module-content, div.module-powered div.module-content {
+padding-left: 5px;
+}
+
+div.module-archives li.module-list-item {
+border-bottom: 1px dotted #bbbbbb;
+line-height: 20px;
+margin: 0px;
+padding-left: 5px;
+}
+
+div.module-archives li.module-list-item:hover {
+background-color: #e6e6e6;
+-moz-border-radius: 0px;
+}
+
+.module-list-item a:hover {
+background: transparent;
+}

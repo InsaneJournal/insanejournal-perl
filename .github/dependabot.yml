@@ -1,0 +1,17 @@
+# Dependabot can't read Perl dependencies, so it watches the base images
+# (ubuntu, mariadb, memcached) and the GitHub Actions in use. Perl modules
+# come from Ubuntu packages and are updated by rebuilding the image.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /docker
+    schedule:
+      interval: monthly
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

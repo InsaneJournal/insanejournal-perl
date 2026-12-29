@@ -1,0 +1,224 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::Link;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+    my $acct = LJ::MasterAccount->load($sess->{masterid}) or return;
+    my $mid = $acct->{masterid};
+
+    my $home = "$LJ::MASTER_SITEROOT/keyring/index.bml";
+    my @errors;
+
+    my $sent = sub {
+        my $user = shift;
+        $body .= "<?h1 $ML{'.sent.head'} h1?>";
+        $body .= "<?p " . BML::ml('.sent.text', { user => LJ::ehtml($user) }) . " p?>";
+        $body .= "<?p $ML{'.sent.where'} p?>";
+        $body .= "<?p " . BML::ml('.sent.back', { aopts => "href='$home'" }) . " p?>";
+        return;
+    };
+
+    my $action = $POST{action} || '';
+
+    # The implications screen for the no-email-round-trip path. Rendered on its
+    # own, before anything is written, because the point of it is that the
+    # holder reads it. Where the keyring has a password it also re-asks for it;
+    # a provider-only keyring has none, so it falls back to an explicit
+    # acknowledgement instead of locking that holder out.
+    my $render_instant_confirm = sub {
+        my ($u, $err, $sent) = @_;
+        $body .= "<?h1 " . BML::ml('.instant.head', { user => LJ::ehtml($u->user) }) . " h1?>";
+        $body .= "<?p $ML{'.instant.explain'} p?>";
+        $body .= "<?warningbar $ML{'.instant.recovery'} warningbar?>";
+        $body .= "<?errorbar $err errorbar?>" if $err;
+
+        $body .= "<form method='post' action='link.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(action => 'instant_do', user => $u->user);
+
+        # Re-prove intent the same way everywhere, through the shared step-up
+        # field: a passkey, a second-factor code, the keyring password, or a
+        # fresh provider sign-in, whichever the keyring has. The
+        # acknowledgement checkbox is for a keyring that has nothing to prove
+        # with.
+        my $method = LJ::MasterAccount->stepup_method($mid);
+        if ($method ne 'none') {
+            $body .= LJ::MasterAccount->stepup_field_html($mid, \%ML, $sent);
+        } else {
+            $body .= "<p>" . LJ::html_check({ name => 'understand', id => 'understand',
+                                              value => 1, selected => 0 });
+            $body .= " <label for='understand'>$ML{'.instant.understand.label'}</label></p>";
+        }
+
+        $body .= "<input type='submit' value='$ML{'.instant.btn'}' /> ";
+        $body .= "<a href='$home'>$ML{'.instant.cancel'}</a>";
+        $body .= "</form>";
+        return;
+    };
+
+    if (LJ::did_post()) {
+        push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+
+        my $user = LJ::canonical_username($POST{user});
+        push @errors, $ML{'.error.noname'} unless length $user;
+
+        my $u = length $user ? LJ::load_user($user) : undef;
+
+        # Show the confirmation screen; write nothing yet.
+        if ($action eq 'instant_confirm' && !@errors) {
+            my ($ok) = $u ? LJ::MasterAccount::Link->instant_eligible($mid, $u) : (0);
+            return $render_instant_confirm->($u) if $ok;
+            # No longer eligible -- fall through to the round-trip offer.
+            push @errors, $ML{'.error.cannot'};
+        }
+
+        # Perform the instant link, after re-auth or acknowledgement.
+        elsif ($action eq 'instant_do' && !@errors) {
+            my ($ok) = $u ? LJ::MasterAccount::Link->instant_eligible($mid, $u) : (0);
+            my $method = LJ::MasterAccount->stepup_method($mid);
+
+            # "Email me a code" was pressed: send it and show the form again
+            # rather than treating the empty code as a wrong one.
+            if ($ok && (my $sent = LJ::MasterAccount->stepup_send_requested($mid, \%POST))) {
+                return $render_instant_confirm->($u, undef, $sent);
+            }
+
+            unless ($ok) {
+                push @errors, $ML{'.error.cannot'};
+            }
+            elsif ($method eq 'none' && !$POST{understand}) {
+                return $render_instant_confirm->($u, $ML{'.instant.mustagree'});
+            }
+            elsif ($method ne 'none'
+                   && !LJ::MasterAccount->stepup_verify($mid,
+                          code => LJ::trim($POST{stepup_code}), password => $POST{kpw},
+                          sessid => $sess->{sessid})) {
+                return $render_instant_confirm->($u,
+                    $method eq 'code' ? $ML{'.instant.badcode'} : $ML{'.instant.badpassword'});
+            }
+            else {
+                my ($done, $why) = LJ::MasterAccount::Link->link_instant($mid, $u);
+                if ($done) {
+                    $body .= "<?h1 " . BML::ml('.instant.done.head',
+                                 { user => LJ::ehtml($u->user) }) . " h1?>";
+                    $body .= "<?p $ML{'.instant.done.text'} p?>";
+                    $body .= "<?p " . BML::ml('.sent.back', { aopts => "href='$home'" }) . " p?>";
+                    return;
+                }
+                push @errors, $ML{".error.$why"} || $ML{'.error.cannot'};
+            }
+        }
+
+        # The round-trip: an unknown username and an unlinkable journal give
+        # the same answer, so this form cannot be used to test which usernames
+        # exist.
+        elsif (!@errors) {
+            my ($may, $why) = $u
+                ? LJ::MasterAccount::Link->initiate($mid, $u, $POST{jpassword})
+                : (0, 'cannot');
+            return $sent->($user) if $may;
+
+            # A second press of the button, or a resubmitted form, lands just
+            # after the first request was made. The first one worked, so the
+            # page should say what it did rather than report an error.
+            if ($why eq 'minepending') {
+                my $since = LJ::MasterAccount::Link->pending_since($mid, $u);
+                return $sent->($user) if $since && time() - $since < 120;
+            }
+            push @errors, $ML{".error.$why"} || $ML{'.error.cannot'};
+        }
+    }
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?p $ML{'.intro'} p?>";
+
+    unless ($acct->{email_status} eq 'A') {
+        $body .= "<?warningbar $ML{'.warn.unverified'} warningbar?>";
+    }
+
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+
+    # Journals already on the keyring's own address. The holder controls that
+    # mailbox, so this is offering them their own accounts rather than
+    # disclosing a stranger's.
+    my $cands = LJ::MasterAccount::Link->candidates_for($mid);
+    if (@$cands) {
+        $body .= "<?h2 $ML{'.candidates.head'} h2?>";
+        $body .= "<?p $ML{'.candidates.intro'} p?>";
+        $body .= "<ul class='kr-candidates'>";
+        foreach my $c (@$cands) {
+            $body .= "<li>" . LJ::ehtml($c->{user}) . " ";
+            if ($c->{blocked}) {
+                # Held back by the recent-email-change guard: say when it
+                # frees up rather than offering a button that will refuse.
+                $body .= "<span class='kr-hint'>" . BML::ml('.candidates.recentemail',
+                             { date => LJ::mysql_time($c->{until}) }) . "</span>";
+            }
+            elsif ($c->{instant}) {
+                $body .= "<form method='post' action='link.bml' style='display:inline'>";
+                $body .= LJ::form_auth();
+                $body .= LJ::html_hidden(user => $c->{user}, action => 'instant_confirm');
+                $body .= "<input type='submit' value='$ML{'.candidates.addnow'}' />";
+                $body .= " <span class='kr-hint'>$ML{'.candidates.instantnote'}</span></form>";
+            }
+            else {
+                # The round-trip needs the journal's password, which the
+                # by-name form below collects; this fills its name in.
+                $body .= "<form method='get' action='link.bml#byname' style='display:inline'>";
+                $body .= LJ::html_hidden(user => $c->{user});
+                $body .= "<input type='submit' value='$ML{'.candidates.add'}' />";
+                $body .= " <span class='kr-hint'>$ML{'.candidates.roundtripnote'}</span></form>";
+            }
+            $body .= "</li>";
+        }
+        $body .= "</ul>";
+    }
+
+    $body .= "<a name='byname'></a><?h2 $ML{'.byname.head'} h2?>";
+    # This form collects a JOURNAL's password on the KEYRING's origin, which
+    # is the one place a browser's credential heuristics get it wrong: a
+    # username field followed by a password field on an origin that holds a
+    # passkey looks exactly like a keyring sign-in form, so Safari offers the
+    # keyring's passkey and every password manager offers the keyring's
+    # password -- for a field that wants neither. Everything below exists to
+    # stop the form matching that pattern: autocomplete off on the form, no
+    # field named like a login field, and password-manager opt-outs.
+    $body .= "<form method='post' action='link.bml' autocomplete='off'>";
+    $body .= LJ::form_auth();
+    $body .= LJ::html_hidden(action => 'initiate');
+    $body .= "<label for='kr-journal'>$ML{'.field.user'}</label> ";
+    $body .= "<input type='text' name='user' id='kr-journal' size='20' maxlength='25' " .
+             "autocomplete='off' autocapitalize='off' spellcheck='false' " .
+             "data-1p-ignore='true' data-lpignore='true' data-bwignore='true' " .
+             "value='" . LJ::ehtml($POST{user} // $GET{user} // '') . "' /> ";
+    # The journal's own password, asked here rather than after the email.
+    # Checked only at the far end, typing a username would be enough to hold
+    # that journal for a day and put mail in its mailbox, by anyone, with no
+    # credential at all.
+    $body .= "<label for='kr-jsecret'>$ML{'.field.jpassword'}</label> ";
+    $body .= "<input type='password' name='jpassword' id='kr-jsecret' size='20' " .
+             "autocomplete='off' data-1p-ignore='true' data-lpignore='true' " .
+             "data-bwignore='true' /> ";
+    $body .= "<input type='submit' value='$ML{'.btn.send'}' />";
+    $body .= "</form>";
+
+    $body .= "<?p $ML{'.howitworks'} p?>";
+
+    return;
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

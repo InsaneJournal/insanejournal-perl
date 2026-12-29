@@ -1,0 +1,79 @@
+# Run the site locally: web, one background worker, MariaDB and memcached.
+#
+#   cp docker/ljconfig.pl.example docker/ljconfig.pl
+#   docker compose build
+#   docker compose run --rm setup     # first time, and after upgrades
+#   docker compose up -d
+#
+# Then open http://www.ij.localhost:8080/. See docs/docker.md.
+
+x-site: &site
+  image: insanejournal-perl:local
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  environment:
+    IJ_DOMAIN: ij.localhost
+    IJ_DB_HOST: db
+    IJ_DB_NAME: livejournal
+    IJ_DB_USER: lj
+    IJ_DB_PASS: ljpass
+    IJ_MEMCACHE: memcached:11211
+    IJ_PASSWORD_PEPPER: ${IJ_PASSWORD_PEPPER:?run the .env step in docs/docker.md first}
+  volumes:
+    - ./docker/ljconfig.pl:/config/ljconfig.pl:ro
+  depends_on:
+    db:
+      condition: service_healthy
+    memcached:
+      condition: service_started
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: livejournal
+      MARIADB_USER: lj
+      MARIADB_PASSWORD: ljpass
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - ./docker/mariadb.cnf:/etc/mysql/conf.d/ij.cnf:ro
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  memcached:
+    image: memcached:1.6-alpine
+    command: ["memcached", "-m", "128"]
+
+  setup:
+    <<: *site
+    command: ["setup"]
+    profiles: ["setup"]
+    environment:
+      IJ_DOMAIN: ij.localhost
+      IJ_DB_HOST: db
+      IJ_DB_NAME: livejournal
+      IJ_DB_USER: lj
+      IJ_DB_PASS: ljpass
+      IJ_MEMCACHE: memcached:11211
+      IJ_PASSWORD_PEPPER: ${IJ_PASSWORD_PEPPER:?run the .env step in docs/docker.md first}
+      IJ_SYSTEM_PASSWORD: ${IJ_SYSTEM_PASSWORD:-}
+
+  web:
+    <<: *site
+    command: ["web"]
+    ports:
+      - "8080:80"
+
+  # One example worker. Add one service per worker you want; the names
+  # are the scripts in bin/worker/.
+  worker-send-email:
+    <<: *site
+    command: ["worker", "send-email"]
+
+volumes:
+  db-data:

@@ -1,0 +1,25 @@
+Aggravated: Annoyed, Cranky, Frustrated, Grumpy, Irritated
+Amused: Awake, Good, Optimistic, Hopeful, Pleased, Refreshed, Satisfied,
+        Rejuvenated, Content, Complacent, Full, Relieved, Touched, Okay
+Angry: Enraged, Infuriated, Irate, Pissed Off
+Bitchy: Cynical
+Confused: Curious
+Crazy: Weird
+Crushed: Depressed
+Ecstatic: Jubilant
+Energetic: Bouncy, Hyper, Excited
+Enthralled: Impressed
+Exhausted: Tired, Groggy, Sleepy
+Flirty: Mischievous, Naughty, Determined, Predatory
+Happy: Cheerful, Chipper
+Indifferent: Blah, Lazy, Exanimate, apathetic, lethargic, listless,
+             Bored, Numb, Nerdy, Dorky, Geeky, Moody, Stressed, Rushed
+Relaxed: Calm, Mellow, Peaceful, Recumbent
+Sad: Crappy, Disappointed, Discontent, Envious, Gloomy, Pessimistic,
+     Lonely, Sympathetic, Melancholy, Morose, Uncomfortable, Guilty,
+     Restless, Sore, Worried, Drained
+Scared: Anxious, Distressed, Intimidated
+Sick: Nauseated
+Silly: Ditzy, Giddy, Giggly
+Surprised: Shocked
+Thoughtful: Contemplative, Nostalgic, Creative

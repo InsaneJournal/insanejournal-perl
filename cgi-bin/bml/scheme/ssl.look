@@ -1,0 +1,153 @@
+#
+# Welcome to GENERIC.LOOK for the Insane scheme
+#
+# by....
+# 	Brad Fitzpatrick
+# 	bradfitz@bradfitz.com
+#
+# customized for InsaneJournlday by...
+#       Jason Vervlied
+#	squeaky@insanejournal.com
+#
+######################### little stuff
+
+_parent=>global.look
+AL=>{P}<I><A HREF="%%DATA1%%">%%DATA2%%</A></I> <IMG SRC="<?imgprefix?>/external_link.gif" WIDTH=16 HEIGHT=11 ALIGN=ABSMIDDLE>
+AWAYLINK=>{P}<I><A HREF="%%DATA1%%">%%DATA2%%</A></I> <IMG SRC="<?imgprefix?>/external_link.gif" WIDTH=16 HEIGHT=11 ALIGN=ABSMIDDLE>
+
+H1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#11FF11"><B>%%DATA%%</B></FONT>
+H1/FOLLOW_CHOICES=>{D}<FONT FACE="Arial,Helvetica" COLOR="#11FF11"><B>%%DATA%%</B></FONT>
+HEAD1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#11FF11"><B>%%DATA%%</B></FONT>
+
+H2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#11FF11" SIZE=-1><B>%%DATA%%</B></FONT>
+HEAD2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#11FF11" SIZE=-1><B>%%DATA%%</B></FONT>
+
+# Banner Header: search results banner, content desriptor, etc...
+BH=>{D}<P ALIGN=CENTER><FONT FACE="Arial,Helvetica" COLOR="#11FF11" SIZE=-1><B>%%DATA%%</B></FONT>
+
+GRIN=>&lt;grin&gt;
+HR=><P ALIGN="CENTER"><FONT COLOR=#0a7819>*</FONT></P>
+
+NEWLINE=>{D}<BR>&nbsp;&nbsp;&nbsp;&nbsp;
+
+STANDOUTO<=
+{D}<CENTER><FONT SIZE=1><BR></FONT><TABLE ALIGN=CENTER CELLPADDING=8 BORDER=1 BGCOLOR=#555555 BORDERCOLORLIGHT=#BBBBBB
+BORDERCOLORDARK=#777777><TR><TD VALIGN=CENTER>
+%%DATA%%
+
+</TD></TR></TABLE></CENTER>
+<=STANDOUTO
+
+STANDOUT<=
+{D}<CENTER><FONT SIZE=1><BR></FONT>
+<table cellspacing=0 cellpadding=0 border=0 bgcolor="#AAAAAA">
+ <tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?imgprefix?>/dot_green.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr><tr>
+  <td width=7>
+   <img width=7 height=1 src="<?imgprefix?>/dot_green.gif" alt=""></td>
+  <td valign=top>
+%%DATA%%
+
+  </td>
+  <td width=7>
+   <img width=7 height=1 src="<?imgprefix?>/dot_green.gif" alt=""></td>
+ </tr><tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?imgprefix?>/dot_green.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr>
+</table>
+
+</CENTER>
+<=STANDOUT
+
+EMCOLOR=>{S}#c0c0c0
+HOTCOLOR=>{S}#ff0000
+EMCOLORLITE=>{S}#e2e2e2
+screenedbarcolor=>{S}#d0d0d0
+
+######################### choices stuff
+
+CHOICE=>{P}<DT><A HREF="%%DATA2%%"><FONT FACE="Arial,Helvetica"><B>%%DATA1%%</B></FONT></A><DD><FONT SIZE="2">%%DATA3%%</FONT>
+
+CHOICES<=
+{F}<P><DIV CLASS="choice"><TABLE WIDTH="100%" CELLPADDING="2" CELLSPACING="5">
+<TR>
+<TD VALIGN=TOP WIDTH="50%">
+<DL>
+%%ITEMS%%
+</DL>
+</TD>
+<TD VALIGN=TOP WIDTH="50%">
+<DL>
+%%ITEMSB%%
+</DL>
+</TD>
+</TR>
+</TABLE></DIV>
+<=CHOICES
+
+##################################################################################
+################################### MAIN PAGE ####################################
+##################################################################################
+
+PAGE<=
+{F}<!DOCTYPE html>
+<HTML>
+<HEAD>
+<?LOAD_PAGE_INFO?>
+%%HEAD%%
+<TITLE>%%TITLE%%</TITLE>
+<?_code LJ::res_includes() _code?>
+</HEAD>
+<BODY BGCOLOR=#000000 TOPMARGIN="0" LEFTMARGIN="0" MARGINHEIGHT="0" MARGINWIDTH="0" TEXT=#0a7819 LINK=#0a7819 VLINK=#0a7819>
+<?_code LJ::MasterAccount->strip_frame_html(LJ::MasterAccount::current_url()) _code?>
+
+<TABLE WIDTH=100% BORDER=0 CELLPADDING=0 CELLSPACING=0 BGCOLOR="#000000">
+<TBODY>
+	<TR WIDTH=100%>
+		<TD VALIGN=BOTTOM ALIGN=LEFT HEIGHT=100>
+   		<TABLE BACKGROUND="" HEIGHT=95 WIDTH=100% BORDER=0>
+			<TBODY>
+      				<TR>
+        				<TD HEIGHT=75 WIDTH=330 VALIGN=TOP colspan='2'>
+						<IMG SRC="<?imgprefix?>/insane/title.gif" WIDTH=325 HEIGHT=75>
+						&nbsp;<?h2 Secure Server h2?>
+					</TD>
+						&nbsp;
+					<TD HEIGHT=75 WIDTH=475 VALIGN=BOTTOM colpan='2' align=left>
+					</TD>
+    				</TR>
+				<TR>
+					<TD valign="top" align="left" colspan='2' height='25'>
+						&nbsp;
+    					</TD>
+				</TR>
+			</TBODY>
+   		</TABLE>
+		<div align="right"></div>
+		</TD>
+	</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER=0 CELLPADDING=0 CELLSPACING=0>
+<TR VALIGN=TOP>
+
+<TD WIDTH=100%>
+%%BODY%%
+
+</TD>
+</TR>
+
+</TABLE>
+<!-- /table closure row -->
+
+</BODY>
+</HTML>
+<=PAGE

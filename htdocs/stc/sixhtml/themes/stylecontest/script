@@ -1,0 +1,17 @@
+for j in `ls`
+do
+	cd $j
+	for i in `egrep 'jpg|gif' *css | cut -d \( -f 2 | cut -d \) -f 1 | sed s/\'//g`
+	do
+		dir=`echo $i | cut -d / -f 1`
+		if [ ! -d $dir ]
+			then
+				 mkdir $dir
+			fi
+		cd $dir
+		wget https://l-stat.livejournal.com/sixhtml/themes/stylecontest/$j/$i
+		cd ..
+	done
+	cd..
+done
+

@@ -1,0 +1,42 @@
+<?page
+title=><?_ml .title _ml?>
+body<=
+
+<?h1 <?_ml .heading.cost _ml?> h1?>
+<?p
+    <?_code
+    return '' unless defined &LJ::Pay::item_price;
+    return BML::ml('.fee', {'fee' => '$' . LJ::Pay::item_price('rename') . ' USD'});
+    _code?>
+p?>
+
+<?h1 <?_ml .heading.details _ml?> h1?>
+<?p <?_ml .whatrename _ml?> p?>
+<?p <?_ml .does _ml?> p?>
+<?p <?_ml .option _ml?> p?>
+<?_code
+    return ($LJ::HELPURL{renaming}
+            ? "<?p " . BML::ml('.faqurl', {'aopts' => "href='$LJ::HELPURL{renaming}'"}) . "  p?>"
+            : "")
+_code?>
+
+<?h1 Available Usernames h1?>
+<?p Any username that is not currently registered, any username that you own, or any username that has been purged is available for rename. If you would like to see a list of expunged usernames <a href=/purged_usernames.bml>click here</a>. p?>
+<?h1 <?_ml .heading.how _ml?> h1?>
+<?p <?_ml .redeem _ml?> p?>
+<?p <?_ml .reserve _ml?> p?>
+
+<?choices
+items<=
+<?choice <?_ml .options.buy _ml?>|/pay/?item=rename|<?_ml .options.buy.desc _ml?> choice?>
+<=items
+itemsb<=
+<?choice <?_ml .options.use _ml?>|use.bml|<?_ml .options.use.desc _ml?> choice?>
+<?choice Manage rename links|manage.bml|See which old usernames forward to one of your accounts, and permanently break a forward. choice?>
+<=itemsb
+choices?>
+
+
+<=body
+page?>
+

@@ -1,0 +1,321 @@
+/* Dark color mode. Palette per base scheme, then the dark-only rules
+ * for parts of the site that hard-code light colors outside the scheme
+ * sheets (stc/ files, bgcolor attributes, inline red error text).
+ * Structure and token meanings: colormode.css. */
+
+:root { color-scheme: dark; }
+
+/* Dramatic: keeps the orange-and-gold identity on a warm near-black. */
+html[data-ij-scheme="dramatic"] {
+    --cm-bg:              #1c1917;
+    --cm-fg:              #ede6dc;
+    --cm-fg-muted:        #c4baad;
+    --cm-link:            #f2a65a;
+    --cm-link-visited:    #f08a7e;
+    --cm-link-hover:      #ffffff;
+    --cm-error:           #ff8a80;
+    --cm-title-fg:        #f2a65a;
+    --cm-header-band:     #1c1917;
+    --cm-bar-bg:          #2e2416;
+    --cm-bar-fg:          #ffd98a;
+    --cm-bar-hover-bg:    #ffd98a;
+    --cm-bar-hover-fg:    #1c1917;
+    --cm-chrome-bg:       #6a330c;
+    --cm-chrome-fg:       #ffe9cf;
+    --cm-chrome-head-fg:  #ffe9cf;
+    --cm-chrome-hover-bg: #f2a65a;
+    --cm-chrome-hover-fg: #1c1917;
+    --cm-surface:         #26211c;
+    --cm-surface-alt:     #2b2520;
+    --cm-accent-bg:       #3a2e1c;
+    --cm-accent-fg:       #ffe2a8;
+    --cm-accent-line:     #d4702a;
+    --cm-on-accent-line:  #1c1917;
+    --cm-border:          #4a433b;
+    --cm-border-strong:   #7a7064;
+    --cm-th-bg:           #0e0c0b;
+    --cm-th-fg:           #f5efe6;
+    --cm-ok-bg:           #1d3323;
+    --cm-warn-bg:         #37321a;
+    --cm-bad-bg:          #3d2020;
+    --cm-picked-bg:       #232641;
+    --cm-portal-row1:     #22303a;
+    --cm-portal-row2:     #1d2730;
+    --cm-portal-row-hover:#2f4a63;
+    --cm-input-bg:        #26211c;
+    --cm-input-fg:        #ede6dc;
+    --cm-input-border:    #7a7064;
+
+    --ups-accent:        #d4702a;
+    --ups-accent-dark:   #f2a65a;
+    --ups-accent-fg:     #1c1917;
+    --ups-bg-toolbar:    #2b2520;
+    --ups-bg-pagination: #2e2416;
+    --ups-bg-status:     #26211c;
+    --ups-bg-grid:       #1c1917;
+    --ups-bg-cell:       #26211c;
+    --ups-bg-cell-hover: #3a2e1c;
+    --ups-bg-thumb:      #141210;
+    --ups-border:        #4a433b;
+    --ups-border-strong: #7a7064;
+    --ups-text:          #ede6dc;
+    --ups-text-muted:    #c4baad;
+}
+
+/* Monodramatic: neutral greys, light text. */
+html[data-ij-scheme="monodramatic"] {
+    --cm-bg:              #161616;
+    --cm-fg:              #e0e0e0;
+    --cm-fg-muted:        #b5b5b5;
+    --cm-link:            #ffffff;
+    --cm-link-visited:    #a8a8a8;
+    --cm-link-hover:      #ffffff;
+    --cm-error:           #ff8a80;
+    --cm-title-fg:        #e0e0e0;
+    --cm-header-band:     #161616;
+    --cm-bar-bg:          #3a3a3a;
+    --cm-bar-fg:          #f0f0f0;
+    --cm-bar-hover-bg:    #f0f0f0;
+    --cm-bar-hover-fg:    #111111;
+    --cm-chrome-bg:       #2a2a2a;
+    --cm-chrome-fg:       #f0f0f0;
+    --cm-chrome-head-fg:  #d0d0d0;
+    --cm-chrome-hover-bg: #f0f0f0;
+    --cm-chrome-hover-fg: #111111;
+    --cm-surface:         #212121;
+    --cm-surface-alt:     #262626;
+    --cm-accent-bg:       #333333;
+    --cm-accent-fg:       #ffffff;
+    --cm-accent-line:     #8a8a8a;
+    --cm-on-accent-line:  #111111;
+    --cm-border:          #3d3d3d;
+    --cm-border-strong:   #6a6a6a;
+    --cm-th-bg:           #000000;
+    --cm-th-fg:           #f0f0f0;
+    --cm-ok-bg:           #1d3323;
+    --cm-warn-bg:         #37321a;
+    --cm-bad-bg:          #3d2020;
+    --cm-picked-bg:       #232641;
+    --cm-portal-row1:     #2a2a2a;
+    --cm-portal-row2:     #222222;
+    --cm-portal-row-hover:#3a3a3a;
+    --cm-input-bg:        #212121;
+    --cm-input-fg:        #e0e0e0;
+    --cm-input-border:    #6a6a6a;
+
+    --ups-accent:        #8a8a8a;
+    --ups-accent-dark:   #d0d0d0;
+    --ups-accent-fg:     #111111;
+    --ups-bg-toolbar:    #262626;
+    --ups-bg-pagination: #2a2a2a;
+    --ups-bg-status:     #212121;
+    --ups-bg-grid:       #161616;
+    --ups-bg-cell:       #212121;
+    --ups-bg-cell-hover: #333333;
+    --ups-bg-thumb:      #0e0e0e;
+    --ups-border:        #3d3d3d;
+    --ups-border-strong: #6a6a6a;
+    --ups-text:          #e0e0e0;
+    --ups-text-muted:    #b5b5b5;
+}
+
+/* Worksafe: the olive-and-tan palette, darkened. */
+html[data-ij-scheme="worksafe"] {
+    --cm-bg:              #1b1a15;
+    --cm-fg:              #e9e5d3;
+    --cm-fg-muted:        #c2bca2;
+    --cm-link:            #d9cf8f;
+    --cm-link-visited:    #ada67f;
+    --cm-link-hover:      #ffffff;
+    --cm-error:           #ff8a80;
+    --cm-title-fg:        #d9cf8f;
+    --cm-header-band:     #24221b;
+    --cm-bar-bg:          #34311f;
+    --cm-bar-fg:          #e9e5d3;
+    --cm-bar-hover-bg:    #a49d5e;
+    --cm-bar-hover-fg:    #111111;
+    --cm-chrome-bg:       #2c2a20;
+    --cm-chrome-fg:       #e9e5d3;
+    --cm-chrome-head-fg:  #e9e5d3;
+    --cm-chrome-hover-bg: #a49d5e;
+    --cm-chrome-hover-fg: #111111;
+    --cm-surface:         #23221b;
+    --cm-surface-alt:     #282619;
+    --cm-accent-bg:       #33301f;
+    --cm-accent-fg:       #e9e5d3;
+    --cm-accent-line:     #8f8955;
+    --cm-on-accent-line:  #111111;
+    --cm-border:          #48452f;
+    --cm-border-strong:   #6b6648;
+    --cm-th-bg:           #0f0e0b;
+    --cm-th-fg:           #f0ecdc;
+    --cm-ok-bg:           #1d3323;
+    --cm-warn-bg:         #37321a;
+    --cm-bad-bg:          #3d2020;
+    --cm-picked-bg:       #232641;
+    --cm-portal-row1:     #2c2a20;
+    --cm-portal-row2:     #23221b;
+    --cm-portal-row-hover:#3d3a26;
+    --cm-input-bg:        #23221b;
+    --cm-input-fg:        #e9e5d3;
+    --cm-input-border:    #6b6648;
+
+    --ups-accent:        #8f8955;
+    --ups-accent-dark:   #d9cf8f;
+    --ups-accent-fg:     #111111;
+    --ups-bg-toolbar:    #282619;
+    --ups-bg-pagination: #34311f;
+    --ups-bg-status:     #23221b;
+    --ups-bg-grid:       #1b1a15;
+    --ups-bg-cell:       #23221b;
+    --ups-bg-cell-hover: #33301f;
+    --ups-bg-thumb:      #12110d;
+    --ups-border:        #48452f;
+    --ups-border-strong: #6b6648;
+    --ups-text:          #e9e5d3;
+    --ups-text-muted:    #c2bca2;
+}
+
+/* ---- Dark-only rules ---- */
+
+/* tweakcopy.gif has one-bit transparency with its edge anti-aliased
+ * against white, which leaves a ragged white halo on a dark header, and
+ * its black outline vanishes there. tweakcopy-dark.png is the same
+ * drawing with the halo trimmed and a light outline. The path is
+ * relative so beta and the CDN each serve their own copy. */
+html[data-ij-scheme] #tweak-pic { background-image: url(../img/tweakcopy-dark.png); }
+
+/* Form fields. Buttons are left to the browser, which draws them dark
+ * because of color-scheme above. */
+html[data-ij-scheme] #IJ-sitepage input:not([type]),
+html[data-ij-scheme] #IJ-sitepage input[type="text"],
+html[data-ij-scheme] #IJ-sitepage input[type="password"],
+html[data-ij-scheme] #IJ-sitepage input[type="search"],
+html[data-ij-scheme] #IJ-sitepage input[type="email"],
+html[data-ij-scheme] #IJ-sitepage input[type="url"],
+html[data-ij-scheme] #IJ-sitepage input[type="number"],
+html[data-ij-scheme] #IJ-sitepage input[type="file"],
+html[data-ij-scheme] #IJ-sitepage textarea,
+html[data-ij-scheme] #IJ-sitepage select {
+    background: var(--cm-input-bg);
+    color: var(--cm-input-fg);
+    border: 1px solid var(--cm-input-border);
+}
+
+/* Legacy pages color table cells with bgcolor="..." (often <?emcolor?>)
+ * and rely on the default black text. Author CSS always beats those
+ * attributes, so this is enough to keep the text readable. */
+html[data-ij-scheme] #IJ-sitepage [bgcolor] { background-color: var(--cm-surface); }
+html[data-ij-scheme] #IJ-sitepage [bgcolor="#ffffff" i],
+html[data-ij-scheme] #IJ-sitepage [bgcolor="#fff" i],
+html[data-ij-scheme] #IJ-sitepage [bgcolor="white" i] { background-color: var(--cm-bg); }
+
+html[data-ij-scheme] #IJ-sitepage font[color="#000000" i],
+html[data-ij-scheme] #IJ-sitepage font[color="#000" i],
+html[data-ij-scheme] #IJ-sitepage font[color="black" i] { color: var(--cm-fg); }
+
+html[data-ij-scheme] #IJ-sitepage hr { border-color: var(--cm-border); }
+html[data-ij-scheme] #IJ-sitepage legend { color: var(--cm-fg); }
+
+/* stc/lj_base-app.css */
+html[data-ij-scheme] #IJ-sitepage .detail { color: var(--cm-fg-muted); }
+html[data-ij-scheme] #IJ-sitepage hr.hr { color: var(--cm-border); background-color: var(--cm-border); }
+html[data-ij-scheme] #IJ-sitepage table.alternating-rows th { background-color: var(--cm-surface-alt);
+    border-color: var(--cm-border); }
+html[data-ij-scheme] #IJ-sitepage table.alternating-rows tr.altrow1 { background-color: var(--cm-bg); }
+html[data-ij-scheme] #IJ-sitepage table.alternating-rows tr.altrow2 { background-color: var(--cm-surface); }
+html[data-ij-scheme] #IJ-sitepage .standout-background,
+html[data-ij-scheme] #IJ-sitepage div.right-sidebar { background-color: var(--cm-surface); color: var(--cm-fg); }
+html[data-ij-scheme] #IJ-sitepage .textbutton { color: var(--cm-link); }
+html[data-ij-scheme] #IJ-sitepage .more-link,
+html[data-ij-scheme] #IJ-sitepage .arrow-link { color: var(--cm-link) !important; }
+
+/* stc/lj_settings.css */
+html[data-ij-scheme] #IJ-sitepage .cat_head { background-color: var(--cm-surface-alt); }
+
+/* stc/entry.css (the Post page) */
+html[data-ij-scheme] #IJ-sitepage #lj_userpicselect { color: var(--cm-link); }
+html[data-ij-scheme] #IJ-sitepage #lj_userpicselect_img_txt { color: var(--cm-link) !important; }
+html[data-ij-scheme] #IJ-sitepage #entry ul li a,
+html[data-ij-scheme] #IJ-sitepage #draftstatus { background-color: var(--cm-bg); }
+html[data-ij-scheme] #IJ-sitepage #spellcheck-results { background-color: var(--cm-surface); }
+html[data-ij-scheme] #IJ-sitepage .medrect .ljadbadge #ad2 { background-color: var(--cm-surface); }
+
+/* stc/customize.css */
+html[data-ij-scheme] #IJ-sitepage span.propgrouptabsel a { color: var(--cm-fg); }
+
+/* stc/lj_base.css */
+html[data-ij-scheme] .Note .Inner { background: var(--cm-surface); color: var(--cm-fg); }
+html[data-ij-scheme] div.lj_ippu { background-color: var(--cm-surface); color: var(--cm-fg); }
+html[data-ij-scheme] div.lj_ippu_titlebar { background-color: var(--cm-th-bg); color: var(--cm-th-fg); }
+html[data-ij-scheme] .notice { color: var(--cm-error); }
+
+/* The Post page's three editors. HTML is the plain textarea above;
+ * rich text is TinyMCE's oxide-dark skin (blue-grey) and Markdown is
+ * EasyMDE (white), so both are brought onto the same tokens: writing
+ * area --cm-input-bg, toolbars --cm-surface-alt, borders
+ * --cm-input-border. TinyMCE's iframe content gets the same colors from
+ * rte.js, which reads these tokens at init. */
+html[data-ij-scheme] .tox.tox-tinymce { border-color: var(--cm-input-border) !important; }
+html[data-ij-scheme] .tox .tox-editor-header,
+html[data-ij-scheme] .tox .tox-menubar,
+html[data-ij-scheme] .tox .tox-toolbar,
+html[data-ij-scheme] .tox .tox-toolbar__primary,
+html[data-ij-scheme] .tox .tox-toolbar__overflow,
+html[data-ij-scheme] .tox .tox-toolbar-overlord,
+html[data-ij-scheme] .tox .tox-statusbar { background: var(--cm-surface-alt) !important;
+    border-color: var(--cm-input-border) !important; }
+html[data-ij-scheme] .tox .tox-edit-area,
+html[data-ij-scheme] .tox .tox-edit-area__iframe,
+html[data-ij-scheme] .tox .tox-sidebar-wrap { background: var(--cm-input-bg) !important; }
+html[data-ij-scheme] .tox .tox-tbtn,
+html[data-ij-scheme] .tox .tox-statusbar,
+html[data-ij-scheme] .tox .tox-statusbar a,
+html[data-ij-scheme] .tox .tox-statusbar__text-container,
+html[data-ij-scheme] .tox .tox-statusbar__wordcount { color: var(--cm-fg) !important; }
+html[data-ij-scheme] .tox .tox-tbtn svg { fill: var(--cm-fg) !important; }
+html[data-ij-scheme] .tox .tox-tbtn { background: transparent !important; }
+html[data-ij-scheme] .tox .tox-tbtn:hover,
+html[data-ij-scheme] .tox .tox-tbtn--enabled,
+html[data-ij-scheme] .tox .tox-tbtn--enabled:hover { background: var(--cm-accent-bg) !important; }
+html[data-ij-scheme] .tox .tox-dialog,
+html[data-ij-scheme] .tox .tox-dialog__header,
+html[data-ij-scheme] .tox .tox-dialog__footer,
+html[data-ij-scheme] .tox .tox-menu,
+html[data-ij-scheme] .tox .tox-collection--list,
+html[data-ij-scheme] .tox .tox-collection--grid { background: var(--cm-surface) !important;
+    color: var(--cm-fg) !important; border-color: var(--cm-input-border) !important; }
+html[data-ij-scheme] .tox .tox-textfield,
+html[data-ij-scheme] .tox .tox-textarea,
+html[data-ij-scheme] .tox .tox-listboxfield .tox-listbox--select { background: var(--cm-input-bg) !important;
+    color: var(--cm-input-fg) !important; border-color: var(--cm-input-border) !important; }
+
+html[data-ij-scheme] .EasyMDEContainer .CodeMirror,
+html[data-ij-scheme] .CodeMirror-gutter-filler,
+html[data-ij-scheme] .CodeMirror-scrollbar-filler { background: var(--cm-input-bg); color: var(--cm-input-fg);
+    border-color: var(--cm-input-border); }
+html[data-ij-scheme] .EasyMDEContainer .CodeMirror-cursor { border-left-color: var(--cm-input-fg); }
+html[data-ij-scheme] .EasyMDEContainer .CodeMirror-selected,
+html[data-ij-scheme] .EasyMDEContainer .CodeMirror-focused .CodeMirror-selected,
+html[data-ij-scheme] .EasyMDEContainer .CodeMirror-line::selection,
+html[data-ij-scheme] .EasyMDEContainer .CodeMirror-line > span::selection,
+html[data-ij-scheme] .EasyMDEContainer .CodeMirror-line > span > span::selection { background: var(--cm-accent-bg); }
+html[data-ij-scheme] .EasyMDEContainer .editor-toolbar { background: var(--cm-surface-alt);
+    border-color: var(--cm-input-border); }
+html[data-ij-scheme] .EasyMDEContainer .editor-toolbar button,
+html[data-ij-scheme] .EasyMDEContainer .editor-toolbar a { color: var(--cm-fg) !important; }
+html[data-ij-scheme] .EasyMDEContainer .editor-toolbar button:hover,
+html[data-ij-scheme] .EasyMDEContainer .editor-toolbar button.active { background: var(--cm-accent-bg);
+    border-color: var(--cm-input-border); }
+html[data-ij-scheme] .EasyMDEContainer .editor-toolbar i.separator { border-left-color: var(--cm-input-border);
+    border-right-color: var(--cm-input-border); }
+html[data-ij-scheme] .EasyMDEContainer .editor-preview,
+html[data-ij-scheme] .EasyMDEContainer .editor-preview-side { background: var(--cm-input-bg); color: var(--cm-input-fg);
+    border-color: var(--cm-input-border); }
+html[data-ij-scheme] .EasyMDEContainer .editor-statusbar { color: var(--cm-fg-muted); }
+html[data-ij-scheme] .EasyMDEContainer .cm-s-easymde .cm-link,
+html[data-ij-scheme] .EasyMDEContainer .cm-s-easymde .cm-url { color: var(--cm-link); }
+html[data-ij-scheme] .EasyMDEContainer .cm-s-easymde .cm-quote,
+html[data-ij-scheme] .EasyMDEContainer .cm-s-easymde .cm-comment,
+html[data-ij-scheme] .EasyMDEContainer .cm-s-easymde .cm-formatting { color: var(--cm-fg-muted); }
+html[data-ij-scheme] .EasyMDEContainer .cm-s-easymde .cm-tag { color: var(--cm-link-visited); }

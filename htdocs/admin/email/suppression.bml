@@ -1,0 +1,191 @@
+<?page
+title=>Email Suppression List
+body<=
+<?_code
+
+# Search/list/edit interface for the email_suppression table.
+# Privilege gate: siteadmin.
+
+use strict;
+use vars qw(%GET %POST);
+
+require "$ENV{LJHOME}/cgi-bin/ljlib.pl";
+use LJ::Mail::Suppression;
+
+my $remote = LJ::get_remote();
+return BML::redirect("$LJ::SITEROOT/login.bml?ret=1") unless $remote;
+return "<?h1 Privileged page h1?><?p This tool requires the siteadmin privilege. p?>"
+    unless LJ::check_priv($remote, "siteadmin");
+
+my $dbh = LJ::get_db_writer()
+    or return "<?h1 Database error h1?><?p Could not get DB writer handle. p?>";
+
+my $ret = "";
+
+# ---- handle POST actions (remove + manual add) ----
+if (LJ::did_post()) {
+    LJ::check_form_auth($POST{lj_form_auth})
+        or return "<?h1 Invalid form h1?><?p Form auth failed. p?>";
+
+    if ($POST{action} eq 'remove' && $POST{address}) {
+        my $ses_err;
+        my $ok = LJ::Mail::Suppression::remove_suppression(
+            $POST{address}, \$ses_err, $remote->id);
+        $ret .= $ok
+            ? "<?p Removed: <b>" . LJ::ehtml($POST{address}) . "</b>"
+              . ($ok > 1 ? " ($ok entries for the same inbox)" : "") . " p?>"
+            : "<?p Not on the list: <b>" . LJ::ehtml($POST{address}) . "</b> p?>";
+        $ret .= "<?p SES: <tt>" . LJ::ehtml($ses_err // '(not called)') . "</tt> p?>";
+    }
+    elsif ($POST{action} eq 'add' && $POST{address}) {
+        my $reason = $POST{reason} || 'manual';
+        unless ($reason =~ /^(?:bounce_permanent|bounce_transient|complaint|manual)$/) {
+            $ret .= "<?p <b>Invalid reason</b>; falling back to 'manual'. p?>";
+            $reason = 'manual';
+        }
+        my $note = "[" . $remote->user . " via admin/email] " . ($POST{notes} || '');
+        my $ok = LJ::Mail::Suppression::add_suppression(
+            $POST{address},
+            reason => $reason,
+            source => 'manual',
+            notes  => $note,
+        );
+        $ret .= $ok
+            ? "<?p Added: <b>" . LJ::ehtml($POST{address}) . "</b> ($reason) p?>"
+            : "<?p Failed to add <b>" . LJ::ehtml($POST{address}) . "</b> p?>";
+    }
+}
+
+my $auth = LJ::form_auth(1);   # raw token, embedded into hidden inputs below
+
+# ---- search form ----
+my $q_addr   = LJ::ehtml($GET{addr}    || '');
+my $q_reason = LJ::ehtml($GET{reason}  || '');
+
+$ret .= "<?h1 Email Suppression List h1?>";
+$ret .= "<?p Single source of truth for &quot;do not send to this address.&quot; "
+      . "Populated automatically by the SES feedback consumer (bounces / complaints) "
+      . "and by manual entries from staff. Both mail backends (SMTP + SES) consult "
+      . "this list before each send. At providers that support +tag addresses "
+      . "(Gmail, Outlook and others) one entry stops mail to every spelling of "
+      . "the inbox, and removing it clears them all. p?>";
+
+$ret .= "<form method='get' action='/admin/email/suppression.bml' style='margin-bottom:1em'>";
+$ret .= "<b>Address contains:</b> "
+      . "<input type='text' name='addr' value='$q_addr' size='40'> ";
+$ret .= "<b>Reason:</b> "
+      . LJ::html_select(
+          { name => 'reason', selected => $q_reason },
+          ''                  => '(any)',
+          'bounce_permanent'  => 'bounce_permanent',
+          'bounce_transient'  => 'bounce_transient',
+          'complaint'         => 'complaint',
+          'manual'            => 'manual',
+      );
+$ret .= " <input type='submit' value='Search'>";
+$ret .= "</form>";
+
+# ---- search query ----
+my @where  = ();
+my @bind   = ();
+if ($q_addr) {
+    push @where, "address LIKE ?";
+    my $like = lc($q_addr);
+    $like =~ s/[%_]/\\$&/g;        # escape SQL wildcards in user input
+    push @bind, "%$like%";
+}
+if ($q_reason) {
+    push @where, "reason = ?";
+    push @bind, $q_reason;
+}
+my $where_sql = @where ? "WHERE " . join(' AND ', @where) : "";
+
+my $rows = $dbh->selectall_arrayref(
+    "SELECT address, reason, bounce_type, source, added_at, last_seen,
+            expires_at, hits, defer_until, notes
+       FROM email_suppression
+       $where_sql
+       ORDER BY added_at DESC
+       LIMIT 200",
+    { Slice => {} },
+    @bind);
+$rows ||= [];
+
+# ---- count for header ----
+my $total = $dbh->selectrow_array("SELECT COUNT(*) FROM email_suppression");
+$ret .= "<?p <b>" . scalar(@$rows) . "</b> shown of <b>$total</b> total. p?>";
+
+# ---- table ----
+$ret .= "<table border='1' cellpadding='4' cellspacing='0' style='border-collapse:collapse;font-size:smaller'>";
+$ret .= "<tr style='background:#eee'>";
+$ret .= "<th>Address</th><th>State</th><th>Reason</th><th>Bounce type</th><th>Source</th>";
+$ret .= "<th>Added</th><th>Expires</th><th>Notes</th><th></th>";
+$ret .= "</tr>";
+
+foreach my $r (@$rows) {
+    my $expires = $r->{expires_at}
+                   ? scalar(localtime($r->{expires_at}))
+                   : '&mdash;';
+    my $added = scalar(localtime($r->{added_at}));
+    my $addr_e = LJ::ehtml($r->{address});
+    my ($state, $until) = LJ::Mail::Suppression::state_from_row($r);
+    my $state_e = $state eq 'defer'
+                   ? "deferred (bounce " . ($r->{hits} || 1)
+                     . "/" . ($LJ::TRANSIENT_ESCALATE_HITS || 5)
+                     . ($until ? ", probe " . LJ::ehtml(scalar(localtime($until))) : "")
+                     . ")"
+                 : $state eq 'drop' ? "suppressed"
+                 :                    "<i>expired</i>";
+    $ret .= "<tr>";
+    $ret .= "<td>$addr_e</td>";
+    $ret .= "<td>$state_e</td>";
+    $ret .= "<td>" . LJ::ehtml($r->{reason}) . "</td>";
+    $ret .= "<td>" . LJ::ehtml($r->{bounce_type} || '') . "</td>";
+    $ret .= "<td>" . LJ::ehtml($r->{source}) . "</td>";
+    $ret .= "<td>$added</td>";
+    $ret .= "<td>$expires</td>";
+    $ret .= "<td>" . LJ::ehtml($r->{notes} || '') . "</td>";
+    $ret .= "<td>"
+          . "<form method='post' style='display:inline'>"
+          . "<input type='hidden' name='lj_form_auth' value='$auth'>"
+          . "<input type='hidden' name='action' value='remove'>"
+          . "<input type='hidden' name='address' value='$addr_e'>"
+          . "<input type='submit' value='Remove' "
+          . "onclick=\"return confirm('Remove suppression for $addr_e?')\">"
+          . "</form>"
+          . "</td>";
+    $ret .= "</tr>";
+}
+$ret .= "</table>";
+
+if (!@$rows) {
+    $ret .= "<?p <i>No matching entries.</i> p?>";
+}
+
+# ---- manual add form ----
+$ret .= "<?h2 Add manual suppression h2?>";
+$ret .= "<form method='post'>";
+$ret .= "<input type='hidden' name='lj_form_auth' value='$auth'>";
+$ret .= "<input type='hidden' name='action' value='add'>";
+$ret .= "<table>";
+$ret .= "<tr><th align='left'>Address</th><td>"
+      . "<input type='text' name='address' size='40'></td></tr>";
+$ret .= "<tr><th align='left'>Reason</th><td>"
+      . LJ::html_select(
+          { name => 'reason' },
+          'manual'            => 'manual (default — no user.status side-effect)',
+          'bounce_permanent'  => 'bounce_permanent (will flip user.status to N for matching accounts)',
+          'bounce_transient'  => 'bounce_transient (auto-expires in 7 days)',
+          'complaint'         => 'complaint (no user.status side-effect)',
+      )
+      . "</td></tr>";
+$ret .= "<tr><th align='left'>Notes</th><td>"
+      . "<input type='text' name='notes' size='60'></td></tr>";
+$ret .= "<tr><td></td><td><input type='submit' value='Add suppression'></td></tr>";
+$ret .= "</table>";
+$ret .= "</form>";
+
+return $ret;
+_code?>
+<=body
+page?>

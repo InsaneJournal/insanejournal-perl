@@ -1,0 +1,46 @@
+;; -*- coding: utf-8 -*-
+.button.update|staleness=1
+.button.update=Update Entries
+
+.button.ya.rly|staleness=1
+.button.ya.rly=Yes, Update these Posts
+
+.calendar|staleness=1
+.calendar=Your <a [[aopts]]>journal calendar</a> provides an easy way to browse through your posts by month.
+
+.intro|staleness=1
+.intro=Change the privacy level of all posts in a certain timeframe by choosing the start and end dates. You can also specify that only posts of a certain privacy level should be changed.
+
+.matching|staleness=1
+.matching=<b>[[posts]] matching [[?posts|post has|posts have]]</b> been found.
+
+.notified|staleness=1
+.notified=The security of your entries will be updated shortly. You will be notified by email when the update is complete.
+
+.privacy|staleness=1
+.privacy=Privacy
+
+.rusure|staleness=1
+.rusure=Are you sure you want to update these entries?
+
+.timeframe|staleness=1
+.timeframe=Timeframe
+
+.timeframe.all|staleness=1
+.timeframe.all=All Dates
+
+.timeframe.range|staleness=1
+.timeframe.range=Between
+
+.timeframe.range.end|staleness=1
+.timeframe.range.end=End date
+
+.timeframe.range.start|staleness=1
+.timeframe.range.start=Start date
+
+.title|staleness=1
+.title=Edit Journal Privacy
+
+.unable|staleness=1
+.unable=Your account does not have the ability to use this feature.
+

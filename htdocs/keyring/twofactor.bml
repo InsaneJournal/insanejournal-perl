@@ -1,0 +1,297 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::TwoFactor;
+    use LJ::Auth::TOTP;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+    my $acct = LJ::MasterAccount->load($sess->{masterid}) or return;
+    my $mid  = $acct->{masterid};
+    my $home = "$LJ::MASTER_SITEROOT/keyring/security.bml";
+
+    my $enrolled = LJ::MasterAccount::TwoFactor->is_enrolled($mid);
+
+    # Sensitive changes (turning 2FA on or off, new recovery codes) re-prove the
+    # person at the keyboard, in the same act. A shared helper decides what
+    # that proof is -- a passkey, a fresh code from an enrolled factor, the
+    # password, or a fresh provider sign-in for a keyring with none -- so every
+    # sensitive action answers it the same way. A fresh code outranks the
+    # password: it proves live possession, which is the right gate on turning
+    # 2FA off.
+    my $step_up_ok = sub {
+        return LJ::MasterAccount->stepup_verify($mid,
+            code => LJ::trim($POST{stepup_code}), password => $POST{kpw},
+            sessid => $sess->{sessid});
+    };
+    # "Email me a code", pressed on any of the forms below: send it and
+    # re-render instead of performing the action the form belongs to.
+    my $stepup_sent = LJ::did_post()
+        ? LJ::MasterAccount->stepup_send_requested($mid, \%POST) : 0;
+
+    # One renderer for every way a keyring can prove itself; see
+    # LJ::MasterAccount->stepup_field_html.
+    my $step_up_field = sub {
+        return LJ::MasterAccount->stepup_field_html($mid, \%ML, $stepup_sent);
+    };
+
+    # Recovery codes are shown exactly once, here, whenever they are freshly
+    # minted -- there is no page that can show them again.
+    my $show_codes = sub {
+        my $codes = shift;
+        $body .= "<?h2 $ML{'.codes.head'} h2?>";
+        $body .= "<?p $ML{'.codes.intro'} p?>";
+        $body .= "<ul class='kr-recovery'>";
+        $body .= "<li><code>" . LJ::ehtml($_) . "</code></li>" for @$codes;
+        $body .= "</ul>";
+        $body .= "<?p " . BML::ml('.codes.back', { aopts => "href='$home'" }) . " p?>";
+        return;   # the top _code block prints its return value; keep it empty
+    };
+
+    # The confirm-the-code screen after a secret is generated. The secret is
+    # shown here and held server-side (TwoFactor->stash_enrol) until a code
+    # proves the app took it; the form carries only the code.
+    my $show_confirm = sub {
+        my ($secret, $err) = @_;
+        my $uri = LJ::Auth::TOTP->otpauth_uri(
+            issuer => $LJ::SITENAME, account => $acct->{email}, secret => $secret);
+        $body .= "<?h2 $ML{'.setup.head'} h2?>";
+        $body .= "<?p $ML{'.setup.intro'} p?>";
+
+        # The QR, rendered client-side from the otpauth URI by a library we
+        # serve ourselves from /js -- not a third party, so nothing off-site
+        # can read the secret off this page. The URI rides in a data attribute
+        # (HTML-escaped) rather than a JS string literal, so there is no
+        # hand-escaping to get wrong. If the script does not load, the secret
+        # and the tap-to-add link below still work.
+        $body .= "<div id='kr-qr' class='kr-qr' data-otpauth=\"" . LJ::ehtml($uri) . "\"></div>";
+        $body .= "<script src=\"$LJ::JSPREFIX/qrcode.min.js\"></script>";
+        $body .= "<script>(function(){var e=document.getElementById('kr-qr');" .
+                 "if(e&&window.QRCode){try{new QRCode(e,{text:e.getAttribute('data-otpauth')," .
+                 "width:180,height:180,correctLevel:QRCode.CorrectLevel.M});}catch(x){}}})();</script>";
+
+        # Grouped for legible manual entry; the otpauth link opens an app directly.
+        my $grouped = join(' ', ($secret =~ /(.{1,4})/g));
+        $body .= "<p>$ML{'.setup.secret'} <code class='kr-secret'>" .
+                 LJ::ehtml($grouped) . "</code></p>";
+        $body .= "<?p " . BML::ml('.setup.link', { uri => LJ::ehtml($uri) }) . " p?>";
+        $body .= "<?errorbar $err errorbar?>" if $err;
+        $body .= "<form method='post' action='twofactor.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(action => 'complete');
+        $body .= "<p><label for='code'>$ML{'.setup.confirm'}</label> ";
+        $body .= "<input type='text' name='code' id='code' size='10' " .
+                 "inputmode='numeric' autocomplete='one-time-code' autofocus='autofocus' /></p>";
+        $body .= "<input type='submit' value='$ML{'.setup.btn'}' /> ";
+        $body .= "<a href='twofactor.bml'>$ML{'.cancel'}</a>";
+        $body .= "</form>";
+        return;   # see above: must not return the body string
+    };
+
+    # Enabling email codes: a code is sent to the keyring address and entered
+    # here, which proves the mailbox is reachable now -- the same shape as
+    # confirming a TOTP secret.
+    my $show_email_confirm = sub {
+        my $err = shift;
+        $body .= "<?h2 $ML{'.email.setup.head'} h2?>";
+        $body .= "<?p $ML{'.email.setup.intro'} p?>";
+        $body .= "<?errorbar $err errorbar?>" if $err;
+        $body .= "<form method='post' action='twofactor.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(action => 'email_complete');
+        $body .= "<p><label for='ecode'>$ML{'.email.setup.confirm'}</label> ";
+        $body .= "<input type='text' name='ecode' id='ecode' size='10' " .
+                 "inputmode='numeric' autocomplete='one-time-code' autofocus='autofocus' /></p>";
+        $body .= "<input type='submit' value='$ML{'.email.setup.btn'}' /> ";
+        $body .= "<a href='twofactor.bml'>$ML{'.cancel'}</a>";
+        $body .= "</form>";
+        return;
+    };
+
+    my @errors;
+    my $action = $POST{action} || '';
+
+    if (LJ::did_post() && !$stepup_sent) {
+        push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+
+        if (!@errors && $action eq 'begin') {
+            if (!$step_up_ok->()) {
+                push @errors, $ML{'.error.badpassword'};
+            } else {
+                my $secret = LJ::MasterAccount::TwoFactor->begin_enrol($mid);
+                return $show_confirm->($secret)
+                    if $secret && LJ::MasterAccount::TwoFactor->stash_enrol($mid, $sess->{sessid}, $secret);
+                push @errors, $ML{'.error.generic'};
+            }
+        }
+        elsif (!@errors && $action eq 'complete') {
+            my $secret = LJ::MasterAccount::TwoFactor->stashed_enrol($mid, $sess->{sessid});
+            unless ($secret) {
+                push @errors, $ML{'.setup.error.expired'};
+            } else {
+                my ($ok, $res) = LJ::MasterAccount::TwoFactor->complete_enrol(
+                    except => $sess->{sessid},
+                    masterid => $mid, secret => $secret, code => LJ::trim($POST{code}));
+                if ($ok) {
+                    LJ::MasterAccount::TwoFactor->clear_enrol($mid, $sess->{sessid});
+                    $body .= "<?h1 $ML{'.done.enrolled.head'} h1?>";
+                    $body .= "<?p $ML{'.done.enrolled.text'} p?>";
+                    return $show_codes->($res);
+                }
+                # 'badcode' redraws the same secret so a mistyped digit is not
+                # a restart; anything else falls through to the generic error.
+                return $show_confirm->($secret, $ML{'.setup.error.badcode'})
+                    if $res eq 'badcode';
+                push @errors, $ML{'.error.generic'};
+            }
+        }
+        elsif (!@errors && $action eq 'disable') {
+            if (!$step_up_ok->()) {
+                push @errors, $ML{'.error.badpassword'};
+            } elsif (LJ::MasterAccount::TwoFactor->disable($mid, except => $sess->{sessid})) {
+                $body .= "<?h1 $ML{'.done.disabled.head'} h1?>";
+                $body .= "<?p " . BML::ml('.done.disabled.text', { aopts => "href='$home'" }) . " p?>";
+                return;
+            } else {
+                push @errors, $ML{'.error.generic'};
+            }
+        }
+        elsif (!@errors && $action eq 'regenerate') {
+            if (!$step_up_ok->()) {
+                push @errors, $ML{'.error.badpassword'};
+            } else {
+                my $codes = LJ::MasterAccount::TwoFactor->regenerate_recovery_codes($mid);
+                if ($codes && @$codes) {
+                    $body .= "<?h1 $ML{'.done.regenerated.head'} h1?>";
+                    return $show_codes->($codes);
+                }
+                push @errors, $ML{'.error.generic'};
+            }
+        }
+        elsif (!@errors && $action eq 'email_begin') {
+            if (!$step_up_ok->()) {
+                push @errors, $ML{'.error.stepupfail'};
+            } else {
+                my ($ok, $why) = LJ::MasterAccount::TwoFactor->send_email_code($mid);
+                return $show_email_confirm->() if $ok;
+                push @errors, $why && $why eq 'noemail'     ? $ML{'.email.error.noemail'}
+                            : $why && $why eq 'ratelimited' ? $ML{'.email.error.ratelimited'}
+                            :                                 $ML{'.error.generic'};
+            }
+        }
+        elsif (!@errors && $action eq 'email_complete') {
+            if (LJ::MasterAccount::TwoFactor->verify_email_code($mid, LJ::trim($POST{ecode}))) {
+                LJ::MasterAccount::TwoFactor->enable_email($mid, except => $sess->{sessid});
+                $body .= "<?h1 $ML{'.email.done.head'} h1?>";
+                $body .= "<?p " . BML::ml('.email.done.text', { aopts => "href='$home'" }) . " p?>";
+                return;
+            }
+            return $show_email_confirm->($ML{'.email.setup.error.badcode'});
+        }
+        elsif (!@errors && $action eq 'email_disable') {
+            if (!$step_up_ok->()) {
+                push @errors, $ML{'.error.stepupfail'};
+            } elsif (LJ::MasterAccount::TwoFactor->disable_email($mid, except => $sess->{sessid})) {
+                $body .= "<?h1 $ML{'.email.done.off.head'} h1?>";
+                $body .= "<?p " . BML::ml('.email.done.off.text', { aopts => "href='$home'" }) . " p?>";
+                return;
+            } else {
+                push @errors, $ML{'.error.generic'};
+            }
+        }
+        elsif (!@errors && $action eq 'forget_devices') {
+            if (!$step_up_ok->()) {
+                push @errors, $ML{'.error.stepupfail'};
+            } else {
+                LJ::MasterAccount::TwoFactor->revoke_all_devices($mid);
+                $body .= "<?h1 $ML{'.devices.done.head'} h1?>";
+                $body .= "<?p " . BML::ml('.devices.done.text', { aopts => "href='$home'" }) . " p?>";
+                return;
+            }
+        }
+        # re-read state after a change
+        $enrolled = LJ::MasterAccount::TwoFactor->is_enrolled($mid);
+    }
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+
+    if ($enrolled) {
+        my $left = LJ::MasterAccount::TwoFactor->recovery_codes_remaining($mid);
+        $body .= "<?p $ML{'.on.status'} p?>";
+        $body .= "<?p " . BML::ml('.on.recovery', { count => $left }) . " p?>";
+        $body .= "<?warningbar $ML{'.on.recovery.low'} warningbar?>" if $left <= 2;
+
+        for my $act (qw(regenerate disable)) {
+            $body .= "<form method='post' action='twofactor.bml' style='margin:.5em 0'>";
+            $body .= LJ::form_auth();
+            $body .= LJ::html_hidden(action => $act);
+            $body .= $step_up_field->();
+            $body .= "<input type='submit' value='" . $ML{".btn.$act"} . "' />";
+            $body .= "</form>";
+        }
+    } else {
+        $body .= "<?p $ML{'.off.intro'} p?>";
+        $body .= "<form method='post' action='twofactor.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(action => 'begin');
+        $body .= $step_up_field->();
+        $body .= "<input type='submit' value='$ML{'.btn.begin'}' />";
+        $body .= "</form>";
+    }
+
+    # Email codes, independent of the authenticator above.
+    my $acct2 = LJ::MasterAccount->load($mid) || $acct;
+    my $email_on = LJ::MasterAccount::TwoFactor->email_on($acct2->{twofa_mode});
+    $body .= "<?h2 $ML{'.email.head'} h2?>";
+    if ($email_on) {
+        $body .= "<?p $ML{'.email.on.status'} p?>";
+        $body .= "<form method='post' action='twofactor.bml' style='margin:.5em 0'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(action => 'email_disable');
+        $body .= $step_up_field->();
+        $body .= "<input type='submit' value='$ML{'.btn.email_disable'}' />";
+        $body .= "</form>";
+    } elsif ($acct2->{email_status} eq 'A') {
+        $body .= "<?p $ML{'.email.off.intro'} p?>";
+        $body .= "<form method='post' action='twofactor.bml' style='margin:.5em 0'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(action => 'email_begin');
+        $body .= $step_up_field->();
+        $body .= "<input type='submit' value='$ML{'.btn.email_begin'}' />";
+        $body .= "</form>";
+    } else {
+        $body .= "<?p $ML{'.email.unconfirmed'} p?>";
+    }
+
+    # Trusted devices, if any and if a factor is on.
+    my $twofa_on = $enrolled || $email_on;
+    my $ndev = $twofa_on ? LJ::MasterAccount::TwoFactor->trusted_device_count($mid) : 0;
+    if ($ndev) {
+        $body .= "<?h2 $ML{'.devices.head'} h2?>";
+        $body .= "<?p " . BML::ml('.devices.count', { count => $ndev }) . " p?>";
+        $body .= "<form method='post' action='twofactor.bml' style='margin:.5em 0'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(action => 'forget_devices');
+        $body .= $step_up_field->();
+        $body .= "<input type='submit' value='$ML{'.btn.forget_devices'}' />";
+        $body .= "</form>";
+    }
+
+    $body .= "<?p " . BML::ml('.back', { aopts => "href='$home'" }) . " p?>";
+    return;
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

@@ -1,0 +1,37 @@
+<?_code
+    LJ::need_res('stc/widgets/expungedusers.css');
+_code?>
+<?page
+title=>Purged Usernames
+body<=
+<?_code
+{
+    use strict;
+    use vars qw(%GET %POST);
+
+    use Class::Autouse qw(LJ::ExpungedUsers);
+    my $ret = "";
+
+    $ret .= "<div style='float: left;'>";
+    $ret .= "<div id='expunged-list-header'>";
+    $ret .= LJ::Widget::RecentlyExpunged->render
+        ( within => 86400, limit => 21 );
+
+    $ret .= qq{
+        <p>New usernames become available here all the time.
+        You can <a href='$LJ::HELPURL{renaming}'>rename</a> any personal or community journal to another username
+        if the other username is unregistered, deleted and purged, or owned by you. </p>
+
+        <p>
+        @{[ defined &LJ::Pay::item_price ? "Purchase a rename token for <span>USD \$" . LJ::Pay::item_price('rename') . "</span> or use" : 'Use' ]} an existing token on the
+        <a href="/rename/">Account Renaming Service</a>.</p>
+    };
+    $ret .= "</div>";
+
+    $ret .= LJ::Widget::ExpungedUsers->render( get => \%GET );
+    $ret .= "</div>";
+    return $ret;
+}
+_code?>
+<=body
+page?>

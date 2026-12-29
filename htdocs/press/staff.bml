@@ -1,0 +1,28 @@
+<?page
+title=><?_ml .title _ml?>
+body<=
+<?h1 <?_ml .administration _ml?> h1?>
+<?p <?_ml .administration.about _ml?> p?>
+<table width="100%" border="0" cellpadding="0" cellspacing="12" summary="">
+  <tr><td align="center" colspan="4"><?hr?></td></tr>
+  <tr> 
+    <td width="8%" height="13" valign="top" align="right">
+      <img src="https://insanejournal.com/userpic/78/2" alt="photograph" style="border: 1px solid #000" />
+    </td>
+    <td width="42%" valign="top" height="13"> 
+      <?h2 <?_ml .squeaky.title _ml?> h2?>
+      <p>
+        <strong>Jason Vervlied</strong><br />
+        <?ljuser squeaky ljuser?><br />
+        <cite>"<?_ml .squeaky.quip _ml?>"</cite>        
+      </p>
+    </td>
+  <tr><td align="center" colspan="4"><?hr?></td></tr>
+</table>
+
+<?p <?_ml .contact _ml?> p?>
+
+<?p <?_code return BML::ml("Backlink", { link => '/press/', text => $ML{'.back2'} });  _code?> p?>
+
+<=body
+page?>

@@ -1,0 +1,13 @@
+.title=Signing out
+
+.error.method.head=Nothing to do
+.error.method.text=Signing out happens from the account switcher. <a [[aopts]]>Go to your keyring</a>.
+
+.error.needlogin.head=Please sign in
+.error.needlogin.text=You need to <a [[aopts]]>sign in to your keyring</a> first.
+
+.error.stale.head=Please try again
+.error.stale.text=That request expired before it reached us. Go back and try again.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.

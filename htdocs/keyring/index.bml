@@ -1,0 +1,295 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Appearance;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    # Reached from the site navigation by people who have never heard of a
+    # keyring, so signed out this page explains what one is rather than only
+    # asking them to sign in to something they do not have.
+    my $intro = sub {
+        my $r = "<?h1 $ML{'.intro.head'} h1?>";
+        $r .= "<?p $ML{'.intro.what'} p?>";
+        $r .= "<?p $ML{'.intro.switch'} p?>";
+        $r .= "<?h2 $ML{'.intro.howto.head'} h2?>";
+        $r .= "<ol>";
+        $r .= "<li>" . BML::ml('.intro.howto.1',
+                  { aopts => "href='$LJ::MASTER_SITEROOT/keyring/create.bml'" }) . "</li>";
+        $r .= "<li>$ML{'.intro.howto.2'}</li>";
+        $r .= "<li>$ML{'.intro.howto.3'}</li>";
+        $r .= "</ol>";
+
+        # Stated up front rather than discovered later: it is the one thing
+        # linking changes that cannot simply be undone by looking away.
+        $r .= "<?warningbar $ML{'.intro.recovery'} warningbar?>";
+        $r .= "<?p $ML{'.intro.asylums'} p?>";
+        $r .= "<?p " . BML::ml('.intro.act',
+                  { signin => "href='$LJ::MASTER_SITEROOT/keyring/login.bml'",
+                    create => "href='$LJ::MASTER_SITEROOT/keyring/create.bml'" }) . " p?>";
+        return $r;
+    };
+
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML,
+                                                        needlogin_body => $intro)
+        or return;
+
+    my $acct = LJ::MasterAccount->load($sess->{masterid}) or do {
+        # The session outlived its account row. Nothing to render, and nothing
+        # a signed-in view could usefully say, so drop the session.
+        LJ::MasterAccount::Login->logout($sess);
+        return BML::redirect("$LJ::MASTER_SITEROOT/keyring/login.bml");
+    };
+
+    # Withdrawing a request this keyring sent. No step-up: taking back your own
+    # unanswered request removes access rather than granting any, and the worst
+    # a stray click does is make you ask again.
+    if (LJ::did_post() && ($POST{action} || '') eq 'cancel_pending') {
+        my $cu = LJ::load_user(LJ::canonical_username($POST{user}));
+        LJ::MasterAccount->cancel_pending_link($acct->{masterid}, $cu->userid)
+            if $cu && LJ::MasterAccount->check_form_auth(
+                          session => $sess, token => $POST{master_auth}, target => $cu->userid);
+        return BML::redirect("$LJ::MASTER_SITEROOT/keyring/index.bml");
+    }
+
+    # Sending the address confirmation again, for a keyring whose first one never
+    # arrived. No step-up: it can only mail the keyring's own address.
+    if (LJ::did_post() && ($POST{action} || '') eq 'resend_verify') {
+        my ($ok, $why) = LJ::MasterAccount->check_form_auth(
+                             session => $sess, token => $POST{master_auth}, target => 'resend_verify')
+            ? LJ::MasterAccount::Login->resend_verification($acct->{masterid})
+            : (0, 'failed');
+        return BML::redirect("$LJ::MASTER_SITEROOT/keyring/index.bml?verify=" .
+                             ($ok ? 'sent' : $why));
+    }
+
+    # The order journals are listed in. No step-up, for the same reason as the
+    # strip's colour below.
+    if (LJ::did_post() && ($POST{action} || '') eq 'journal_order') {
+        my $saved = LJ::MasterAccount->check_form_auth(
+                        session => $sess, token => $POST{master_auth}, target => 'journal_order')
+                    && LJ::MasterAccount::Appearance->set_order($acct->{masterid}, $POST{order});
+        return BML::redirect("$LJ::MASTER_SITEROOT/keyring/index.bml?order=" .
+                             ($saved ? 'saved' : 'failed') . "#customization");
+    }
+
+    # The strip's colour. No step-up: it changes how the keyring looks to its
+    # own holder and nothing else. Back to a GET afterwards so a reload does
+    # not resubmit.
+    if (LJ::did_post() && ($POST{action} || '') eq 'strip_theme') {
+        my $saved = LJ::MasterAccount->check_form_auth(
+                        session => $sess, token => $POST{master_auth}, target => 'strip_theme')
+                    && LJ::MasterAccount::Appearance->set_theme($acct->{masterid}, $POST{theme});
+        return BML::redirect("$LJ::MASTER_SITEROOT/keyring/index.bml?theme=" .
+                             ($saved ? 'saved' : 'failed') . "#customization");
+    }
+
+    my $journals = LJ::MasterAccount->linked_users($acct->{masterid});
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+
+    # The address is shown because it is the thing you sign in with, and a
+    # person with several keyrings needs to know which one they are looking at.
+    $body .= "<?p " . BML::ml('.signedin', { email => LJ::ehtml($acct->{email}) }) . " p?>";
+
+    my $verify = $GET{verify} || '';
+    $body .= "<?p <b>" . BML::ml('.verify.sent', { email => LJ::ehtml($acct->{email}) }) . "</b> p?>"
+        if $verify eq 'sent';
+    $body .= "<?errorbar $ML{'.verify.ratelimit'} errorbar?>" if $verify eq 'ratelimit';
+    $body .= "<?errorbar $ML{'.verify.failed'} errorbar?>"    if $verify eq 'failed';
+
+    if ($acct->{email_status} ne 'A') {
+        $body .= "<?warningbar $ML{'.warn.unverified'} warningbar?>";
+        $body .= "<form method='post' action='$LJ::MASTER_SITEROOT/keyring/index.bml'>";
+        $body .= LJ::html_hidden(master_auth =>
+                     LJ::MasterAccount->form_auth(session => $sess, target => 'resend_verify',
+                                                  uri => '/keyring/index.bml'),
+                 action => 'resend_verify');
+        $body .= "<?p $ML{'.verify.notarrived'} " .
+                 "<input type='submit' value='" . LJ::ehtml($ML{'.verify.btn'}) . "' /> p?>";
+        $body .= "</form>";
+    }
+
+    # Requests this keyring has sent that nobody has answered. Shown because
+    # the keyring is the only side that knows it asked -- and because a
+    # request left pending holds someone else's journal until it lapses.
+    my $pending = LJ::MasterAccount->pending_links($acct->{masterid}) || [];
+    if (@$pending) {
+        $body .= "<?h2 $ML{'.pending.head'} h2?>";
+        $body .= "<?p $ML{'.pending.intro'} p?>";
+        $body .= "<ul class='keyring-pending'>";
+        foreach my $row (@$pending) {
+            my $pu = LJ::load_userid($row->{userid}) or next;
+            $body .= "<li>" . $pu->ljuser_display . " ";
+            $body .= "<form method='post' action='index.bml' style='display:inline'>";
+            $body .= LJ::html_hidden(master_auth =>
+                         LJ::MasterAccount->form_auth(session => $sess, target => $pu->userid,
+                                                      uri => '/keyring/index.bml'),
+                         action => 'cancel_pending', user => $pu->user);
+            $body .= "<input type='submit' value='$ML{'.pending.cancel'}' />";
+            $body .= "</form></li>";
+        }
+        $body .= "</ul>";
+    }
+
+    $body .= "<?h2 $ML{'.journals.head'} h2?>";
+
+    if (@$journals) {
+        # Pinned journals sort to the top of the switcher. The control lives
+        # here rather than in the switcher itself: the switcher is a <select>
+        # and has no per-row anywhere to put it.
+        my %pinned = map { $_ => 1 } @{ LJ::MasterAccount->hotlist($acct->{masterid}) || [] };
+        $body .= "<ul class='keyring-journals'>";
+        foreach my $u (@$journals) {
+            my $on = $pinned{$u->userid} ? 1 : 0;
+            $body .= "<li>" . $u->ljuser_display . " ";
+            $body .= "<form method='post' action='hotlist_edit.bml' " .
+                     "style='display:inline'>";
+            $body .= LJ::html_hidden(master_auth =>
+                         LJ::MasterAccount->form_auth(session => $sess,
+                                                      target => $u->userid,
+                                                      uri => '/keyring/hotlist_edit.bml'),
+                         user => $u->user, pin => ($on ? 0 : 1));
+            $body .= "<input type='submit' class='keyring-pin' value='" .
+                     ($on ? $ML{'.pin.unpin'} : $ML{'.pin.pin'}) . "' />";
+            $body .= "</form> ";
+            # Changing a journal's password and taking it off the keyring are
+            # the owner's own acts; the confirmation and the step-up live on
+            # the pages these lead to. Buttons like the pin control beside
+            # them, not links: they are the same kind of thing and should
+            # look it.
+            $body .= "<form method='get' action='$LJ::MASTER_SITEROOT/keyring/journalpassword.bml' " .
+                     "style='display:inline'>";
+            $body .= LJ::html_hidden(user => $u->user);
+            $body .= "<input type='submit' class='keyring-journalpw' value='$ML{'.journals.password'}' />";
+            $body .= "</form> ";
+            $body .= "<form method='get' action='$LJ::MASTER_SITEROOT/keyring/unlink.bml' " .
+                     "style='display:inline'>";
+            $body .= LJ::html_hidden(user => $u->user);
+            $body .= "<input type='submit' class='keyring-unlink' value='$ML{'.journals.remove'}' />";
+            $body .= "</form></li>";
+        }
+        $body .= "</ul>";
+    } else {
+        # The state every new keyring starts in, so it says what to do rather
+        # than just reporting emptiness.
+        $body .= "<?p $ML{'.journals.none'} p?>";
+    }
+
+    $body .= "<?p <a href='$LJ::MASTER_SITEROOT/keyring/link.bml'>$ML{'.link.add'}</a> p?>";
+
+    # Read-only views across every journal here.
+    if (@$journals) {
+        $body .= "<?h2 $ML{'.views.head'} h2?><ul class='keyring-views'>";
+        $body .= "<li><a href='$LJ::MASTER_SITEROOT/keyring/paiditems.bml'>$ML{'.views.paid'}</a></li>";
+        $body .= "<li><a href='$LJ::MASTER_SITEROOT/keyring/invites.bml'>$ML{'.views.invites'}</a></li>";
+        $body .= "</ul>";
+    }
+
+    # A form rather than a link, because minting the proof that lets the
+    # creation page offer to link is a state change and carries a token. The
+    # journey deliberately starts here: the user is looking at their own
+    # keyring, on the keyring's own origin, before anything begins.
+    $body .= "<form method='post' action='$LJ::MASTER_SITEROOT/keyring/proof.bml'>";
+    $body .= LJ::html_hidden(master_auth =>
+                 LJ::MasterAccount->form_auth(session => $sess, uri => '/keyring/proof.bml'),
+             action => 'autolink');
+    $body .= "<input type='submit' value='" . LJ::ehtml($ML{'.create.btn'}) . "' />";
+    $body .= " <span class='kr-hint'>$ML{'.create.note'}</span>";
+    $body .= "</form>";
+
+    # Everything about the keyring itself -- how it is opened and what protects
+    # it -- lives on the security page; this is the way there, beside the two
+    # things that end a session or the keyring.
+    $body .= "<?h2 $ML{'.keyring.head'} h2?><ul class='keyring-settings'>";
+    $body .= "<li><a href='$LJ::MASTER_SITEROOT/keyring/security.bml'>$ML{'.keyring.security'}</a> "
+           . "<small>$ML{'.keyring.security.note'}</small></li>";
+    $body .= "<li><a href='$LJ::MASTER_SITEROOT/keyring/logout.bml'>$ML{'.link.logout'}</a></li>";
+    $body .= "<li>" . BML::ml('.deletelink',
+                 { aopts => "href='$LJ::MASTER_SITEROOT/keyring/delete.bml'" }) . "</li>";
+    $body .= "</ul>";
+
+    # --- customization ---------------------------------------------------------
+    # Each choice is drawn as a small strip in its own colours, so what is
+    # picked is what is seen. The colours come from the same table the strip
+    # itself uses.
+    my $current = LJ::MasterAccount::Appearance->theme_for($acct->{masterid});
+    my $swatch = sub {
+        my $t = $LJ::MasterAccount::Appearance::THEMES{ shift() };
+        return "<span class='kr-swatch' style='background:$t->{bg};color:$t->{fg}'>" .
+               "<span class='kr-swatch-ctl' style='background:$t->{ctl};color:$t->{fg};" .
+               "border-color:$t->{border}'>$ML{'.custom.preview.menu'}</span> " .
+               "<span style='color:$t->{line}'>|</span> " .
+               "<span class='kr-swatch-link' style='text-decoration-color:$t->{line}'>" .
+               "$ML{'.custom.preview.link'}</span></span>";
+    };
+    $body .= "<?h2 <a name='customization'></a>$ML{'.custom.head'} h2?>";
+    $body .= "<?p <b>$ML{'.custom.saved'}</b> p?>" if ($GET{theme} || '') eq 'saved';
+    $body .= "<?errorbar $ML{'.custom.failed'} errorbar?>" if ($GET{theme} || '') eq 'failed';
+    $body .= "<?p $ML{'.custom.strip.intro'} p?>";
+    $body .= "<style>.kr-themes{list-style:none;padding:0;margin:0 0 1em}" .
+             ".kr-themes li{margin:.4em 0}" .
+             ".kr-themes label{display:flex;align-items:center;gap:.6em;cursor:pointer}" .
+             ".kr-theme-name{min-width:9em}" .
+             ".kr-swatch{display:inline-flex;align-items:center;gap:.5em;" .
+             "font:12px sans-serif;padding:.3em .6em;border-radius:3px;" .
+             "outline:1px solid rgba(128,128,128,.35)}" .
+             ".kr-swatch-ctl{border:1px solid;border-radius:3px;padding:0 .4em}" .
+             ".kr-swatch-link{text-decoration:underline;text-underline-offset:2px}</style>";
+    $body .= "<form method='post' action='$LJ::MASTER_SITEROOT/keyring/index.bml'>";
+    $body .= LJ::html_hidden(master_auth =>
+                 LJ::MasterAccount->form_auth(session => $sess, target => 'strip_theme',
+                                              uri => '/keyring/index.bml'),
+             action => 'strip_theme');
+    $body .= "<ul class='kr-themes'>";
+    foreach my $choice (LJ::MasterAccount::Appearance->choices) {
+        my $id = "kr-theme-$choice";
+        $body .= "<li><label for='$id'>" .
+                 "<input type='radio' name='theme' id='$id' value='$choice'" .
+                 ($choice eq $current ? " checked='checked'" : "") . " /> " .
+                 "<span class='kr-theme-name'>" . $ML{".custom.theme.$choice"} . "</span>";
+        # Follow-the-device shows both of the presets it switches between.
+        $body .= $choice eq 'auto'
+            ? join(" ", map { $swatch->($_) } @LJ::MasterAccount::Appearance::AUTO{qw(dark light)})
+            : $swatch->($choice);
+        $body .= "</label></li>";
+    }
+    $body .= "</ul>";
+    $body .= "<input type='submit' value='" . LJ::ehtml($ML{'.custom.btn'}) . "' />";
+    $body .= "</form>";
+
+    my $order = LJ::MasterAccount::Appearance->order_for($acct->{masterid});
+    $body .= "<?p <b>$ML{'.custom.order.saved'}</b> p?>" if ($GET{order} || '') eq 'saved';
+    $body .= "<?errorbar $ML{'.custom.failed'} errorbar?>" if ($GET{order} || '') eq 'failed';
+    $body .= "<?p $ML{'.custom.order.intro'} p?>";
+    $body .= "<form method='post' action='$LJ::MASTER_SITEROOT/keyring/index.bml'>";
+    $body .= LJ::html_hidden(master_auth =>
+                 LJ::MasterAccount->form_auth(session => $sess, target => 'journal_order',
+                                              uri => '/keyring/index.bml'),
+             action => 'journal_order');
+    $body .= "<ul class='kr-themes'>";
+    foreach my $choice (@LJ::MasterAccount::Appearance::ORDERS) {
+        my $id = "kr-order-$choice";
+        $body .= "<li><label for='$id'><input type='radio' name='order' id='$id' value='$choice'" .
+                 ($choice eq $order ? " checked='checked'" : "") . " /> " .
+                 $ML{".custom.order.$choice"} . "</label></li>";
+    }
+    $body .= "</ul>";
+    $body .= "<input type='submit' value='" . LJ::ehtml($ML{'.custom.btn'}) . "' />";
+    $body .= "</form>";
+
+    return;
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

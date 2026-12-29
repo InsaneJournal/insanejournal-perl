@@ -1,0 +1,685 @@
+/* =============================================================
+   editpics2.css — modern Manage Pictures page.
+
+   Reuses the same CSS custom properties as the userpic picker
+   (`--ups-*`) so per-scheme theming carries over for free.
+   ============================================================= */
+
+#editpics2-app {
+        max-width: 1400px;
+        margin: 0 auto 2em;
+}
+
+.editpics2-noscript,
+.editpics2-disabled-banner {
+        background: var(--ups-bg-status, #f4f4f4);
+        color:      var(--ups-text-muted, #555);
+        border:     1px solid var(--ups-border, #d0d0d0);
+        padding:    8px 12px;
+        margin:     8px 0;
+        border-radius: 3px;
+}
+
+/* ----- Toolbar ----- */
+.editpics2-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 10px;
+        background: var(--ups-bg-toolbar, #ececec);
+        border: 1px solid var(--ups-accent, #555);
+        border-radius: 3px 3px 0 0;
+        font-size: 12px;
+}
+
+.editpics2-toolbar input[type=text],
+.editpics2-toolbar select {
+        padding: 2px 4px;
+        border: 1px solid var(--ups-accent, #555);
+        background: var(--ups-bg-grid, #fff);
+        color: var(--ups-text, #000);
+        font: inherit;
+}
+
+.editpics2-toolbar input[type=text] {
+        min-width: 220px;
+}
+
+.editpics2-status {
+        margin-left: auto;
+        color: var(--ups-text-muted, #555);
+        font-style: italic;
+}
+
+/* Generic toolbar button (used by Select all on page) */
+.editpics2-toolbtn {
+        padding: 3px 12px;
+        border: 1px solid var(--ups-accent, #555);
+        background: var(--ups-bg-cell, #fafafa);
+        color: var(--ups-text, #000);
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        border-radius: 2px;
+}
+
+.editpics2-toolbtn:hover {
+        background: var(--ups-accent, #555);
+        color: var(--ups-accent-fg, #fff);
+}
+
+.editpics2-toolbtn[hidden] { display: none; }
+
+/* ----- Drop zone ----- */
+.editpics2-dropzone {
+        border: 2px dashed var(--ups-accent, #555);
+        border-radius: 3px;
+        padding: 20px;
+        margin: 12px 0;
+        text-align: center;
+        background: var(--ups-bg-grid, #fff);
+        transition: background 0.1s linear, border-color 0.1s linear;
+}
+
+.editpics2-dropzone.is-dragover {
+        background: var(--ups-bg-cell-hover, #f0f0f0);
+        border-color: var(--ups-accent-dark, #333);
+}
+
+.editpics2-dropzone.is-disabled {
+        opacity: 0.5;
+        pointer-events: none;
+}
+
+.editpics2-dz-label {
+        color: var(--ups-text, #000);
+        font-size: 14px;
+}
+
+.editpics2-pickbtn {
+        padding: 4px 14px;
+        margin: 0 4px;
+        border: 1px solid var(--ups-accent, #555);
+        background: var(--ups-bg-cell, #fafafa);
+        color: var(--ups-text, #000);
+        cursor: pointer;
+        font: inherit;
+        font-weight: bold;
+        border-radius: 2px;
+}
+
+.editpics2-pickbtn:hover:not([disabled]) {
+        background: var(--ups-accent, #555);
+        color: var(--ups-accent-fg, #fff);
+}
+
+.editpics2-dz-hint {
+        margin-top: 8px;
+        font-size: 11px;
+        color: var(--ups-text-muted, #555);
+}
+
+/* Per-file upload status list */
+.editpics2-uploads {
+        list-style: none;
+        margin: 12px 0 0;
+        padding: 0;
+        text-align: left;
+        font-size: 12px;
+}
+
+.editpics2-upload {
+        display: flex;
+        flex-direction: column;
+        padding: 4px 8px;
+        margin: 2px 0;
+        border-radius: 2px;
+        background: var(--ups-bg-cell, #fafafa);
+        border: 1px solid var(--ups-border, #d0d0d0);
+}
+
+.editpics2-upload-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+}
+
+.editpics2-upload-name {
+        font-weight: bold;
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+}
+
+/* "Editing" state — the row has expanded into the cropper. Keep
+   the head visible at the top and let the editor render below it. */
+.editpics2-upload-editing {
+        background: var(--ups-bg-grid, #fff);
+        border-color: var(--ups-accent, #555);
+        padding: 8px;
+}
+
+.editpics2-upload-editing .editpics2-upload-status {
+        color: var(--ups-accent, #555);
+        font-style: italic;
+}
+
+.editpics2-upload-meta {
+        color: var(--ups-text-muted, #555);
+        font-size: 11px;
+}
+
+.editpics2-upload-status { font-size: 11px; }
+
+/* Per-file keyword field on a queued upload. Sits under the head row;
+   the flex-column .editpics2-upload stacks them. */
+.editpics2-upload-kw {
+        margin-top: 4px;
+        padding: 2px 4px;
+        font: inherit;
+        font-size: 11px;
+        color: var(--ups-text, #000);
+        background: var(--ups-bg-grid, #fff);
+        border: 1px solid var(--ups-border, #d0d0d0);
+        border-radius: 2px;
+}
+
+/* Uploaded, but the file went up before a keyword was typed. Without
+   one the icon can't be picked on the post form, so flag the row and
+   keep it on screen until the keyword is saved.
+
+   Doubled class selectors: the row also carries .editpics2-upload-ok,
+   whose rules appear later in this file, so equal specificity would
+   let the green "done" styling win on source order. */
+.editpics2-upload.editpics2-upload-needs-kw {
+        background: rgba(192, 128, 0, 0.10);
+        border-color: rgba(192, 128, 0, 0.55);
+}
+
+.editpics2-upload.editpics2-upload-needs-kw .editpics2-upload-status {
+        color: #8a5a00;
+        font-style: italic;
+}
+
+.editpics2-upload.editpics2-upload-needs-kw .editpics2-upload-kw {
+        border-color: rgba(192, 128, 0, 0.55);
+}
+
+/* ----- Inline crop / resize editor ----- */
+.editpics2-cropper {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--ups-border, #d0d0d0);
+}
+
+.editpics2-cropper-info {
+        font-size: 11px;
+        color: var(--ups-text-muted, #555);
+        margin-bottom: 8px;
+}
+
+.editpics2-cropper-stage {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-start;
+}
+
+/* Image + crop overlay live in this box. max-width keeps the
+   image contained on small screens, and aspect-ratio:auto lets
+   the natural aspect ratio drive the box height. */
+.editpics2-cropper-canvas {
+        position: relative;
+        flex: 1 1 320px;
+        max-width: 480px;
+        background: #000;
+        border: 1px solid var(--ups-border, #d0d0d0);
+        border-radius: 2px;
+        overflow: hidden;
+        line-height: 0;
+        /* touch-action:none so phone gestures don't try to scroll
+           or pinch-zoom while the user drags the crop handle. */
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+}
+
+.editpics2-cropper-img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 480px;
+        object-fit: contain;
+        pointer-events: none;
+}
+
+/* The crop rectangle. A box-shadow with a huge spread gives the
+   "rest of the image dimmed" effect without needing extra DOM. */
+.editpics2-cropper-overlay {
+        position: absolute;
+        cursor: move;
+        box-shadow:
+            0 0 0 9999px rgba(0, 0, 0, 0.55);
+        outline: 1px solid var(--ups-accent-fg, #fff);
+        outline-offset: -1px;
+        box-sizing: border-box;
+}
+
+/* 3x3 thirds grid for composition reference */
+.editpics2-cropper-overlay::before,
+.editpics2-cropper-overlay::after {
+        content: "";
+        position: absolute;
+        background: rgba(255, 255, 255, 0.5);
+        pointer-events: none;
+}
+
+.editpics2-cropper-overlay::before {
+        top: 0; bottom: 0;
+        left: 33.33%;
+        width: 1px;
+        box-shadow: 33.33vw 0 0 0 rgba(255,255,255,0); /* placeholder */
+}
+
+/* (skipped a fancier grid; the outline is enough) */
+
+.editpics2-cropper-handle {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        background: var(--ups-accent-fg, #fff);
+        border: 1px solid var(--ups-accent, #555);
+        border-radius: 2px;
+        box-sizing: border-box;
+        touch-action: none;
+}
+
+.editpics2-cropper-handle.h-tl { top: -10px; left: -10px;  cursor: nwse-resize; }
+.editpics2-cropper-handle.h-tr { top: -10px; right: -10px; cursor: nesw-resize; }
+.editpics2-cropper-handle.h-bl { bottom: -10px; left: -10px;  cursor: nesw-resize; }
+.editpics2-cropper-handle.h-br { bottom: -10px; right: -10px; cursor: nwse-resize; }
+
+/* Sidebar with preview + buttons */
+.editpics2-cropper-side {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 0 0 auto;
+        min-width: 120px;
+}
+
+.editpics2-cropper-side-label {
+        font-size: 11px;
+        font-weight: bold;
+        color: var(--ups-text-muted, #555);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+}
+
+.editpics2-cropper-preview {
+        width: 100px;
+        height: 100px;
+        background: var(--ups-bg-thumb, #fff);
+        border: 1px solid var(--ups-border-strong, #888);
+        border-radius: 2px;
+        display: block;
+}
+
+.editpics2-cropper-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 4px;
+}
+
+.editpics2-cropper-actions button {
+        flex: 1 1 auto;
+        padding: 6px 10px;
+        font-size: 12px;
+}
+
+.editpics2-upload-pending  .editpics2-upload-status { color: var(--ups-text-muted, #555); }
+.editpics2-upload-uploading .editpics2-upload-status { color: var(--ups-accent, #555); }
+.editpics2-upload-ok       { background: rgba(0, 128, 0, 0.08); }
+.editpics2-upload-ok       .editpics2-upload-status { color: #2a6f2a; }
+.editpics2-upload-error    { background: rgba(192, 0, 0, 0.08); }
+.editpics2-upload-error    .editpics2-upload-status { color: #c00; }
+
+/* An animated GIF stopped on its way into the cropper. Amber, not red:
+   the file is perfectly valid, we just can't crop it without dropping
+   the animation, so the row is a decision point rather than a
+   rejection. */
+.editpics2-upload-warn     { background: rgba(192, 128, 0, 0.10); }
+.editpics2-upload-warn     .editpics2-upload-status {
+        color: #8a5a00;
+        font-style: italic;
+}
+
+.editpics2-upload-note {
+        margin-top: 6px;
+        font-size: 11px;
+        line-height: 1.4;
+        color: var(--ups-text, #000);
+}
+
+/* ----- Bulk-action toolbar ----- */
+.editpics2-bulkbar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 12px;
+        margin: 8px 0;
+        background: var(--ups-accent, #555);
+        color: var(--ups-accent-fg, #fff);
+        border-radius: 3px;
+        font-size: 12px;
+}
+
+/* The class selector above is more specific than the `[hidden]`
+   attribute rule the user-agent stylesheet provides, so without
+   this rule a `<div hidden>` still flexed itself onto the page —
+   which is why "X selected" lingered after Clear. */
+.editpics2-bulkbar[hidden] { display: none; }
+
+.editpics2-bulk-count {
+        font-weight: bold;
+        font-size: 13px;
+}
+
+.editpics2-bulkbtn {
+        padding: 4px 12px;
+        border: 1px solid var(--ups-accent-fg, #fff);
+        background: rgba(255, 255, 255, 0.15);
+        color: var(--ups-accent-fg, #fff);
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        font-weight: bold;
+        border-radius: 2px;
+}
+
+.editpics2-bulkbtn:hover:not([disabled]) {
+        background: var(--ups-accent-fg, #fff);
+        color: var(--ups-accent, #555);
+}
+
+.editpics2-bulkbtn[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+}
+
+.editpics2-bulkbtn-danger:hover:not([disabled]) {
+        background: #c00;
+        color: #fff;
+        border-color: #fff;
+}
+
+.editpics2-bulkbtn-link {
+        background: transparent;
+        border-color: transparent;
+        text-decoration: underline;
+        font-weight: normal;
+}
+
+.editpics2-bulkbtn-link:hover:not([disabled]) {
+        background: transparent;
+        color: var(--ups-accent-fg, #fff);
+        text-decoration: none;
+        border-color: transparent;
+}
+
+.editpics2-bulk-status {
+        margin-left: auto;
+        font-style: italic;
+        font-size: 11px;
+}
+
+/* ----- Card grid ----- */
+.editpics2-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 12px;
+        margin: 12px 0;
+}
+
+.editpics2-empty {
+        grid-column: 1 / -1;
+        padding: 24px 12px;
+        text-align: center;
+        color: var(--ups-text-muted, #555);
+        font-style: italic;
+}
+
+.editpics2-card {
+        display: flex;
+        flex-direction: column;
+        background: var(--ups-bg-cell, #fafafa);
+        border: 1px solid var(--ups-border, #d0d0d0);
+        border-radius: 3px;
+        overflow: hidden;
+        transition: border-color 0.08s linear, box-shadow 0.08s linear;
+}
+
+.editpics2-card.is-default {
+        border-color: var(--ups-accent, #555);
+        box-shadow: inset 0 3px 0 var(--ups-accent, #555);
+}
+
+.editpics2-card.is-inactive {
+        opacity: 0.55;
+}
+
+.editpics2-card.is-selected {
+        border-color: var(--ups-accent-dark, #333);
+        box-shadow: 0 0 0 2px var(--ups-accent, #555);
+}
+
+.editpics2-thumb {
+        position: relative;
+        height: 130px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--ups-bg-thumb, #fff);
+        border-bottom: 1px solid var(--ups-border, #d0d0d0);
+}
+
+.editpics2-thumb-img {
+        max-width: 100%;
+        max-height: 100%;
+        display: block;
+        image-rendering: -webkit-optimize-contrast;
+}
+
+/* Selection checkbox in the top-left corner of the thumb. Slightly
+   larger hit target than a vanilla checkbox so it's easy to tap on
+   touch devices without obscuring the image. */
+.editpics2-select {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        margin: 0;
+        accent-color: var(--ups-accent, #555);
+}
+
+/* Default radio in the top-right corner. The label wraps the radio
+   plus a tiny "Default" caption that only shows on hover or when
+   the pic is actually the default — keeps the corner uncluttered. */
+.editpics2-default {
+        position: absolute;
+        top: 4px;
+        right: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 4px;
+        background: rgba(255, 255, 255, 0.85);
+        border-radius: 2px;
+        font-size: 10px;
+        cursor: pointer;
+        color: var(--ups-text, #000);
+}
+
+.editpics2-default-text {
+        display: none;
+        line-height: 1;
+}
+
+.editpics2-card.is-default .editpics2-default-text,
+.editpics2-thumb:hover .editpics2-default-text {
+        display: inline;
+}
+
+.editpics2-card.is-default .editpics2-default {
+        background: var(--ups-accent, #555);
+        color: var(--ups-accent-fg, #fff);
+}
+
+.editpics2-flag {
+        position: absolute;
+        bottom: 4px;
+        left: 6px;
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 2px;
+        font-style: italic;
+}
+
+.editpics2-flag-inactive {
+        background: var(--ups-bg-pagination, #f4f4f4);
+        color: var(--ups-text-muted, #555);
+        border: 1px solid var(--ups-border, #d0d0d0);
+}
+
+/* ----- Card body: keyword + description fields stacked ----- */
+.editpics2-fields {
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1 1 auto;
+}
+
+.editpics2-field {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+}
+
+.editpics2-field label {
+        font-weight: bold;
+        font-size: 11px;
+        color: var(--ups-text-muted, #555);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+}
+
+.editpics2-field input[type=text] {
+        padding: 4px 6px;
+        border: 1px solid var(--ups-border, #d0d0d0);
+        background: var(--ups-bg-grid, #fff);
+        color: var(--ups-text, #000);
+        font: inherit;
+        font-size: 12px;
+        min-width: 0;
+        width: 100%;
+        box-sizing: border-box;
+}
+
+.editpics2-field input[type=text]:focus {
+        outline: 2px solid var(--ups-accent, #555);
+        outline-offset: -1px;
+        border-color: var(--ups-accent, #555);
+}
+
+/* ----- Actions row ----- */
+.editpics2-actions {
+        display: flex;
+        gap: 6px;
+        padding: 0 8px 8px;
+}
+
+.editpics2-savebtn,
+.editpics2-delbtn {
+        flex: 1 1 auto;
+        padding: 4px 8px;
+        border: 1px solid var(--ups-accent, #555);
+        background: var(--ups-bg-cell, #fafafa);
+        color: var(--ups-text, #000);
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        border-radius: 2px;
+}
+
+.editpics2-savebtn:hover:not([disabled]) {
+        background: var(--ups-accent, #555);
+        color: var(--ups-accent-fg, #fff);
+}
+
+.editpics2-delbtn:hover:not([disabled]) {
+        background: #c00;
+        color: #fff;
+        border-color: #800;
+}
+
+.editpics2-savebtn[disabled],
+.editpics2-delbtn[disabled] {
+        opacity: 0.4;
+        cursor: not-allowed;
+}
+
+.editpics2-rowstatus {
+        padding: 0 8px 6px;
+        font-size: 11px;
+        min-height: 1.2em;
+}
+
+.editpics2-rowstatus-pending { color: var(--ups-text-muted, #555); }
+.editpics2-rowstatus-ok      { color: #2a6f2a; }
+.editpics2-rowstatus-error   { color: #c00; }
+
+/* ----- Pagination ----- */
+.editpics2-pagination {
+        padding: 8px 10px;
+        background: var(--ups-bg-pagination, #f4f4f4);
+        border: 1px solid var(--ups-border, #d0d0d0);
+        border-radius: 0 0 3px 3px;
+        text-align: center;
+        font-size: 12px;
+}
+
+.editpics2-pagebtn {
+        padding: 2px 12px;
+        border: 1px solid var(--ups-accent, #555);
+        background: var(--ups-bg-cell, #fafafa);
+        color: var(--ups-text, #000);
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+        border-radius: 2px;
+}
+
+.editpics2-pagebtn:hover:not([disabled]) {
+        background: var(--ups-accent, #555);
+        color: var(--ups-accent-fg, #fff);
+}
+
+.editpics2-pagebtn[disabled] {
+        opacity: 0.4;
+        cursor: not-allowed;
+}
+
+.editpics2-pageinfo {
+        display: inline-block;
+        margin: 0 12px;
+        color: var(--ups-text-muted, #555);
+}

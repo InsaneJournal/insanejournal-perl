@@ -1,0 +1,34 @@
+;; -*- coding: utf-8 -*-
+.current|staleness=1
+.current=Current Pictures
+
+.default|staleness=1
+.default=<u>Default</u>
+
+.edit4|staleness=1
+.edit4=You may be interested in <a [[aopts]]>editing your userpic keywords or uploading a new userpic</a>.
+
+.error.noparam|staleness=1
+.error.noparam=You need to specify a user parameter.
+
+.keywords|staleness=1
+.keywords=Keywords:
+
+.nopics.text.other2|staleness=1
+.nopics.text.other2=This user has not uploaded any userpics. <a [[aopts]]>Get notified</a> when they upload one.
+
+.nopics.text3|staleness=1
+.nopics.text3=You have no pictures uploaded. To upload one, go <a [[aopts]]>here</a>.
+
+.nopics.title|staleness=1
+.nopics.title=No Pictures
+
+.pics.owner|staleness=1
+.pics.owner=Here are the userpics for [[user]].
+
+.pics2|staleness=1
+.pics2=Here are the userpics for [[user]]. <a [[aopts]]>Get notified</a> when they upload a new one.
+
+.title|staleness=1
+.title=User Pictures
+

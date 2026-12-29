@@ -1,0 +1,90 @@
+<?_code # -*-bml-*-
+{
+    # Read-only eligibility check for the rename form (htdocs/rename/use.bml).
+    # Given a candidate username + the account being renamed (authas), reports
+    # whether the name can be taken, and whether doing so needs the displaced
+    # account's password. Mirrors the server-side decision in use.bml; that
+    # POST handler remains the source of truth — this only drives the UI.
+    #
+    # States: empty | free | needs_password | ineligible (+ message)
+    #         keyring    -- both journals are settled on one keyring, so the
+    #                       name can be taken by confirming on the keyring
+    #                       instead of with a password (+ message, buttontext);
+    #                       the button submits the form, so what has been typed
+    #                       survives the trip
+    #         keyring_ok -- and this browser already holds that confirmation
+    use strict;
+    use vars qw(%GET);
+
+    my $json = sub { return LJ::js_dumper( $_[0] ); };
+
+    my $remote = LJ::get_remote();
+    return $json->({ state => 'ineligible', message => BML::ml('error.invalidauth') })
+        unless $remote;
+
+    my $authas = $GET{'authas'} || $remote->{'user'};
+    my $u = LJ::get_authas_user($authas);
+    return $json->({ state => 'ineligible', message => BML::ml('error.invalidauth') })
+        unless $u;
+
+    # candidate desired username
+    my $raw = $GET{'user'};
+    $raw =~ s/^\s+//; $raw =~ s/\s+$//;
+    return $json->({ state => 'empty' }) unless length $raw;
+
+    my $cand = LJ::canonical_username($raw);
+    return $json->({ state => 'ineligible',
+                     message => BML::ml('/rename/use.bml.error.username') })
+        unless length $cand;
+
+    return $json->({ state => 'ineligible',
+                     message => BML::ml('/rename/use.bml.error.same') })
+        if $cand eq $u->{'user'};
+
+    return $json->({ state => 'ineligible',
+                     message => BML::ml('/rename/use.bml.error.usernametaken') })
+        if LJ::User->is_protected_username($cand) &&
+           !LJ::check_priv($remote, "sharedjournal", $cand);
+
+    my $tou = LJ::load_user($cand);
+
+    # The keyring route, decided by the same function the POST handler uses so
+    # the two cannot disagree. Checked before the email route because it asks
+    # for less: nothing to type, and no other journal's password to go and find.
+    require LJ::MasterAccount::Rename;
+    my $kr = $tou ? LJ::MasterAccount::Rename->route($u, $cand) : {};
+    if ($kr->{masterid}) {
+        return $json->({ state => 'ineligible',
+                         message => BML::ml('/rename/use.bml.error.notvalidated') })
+            if !$tou->is_validated || !$u->is_validated;
+        return $json->({ state => 'keyring_ok',
+                         message => BML::ml('/rename/use.bml.keyring.ready', { newuser => $cand }) })
+            if $kr->{handle};
+        return $json->({ state => 'keyring',
+                         message    => BML::ml('/rename/use.bml.keyring.live', { newuser => $cand }),
+                         buttontext => BML::ml('/rename/use.bml.keyring.button') });
+    }
+
+    # name is free, or held by an expunged (already-deleted) account that can
+    # be moved aside without proof — no password needed either way.
+    return $json->({ state => 'free' })
+        if !$tou || $tou->is_expunged;
+
+    # held by another live account that shares this account's email: the
+    # self-service move-away path, gated on proving control of that account.
+    if ( lc( $tou->email_raw ) eq lc( $u->email_raw )
+        && $tou->is_visible
+        && $tou->is_person )
+    {
+        return $json->({ state => 'ineligible',
+                         message => BML::ml('/rename/use.bml.error.notvalidated') })
+            if !$tou->is_validated || !$u->is_validated;
+
+        return $json->({ state => 'needs_password' });
+    }
+
+    # held by someone else — cannot take it.
+    return $json->({ state => 'ineligible',
+                     message => BML::ml('/rename/use.bml.error.usernametaken') });
+}
+_code?>

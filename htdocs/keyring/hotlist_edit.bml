@@ -1,0 +1,39 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+
+    # State change, so POST behind a token like everything else that writes.
+    #
+    # The journal is resolved BEFORE the token is checked, because the token is
+    # bound to which journal is being pinned -- checking without that binding
+    # compares against the empty string and refuses every submission. Both
+    # exits here redirect, so a refused token looks exactly like a successful
+    # one: the page reloads and nothing has changed.
+    if (LJ::did_post()) {
+        my $u = LJ::load_user(LJ::canonical_username($POST{user}));
+        if ($u && LJ::MasterAccount->check_form_auth(
+                session => $sess, token => $POST{master_auth},
+                target => $u->userid)) {
+            LJ::MasterAccount->set_hotlist($sess->{masterid}, $u->userid,
+                                           $POST{pin} ? 1 : 0);
+        }
+    }
+
+    return BML::redirect("$LJ::MASTER_SITEROOT/keyring/index.bml");
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

@@ -1,0 +1,69 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Proof;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    my $fail = sub {
+        my $which = shift;
+        $body  = "<?h1 $ML{\".error.$which.head\"} h1?>";
+        $body .= "<?p " . BML::ml(".error.$which.text",
+            { aopts => "href='$LJ::MASTER_SITEROOT/keyring/index.bml'" }) . " p?>";
+        return;
+    };
+
+    return $fail->('unavailable') unless LJ::MasterAccount->enabled;
+
+    # POST only. Minting is a state change, and a GET would let any page
+    # anywhere start a keyring holder down a linking flow with an image tag.
+    return $fail->('method') unless LJ::did_post();
+
+    my ($sess, $sesserr) = LJ::MasterAccount::Session->current();
+    return LJ::MasterAccount::Login->duplicate_cookie_body(\$body)
+        if $sesserr && $sesserr eq 'duplicate';
+    return $fail->('needlogin') unless $sess;
+
+    return $fail->('stale')
+        unless LJ::MasterAccount->check_form_auth(
+            session => $sess, token => $POST{master_auth});
+
+    my $action = $POST{action} || '';
+    return $fail->('badaction') unless $action eq 'autolink';
+
+    # Built here rather than taken from the form. The proof names where it may
+    # be spent, so letting the caller choose would turn an authorisation into
+    # an open redirect. An invite code may ride along -- twelve characters of
+    # the shape acct_code_encode produces, or nothing -- so a code chosen on
+    # the keyring's own list arrives on the creation page already filled in.
+    my $dest = "$LJ::SITEROOT/create.bml";
+    my $code = $POST{code} // '';
+    $dest .= "?code=" . LJ::eurl(lc $code) if $code =~ /\A[a-zA-Z0-9]{12}\z/;
+
+    # Nothing exists yet to name in targets: the journal is created after this
+    # proof is spent. Single use plus the dest binding are what stand in for
+    # it, so one mint can link at most one journal.
+    my ($handle, $err) = LJ::MasterAccount::Proof->mint(
+        session => $sess,
+        action  => 'autolink',
+        targets => [],
+        dest    => $dest,
+        stepup  => 0,
+    );
+    return $fail->('generic') unless $handle;
+
+    return BML::redirect("$LJ::SITEROOT/__masterproof?p=" . LJ::eurl($handle) .
+                         "&dest=" . LJ::eurl($dest));
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

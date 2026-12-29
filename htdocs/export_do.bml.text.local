@@ -1,0 +1,4 @@
+;; -*- coding: utf-8 -*-
+.error.encoding|staleness=1
+.error.encoding=Invalid encoding selected
+

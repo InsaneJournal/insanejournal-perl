@@ -1,0 +1,19 @@
+;; -*- coding: utf-8 -*-
+.table.code|staleness=1
+.table.code=Code
+
+.table.done|staleness=1
+.table.done=% Done
+
+.table.langname|staleness=1
+.table.langname=Language Name
+
+.table.lastupdate|staleness=1
+.table.lastupdate=Last Update
+
+.text|staleness=1
+.text=The following table lists the progress by each of the different <a [[aopts]]>translation teams</a>.
+
+.title|staleness=1
+.title=Translation Area
+

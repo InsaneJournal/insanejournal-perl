@@ -1,0 +1,25 @@
+;; -*- coding: utf-8 -*-
+.editgroups|staleness=1
+.editgroups=If you want to edit your friends groups, go to the [[link]] page.
+
+.error.nogroups.header|staleness=1
+.error.nogroups.header=No Groups Defined
+
+.error.nogroups2|staleness=1
+.error.nogroups2=You cannot filter your friends list because you must first <a [[aopts]]>set up your friends groups</a>.
+
+.reset|staleness=1
+.reset=Clear
+
+.select|staleness=1
+.select=Check the group(s) of friends you want to view on your friends list.
+
+.select.header|staleness=1
+.select.header=Select Groups
+
+.submit|staleness=1
+.submit=View!
+
+.title|staleness=1
+.title=Friends Filter
+

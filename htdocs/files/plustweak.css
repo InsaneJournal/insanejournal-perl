@@ -1,0 +1,20 @@
+/* Plus Tweak -- extra sheet to add logo and Tweak Says */
+
+
+#IJ-sitepage-tweak #tweak-pic { display: block;
+	float: left; 
+	height: 100px;
+	width: 101px;
+	background: url(https://www.insanejournal.com/img/tweakcopy.gif) no-repeat; }
+#IJ-sitepage-tweak #tweak-pic img { display: block; } /* to take out the transparent image */
+
+#IJ-sitepage-tweak #tweak-says {display: block;
+	margin-left: 102px;
+	font-size: small; } 
+	
+	#tweak-says a, #tweak-says a:visited { color: #000;
+		font-weight: bold;
+		text-decoration: none; }
+	
+	#tweak-says p {margin: 0;
+		padding: 0; }

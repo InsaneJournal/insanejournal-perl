@@ -1,0 +1,25 @@
+.title=Remove a journal from a keyring
+
+.head=Remove a journal from a keyring
+.intro=If one of your journals is on a keyring you cannot get into, you can remove it here using that journal's own password.
+.intro.why=You do not need the keyring, or its password, to do this. Knowing the journal's password is enough, so losing a keyring never means losing the journals on it.
+.intro.allow=If this journal was set to refuse keyring requests, the same details let you allow them again.
+
+.field.user=Journal name:
+.field.password=That journal's password:
+.btn.disown=Remove from keyring
+.btn.allow=Allow keyring requests again
+
+.error.nouser=Please enter a journal name.
+.error.failed=That did not work. Check the journal name and password and try again.
+.error.stale=Your session expired before the form was submitted. Please try again.
+
+.done.head=Removed
+.done.text=<strong>[[user]]</strong> is no longer on a keyring.
+.done.recovery=Email password recovery for it becomes available again in about [[hours]] hours. Until then, the journal's own password still works as normal.
+
+.allowed.head=Requests allowed
+.allowed.text=<strong>[[user]]</strong> can be asked to join a keyring again.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.

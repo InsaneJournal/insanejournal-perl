@@ -1,0 +1,24 @@
+<?page
+BODY<=
+<?_code
+
+ $remote = LJ::get_remote();
+ $u = LJ::load_user($remote->{'user'});
+
+ my $ret;
+ my @friends;
+ my $fr_res;
+ my %fr;
+ # TAG:FR:userinfo:loadfriends
+ $fr_res = LJ::get_friends($u);
+ my @ids = keys %$fr_res;
+ $friends{'count'} = @ids;
+ LJ::load_userids_multiple([ map { $_ => \$fr{$_} } @ids ]);
+ $ret .="Num friends: $friends{'count'}\n";
+ foreach my $key (values %fr) {
+     $ret .= $key->{'user'} . " - " . $key->{'userid'} . "<br>\n";
+ }
+ return $ret;
+_code?>
+<=BODY
+page?>

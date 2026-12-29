@@ -1,0 +1,225 @@
+<?page
+title=><?_ml .title _ml?>
+body<=
+<?_code
+{
+    use strict;
+    use vars qw(%GET %POST);
+
+    LJ::set_active_crumb('banusers');
+
+    return LJ::server_down_html()
+        if $LJ::SERVER_DOWN;
+
+    my $remote = LJ::get_remote();
+    return "<?needlogin?>"
+        unless $remote;
+
+    # which journal are we managing bans for?  defaults to the logged-in
+    # user; communities they maintain are selectable via authas.
+    my $authas = $GET{'authas'} || $POST{'authas'} || $remote->{'user'};
+    my $u = LJ::get_authas_user($authas);
+    return "<?h1 $ML{'Error'} h1?><?p $ML{'error.invalidauth'} p?>"
+        unless $u;
+
+    return $LJ::MSG_READONLY_USER
+        if LJ::get_cap($u, "readonly");
+
+    my $maxbans = $LJ::MAX_BANS || 5000;
+    my $ret = '';
+
+    # ---- handle the form ------------------------------------------------
+    my (@banned_now, @unbanned_now, @problems);
+
+    if (LJ::did_post()) {
+        return "<?h1 $ML{'Error'} h1?><?p $ML{'error.invalidform'} p?>"
+            unless LJ::check_form_auth();
+
+        # count the bans once, up front, and keep it in step as we go --
+        # re-querying per name would be a db hit each time, and querying
+        # after the unbans below races the reader.
+        my $bancount = scalar @{ $u->banned_userids };
+
+        # the hide toggle is a preference of the person managing their own
+        # bans, not of a community they maintain -- so it saves against
+        # $remote and only when they're operating on themselves.
+        if (LJ::u_equals($u, $remote)) {
+            my $want = $POST{'hidebanned'} ? 1 : 0;
+            my $have = $remote->prop('opt_hidebannedposts') ? 1 : 0;
+            $remote->set_prop('opt_hidebannedposts', $want ? 1 : undef)
+                if $want != $have;
+
+            my $nwant = $POST{'nonotify'} ? 1 : 0;
+            my $nhave = $remote->prop('opt_nonotify_banned') ? 1 : 0;
+            $remote->set_prop('opt_nonotify_banned', $nwant ? 1 : undef)
+                if $nwant != $nhave;
+        }
+
+        # unbans first, so that freeing up slots below the cap lets the
+        # bans in the same submit succeed.
+        foreach my $key (keys %POST) {
+            next unless $key =~ /^unban_(\d+)$/;
+            next unless $POST{$key};
+
+            my $target = LJ::load_userid($1);
+            next unless $target;
+
+            # don't act on (or log) a userid that was never banned here --
+            # the checkbox names are attacker-supplied.
+            next unless LJ::is_banned($target, $u);
+
+            if ($u->unban_user($target)) {
+                push @unbanned_now, $target;
+                $bancount--;
+            }
+        }
+
+        # ...then any new bans.  the field takes a list so people coming
+        # from the console aren't forced to submit one name at a time.
+        my @toban = grep { length $_ }
+                    split /[\s,]+/, ($POST{'add'} || '');
+
+        foreach my $name (@toban) {
+            my $target = LJ::load_user($name);
+
+            unless ($target) {
+                push @problems, BML::ml('.error.nouser', { user => LJ::ehtml($name) });
+                next;
+            }
+            if (LJ::u_equals($target, $u)) {
+                push @problems, $ML{'.error.self'};
+                next;
+            }
+            if ($target->is_comm || $target->is_syndicated) {
+                push @problems, BML::ml('.error.notaperson', { user => LJ::ljuser($target) });
+                next;
+            }
+            if (LJ::is_banned($target, $u)) {
+                push @problems, BML::ml('.error.already', { user => LJ::ljuser($target) });
+                next;
+            }
+            if ($bancount >= $maxbans) {
+                push @problems, BML::ml('.error.maxbans', { max => $maxbans });
+                last;
+            }
+
+            if ($u->ban_user($target)) {
+                push @banned_now, $target;
+                $bancount++;
+            }
+        }
+    }
+
+    # ---- results from this submit ---------------------------------------
+    if (@banned_now) {
+        $ret .= "<?p " . BML::ml('.done.banned', {
+            list => join(', ', map { LJ::ljuser($_) } @banned_now),
+        }) . " p?>";
+    }
+    if (@unbanned_now) {
+        $ret .= "<?p " . BML::ml('.done.unbanned', {
+            list => join(', ', map { LJ::ljuser($_) } @unbanned_now),
+        }) . " p?>";
+    }
+    if (@problems) {
+        $ret .= "<?warningbar <ul><li>" . join('</li><li>', @problems) .
+                "</li></ul> warningbar?>";
+    }
+
+    # ---- current ban list -----------------------------------------------
+    # LJ::load_rel_user reads from a db reader, so after mutating above the
+    # list can come back without the change we just made. This is a
+    # low-traffic management page -- just always read master.
+    local $LJ::_PRAGMA_FORCE_MASTER = 1;
+    my $banids = $u->banned_userids;
+    my $us     = LJ::load_userids(@$banids);
+
+    my @bans = sort { $a->{'user'} cmp $b->{'user'} }
+               grep { $_ }
+               map  { $us->{$_} } @$banids;
+
+    $ret .= "<?p " . BML::ml('.about', {
+        journal => LJ::ljuser($u),
+    }) . " p?>";
+
+    # journal switcher gets its own GET form -- keeping it inside the POST
+    # form below would let a switch submit the unban checkboxes against
+    # whichever journal was newly selected.
+    $ret .= "<form method='get' action='banusers.bml'>\n";
+    $ret .= LJ::make_authas_select($remote, { authas => $u->{'user'} });
+    $ret .= "</form>\n\n";
+
+    $ret .= "<form method='post' action='banusers.bml'>";
+    $ret .= LJ::form_auth();
+    $ret .= LJ::html_hidden('authas', $u->{'user'});
+
+    if (@bans) {
+        $ret .= "<?h1 " . BML::ml('.list.title', { count => scalar(@bans) }) . " h1?>";
+        $ret .= "<?p $ML{'.list.body'} p?>";
+        $ret .= "<table class='alternating-rows' cellspacing='0' cellpadding='4'>";
+        $ret .= "<tr><th>$ML{'.list.user'}</th><th>$ML{'.list.unban'}</th></tr>";
+
+        my $rc = 0;
+        foreach my $ban (@bans) {
+            my $rstyle = ($rc++ & 1) ? "altrow2" : "altrow1";
+            $ret .= "<tr class='$rstyle'>";
+            $ret .= "<td>" . LJ::ljuser($ban) . "</td>";
+            $ret .= "<td align='center'>" . LJ::html_check({
+                name  => "unban_" . $ban->{'userid'},
+                id    => "unban_" . $ban->{'userid'},
+                value => 1,
+            }) . "</td>";
+            $ret .= "</tr>";
+        }
+        $ret .= "</table><br />";
+    } else {
+        $ret .= "<?h1 $ML{'.list.none.title'} h1?><?p $ML{'.list.none.body'} p?>";
+    }
+
+    $ret .= "<?h1 $ML{'.add.title'} h1?>";
+    $ret .= "<?p $ML{'.add.body'} p?>";
+    # the profile page links here as ?ban=<user> so the name is already
+    # filled in; the ban itself still needs the POST below.
+    my $prefill = '';
+    if (!LJ::did_post() && $GET{'ban'}) {
+        my $cand = LJ::canonical_username($GET{'ban'});
+        $prefill = $cand if $cand && !LJ::is_banned(LJ::load_user($cand), $u);
+    }
+
+    $ret .= "<p>" . LJ::html_text({
+        name => 'add',
+        size => 40,
+        maxlength => 500,
+        value => $prefill,
+    }) . "</p>";
+
+    if (LJ::u_equals($u, $remote)) {
+        $ret .= "<?h1 $ML{'.hide.title'} h1?>";
+        $ret .= "<?p $ML{'.hide.body'} p?>";
+        $ret .= "<p>" . LJ::html_check({
+            name     => 'hidebanned',
+            id       => 'hidebanned',
+            value    => 1,
+            selected => $remote->prop('opt_hidebannedposts') ? 1 : 0,
+            label    => $ML{'.hide.label'},
+        }) . "</p>";
+
+        $ret .= "<?h1 $ML{'.notify.title'} h1?>";
+        $ret .= "<?p $ML{'.notify.body'} p?>";
+        $ret .= "<p>" . LJ::html_check({
+            name     => 'nonotify',
+            id       => 'nonotify',
+            value    => 1,
+            selected => $remote->prop('opt_nonotify_banned') ? 1 : 0,
+            label    => $ML{'.notify.label'},
+        }) . "</p>";
+    }
+
+    $ret .= "<?standout " . LJ::html_submit('submit', $ML{'.submit'}) . " standout?>";
+    $ret .= "</form>";
+
+    return $ret;
+}
+_code?>
+<=body
+page?>

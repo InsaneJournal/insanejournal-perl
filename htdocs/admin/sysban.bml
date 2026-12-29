@@ -1,0 +1,383 @@
+<?_code
+{
+
+    use strict;
+    use vars qw(%POST %GET);
+
+    my $dbh = LJ::get_db_writer();
+    my $remote = LJ::get_remote($dbh);
+
+    return "<b>Error:</b> You don't have the sysban priv."
+        unless LJ::check_priv($remote, "sysban");
+
+    ######################################################
+
+    # does the user have privs for everything?
+    my $priv_all = 0;
+    $priv_all = 1 if LJ::check_priv($remote, "sysban", "*");
+
+    my $ret;
+
+    if ($GET{'banid'}) {
+
+        # load selected ban
+        my $ban = $dbh->selectrow_hashref("SELECT *, " .
+                                          "(TO_DAYS(banuntil) - TO_DAYS(bandate)) " .
+                                          "AS bandays FROM sysban " .
+                                          "WHERE banid=?", undef, $GET{'banid'});
+        $ban->{'bandays'} ||= 0;
+
+        return BML::ml('backlink', { 'link' => 'sysban.bml', 'text' => 'Back' }) . " " .
+            "<p>You do not have the required priv to modify this type of ban.</p>"
+            unless $priv_all || LJ::check_priv($remote, "sysban", $ban->{'what'});
+
+        return BML::redirect("sysban.bml")
+            if ! $ban->{'banid'} || $ban->{'status'} eq 'expired' ||
+               $ban->{'banuntil'} && LJ::mysqldate_to_time($ban->{'banuntil'}) < time();
+
+        # save changes
+        if ($POST{'modify_submit'}) {
+            return "<b>Invalid form submission.</b>" unless LJ::check_form_auth();
+            my @set = ();
+
+            # normalize an edited IP value the same way the create path
+            # does, or "edit this ban" quietly stores a /128 that the abuser
+            # steps out of by picking another address in their own /64.
+            #
+            # This MUST run before the unban_ip/ban_ip notify blocks below: they
+            # each compare $POST{modify_value} to the stored value, so
+            # normalizing between them lets an edit that is a no-op after
+            # normalization (e.g. retyping a host address inside an already
+            # banned /64) fire unban_ip with no compensating ban_ip -- dropping
+            # enforcement until the next cache rebuild -- and leave @set empty,
+            # producing an "UPDATE sysban SET  WHERE banid=?" syntax error that
+            # this branch does not check for.
+            #
+            # $orig_what is the ban's type on the way in ($ban->{what} gets
+            # overwritten with $POST{modify_what} further down) and is what the
+            # unban/cache decisions below key off. The VALUE check instead keys
+            # off the EFFECTIVE type -- the type the value will be stored under
+            # -- so retyping a ban ip->email doesn't run an email address
+            # through the IP normalizer (rejecting the edit), and email->ip
+            # doesn't skip normalization and land a raw /128 under what='ip'.
+            my $orig_what = $ban->{'what'};
+            my $eff_what  = $POST{'modify_what'} || $orig_what;
+
+            # Only normalize when the value actually CHANGED. The form
+            # pre-populates this field from the stored row, and rows predating
+            # validation can hold values that no longer normalize (the old
+            # create form and ljsysban.pl --add validated nothing). Re-checking
+            # an untouched value would make those rows uneditable -- an admin
+            # couldn't even expire them or fix a note.
+            if ($POST{'modify_value'} && $POST{'modify_value'} ne $ban->{'value'} &&
+                ($eff_what eq 'ip' || $eff_what eq 'talk_ip_test')) {
+                my $norm = LJ::ip_ban_normalize($POST{'modify_value'});
+                return BML::ml('backlink', { 'link' => 'sysban.bml', 'text' => 'Back' }) . " " .
+                    "<p>Invalid IP value. Use an IPv4 address, or an IPv6 address / &lt;prefix&gt;/64.</p>"
+                    unless defined $norm;
+                $POST{'modify_value'} = $norm;
+            }
+
+            # if bandays changed, modify banuntil
+            if ($POST{'modify_bandays'} != $ban->{'bandays'}) {
+                if ($POST{'modify_bandays'} == 0) {
+                    $ban->{'banuntil'} = 0;
+                } else {
+                    $ban->{'banuntil'} = LJ::mysql_time( LJ::mysqldate_to_time($ban->{'bandate'})
+                                                         + 60*60*24*$POST{'modify_bandays'});
+                }
+            }
+
+            # ip ban and we're going to change the value
+            if (($POST{'modify_value'} && $POST{'modify_value'} ne $ban->{'value'}) ||
+                $POST{'modify_bandays'} != $ban->{'bandays'} ||
+                ($POST{'modify_status'} && $POST{'modify_status'} ne $ban->{'status'} &&
+                 $POST{'modify_status'} eq 'expired')) {
+
+                if ($ban->{'what'} eq 'ip') {
+                    LJ::procnotify_add("unban_ip", { 'ip' => $ban->{'value'} });
+                }
+
+                if ($ban->{'what'} eq 'uniq') {
+                    LJ::procnotify_add("unban_uniq", { 'uniq' => $ban->{'value'} });
+                }
+            }
+
+            # what
+            if ($POST{'modify_what'} && $POST{'modify_what'} ne $ban->{'what'}) {
+                $ban->{'what'} = $POST{'modify_what'};
+                push @set, "what=" . $dbh->quote($ban->{'what'});
+            }
+
+            # still ip ban and we are going to change the value
+            if (($POST{'modify_value'} && $POST{'modify_value'} ne $ban->{'value'}) ||
+                $POST{'modify_bandays'} != $ban->{'bandays'} ||
+                ($POST{'modify_status'} && $POST{'modify_status'} ne $ban->{'status'} &&
+                 $POST{'modify_status'} eq 'active')) {
+
+                if ($ban->{'what'} eq 'ip') {
+                    LJ::procnotify_add("ban_ip", { 'ip' => $POST{'modify_value'},
+                                                   'exptime' => LJ::mysqldate_to_time($ban->{'banuntil'}) });
+                }
+
+                if ($ban->{'what'} eq 'uniq') {
+                    LJ::procnotify_add("ban_uniq", { 'uniq' => $POST{'modify_value'},
+                                                     'exptime' => LJ::mysqldate_to_time($ban->{'banuntil'}) });
+                }
+            }
+
+            # value
+            if ($POST{'modify_value'} && $POST{'modify_value'} ne $ban->{'value'}) {
+                $ban->{'value'} = $POST{'modify_value'};
+                push @set, "value=" . $dbh->quote($ban->{'value'});
+            }
+
+            # status
+            if ($POST{'modify_status'} && $POST{'modify_status'} ne $ban->{'status'}) {
+                $ban->{'status'} = ($POST{'modify_status'} eq 'expired' ? 'expired' : 'active');
+                push @set, "status=" . $dbh->quote($ban->{'status'});
+            }
+
+            # note
+            if ($POST{'modify_note'} ne $ban->{'note'}) {
+                $ban->{'note'} = $POST{'modify_note'};
+                push @set, "note=" . $dbh->quote($ban->{'note'});
+            }
+
+            # banuntil
+            if ($POST{'modify_bandays'} != $ban->{'bandays'}) {
+                $ban->{'bandays'} = $POST{'modify_bandays'};
+
+                if ($POST{'modify_bandays'} == 0) {
+                    push @set, "banuntil=NULL";
+                } else {
+                    push @set, "banuntil=" . $dbh->quote($ban->{'banuntil'});
+                }
+            }
+
+            # Nothing actually changed: bail before building
+            # "UPDATE sysban SET  WHERE banid=?" (a MySQL syntax error this
+            # branch never checks for) and before logging a statushistory
+            # sysban_mod entry for a modification that didn't happen.
+            # Pre-existing on any zero-change submit; normalization makes a
+            # submit resolve to "no change" more often.
+            return BML::redirect("sysban.bml") unless @set;
+
+            # do update
+            $dbh->do("UPDATE sysban SET " . join(", ", @set) . " WHERE banid=?", undef, $ban->{'banid'});
+
+            # this form never invalidated the sysban caches, unlike
+            # LJ::sysban_create and bin/ljsysban.pl, so LJ::sysban_check served
+            # a stale list for up to $LJ::SYSBAN_IP_REFRESH (120s) after an
+            # edit -- and the create form's new sysban_validate call would read
+            # that stale blob and refuse a re-create as "already banned".
+            LJ::MemCache::delete("sysban:ip")   if $orig_what eq 'ip' || $ban->{'what'} eq 'ip';
+            LJ::MemCache::delete("sysban:uniq") if $orig_what eq 'uniq' || $ban->{'what'} eq 'uniq';
+
+            # log in statushistory
+            my $msg;
+            map { $msg .= " " if $msg;
+                  $msg .= "$_=$ban->{$_};" }  qw(banid status bandate banuntil what value note);
+            LJ::statushistory_add(0, $remote->{'userid'}, 'sysban_mod', $msg);
+
+            # out of edit mode if we expired this ban
+            return BML::redirect("sysban.bml") if $ban->{'status'} eq 'expired';
+        }
+
+        # modify form
+        $ret .= BML::ml('backlink', { 'link' => 'sysban.bml', 'text' => 'Back' });
+        $ret .= "<form method='post' action='sysban.bml?banid=" . LJ::ehtml($GET{'banid'}) . "'>\n";
+        $ret .= LJ::form_auth();
+        $ret .= "<h2>Modify Ban #" . LJ::ehtml($GET{'banid'}) . "</h2>\n";
+        $ret .= "<table>\n";
+        $ret .= "<tr><td align='right'>Status: </td><td>";
+        $ret .= LJ::html_select({ 'name' => 'modify_status', 'selected' => $ban->{'status'} },
+                                ( 'active', 'Active', 'expired', 'Expired' ));
+        $ret .= " <small>(cannot undo)</small>\n";
+        $ret .= "</td></tr>\n";
+        $ret .= "<tr><td align='right'>What: </td><td>";
+        $ret .= LJ::html_text({ 'name' => 'modify_what', 'size' => '20',
+                                'maxlength' => '20', 'value' => $ban->{'what'} });
+        $ret .= "</td></tr>\n";
+        $ret .= "<tr><td align='right'>Value: </td><td>";
+        $ret .= LJ::html_text({ 'name' => 'modify_value', 'size' => '20',
+                                'maxlength' => '80', 'value' => $ban->{'value'} });
+        $ret .= "</td></tr>\n";
+        $ret .= "<tr><td align='right'>Ban Date: </td><td><b>$ban->{'bandate'}</b></td></tr>\n";
+        $ret .= "<tr><td align='right'>Ban Until: </td><td><b>";
+        $ret .= $ban->{'banuntil'} || 'forever' . "</b></td></tr>\n";
+        $ret .= "<tr><td align='right'>Ban Length: </td><td>";
+        $ret .= LJ::html_text({ 'name' => 'modify_bandays', 'size' => '4',
+                                'maxlength' => '4', 'value' => $ban->{'bandays'} });
+        $ret .= " <small>(days from create time, 0 to ban forever)</small>";
+        $ret .= "</td></tr>\n";
+        $ret .= "<tr><td align='right'>Note: </td><td>\n";
+        $ret .= LJ::html_text({ 'name' => 'modify_note', 'size' => '40',
+                                'maxlength' => '255', 'value' => $ban->{'note'} });
+        $ret .= "</td></tr>\n";
+        $ret .= "<tr><td></td><td>";
+        $ret .= LJ::html_submit('modify_submit', 'Save Ban');
+        $ret .= "</td><tr>\n";
+        $ret .= "</table>\n";
+        $ret .= "</form>\n";
+
+        return $ret;
+    }
+
+    ######################################################
+
+    # create ban
+    if ($POST{'create_submit'} && $POST{'create_what'} && $POST{'create_value'}) {
+
+        return "<b>Invalid form submission.</b>" unless LJ::check_form_auth();
+
+        return BML::ml('backlink', { 'link' => 'sysban.bml', 'text' => 'Back' }) . " " .
+            "<p>You do not have the required priv to create this type of ban.</p>"
+            unless $priv_all || LJ::check_priv($remote, "sysban", $POST{'create_what'});
+
+        my $banuntil = "NULL";
+        unless ($POST{'create_bandays'} == 0) {
+            $banuntil = "NOW() + INTERVAL " . $dbh->quote($POST{'create_bandays'}) . " DAY";
+        }
+
+        # this form INSERTs directly (bypassing LJ::sysban_create), so
+        # normalize IP bans here too or a v6 ban is stored in a form
+        # LJ::sysban_check can never match. It also never called
+        # LJ::sysban_validate, so it had no %LJ::UNBANNABLE_IPS guard at all --
+        # run it for IP types now that a value can widen to a /64.
+        if ($POST{'create_what'} eq 'ip' || $POST{'create_what'} eq 'talk_ip_test') {
+            # NB: don't ehtml $ip_err -- the UNBANNABLE_IPS branch of
+            # sysban_validate returns LJ::bad_input output, which is already
+            # HTML (it ehtml's the reason itself).
+            my $ip_err = LJ::sysban_validate($POST{'create_what'}, $POST{'create_value'});
+            return BML::ml('backlink', { 'link' => 'sysban.bml', 'text' => 'Back' }) . " " .
+                "<p>$ip_err</p>"
+                if $ip_err;
+            my $norm = LJ::ip_ban_normalize($POST{'create_value'});
+            return BML::ml('backlink', { 'link' => 'sysban.bml', 'text' => 'Back' }) . " " .
+                "<p>Invalid IP value. Use an IPv4 address, or an IPv6 address / &lt;prefix&gt;/64.</p>"
+                unless defined $norm;
+            $POST{'create_value'} = $norm;
+        }
+
+        # do insert
+        $dbh->do("INSERT INTO sysban (what, value, note, bandate, banuntil) VALUES (?, ?, ?, NOW(), $banuntil)",
+                 undef, $POST{'create_what'}, $POST{'create_value'}, $POST{'create_note'});
+        return $dbh->errstr if $dbh->err;
+
+        # special case: creating ip/uniq ban
+        if ($POST{'create_what'} eq 'ip') {
+            LJ::procnotify_add("ban_ip", { 'ip' => $POST{'create_value'},
+                                           'exptime' => LJ::mysqldate_to_time(time() +
+                                                        60*60*24*$POST{'create_bandays'}) });
+            # see the modify branch -- this form never invalidated the
+            # cache, so sysban_check (and now sysban_validate) could read a
+            # stale list for up to 120s after a create.
+            LJ::MemCache::delete("sysban:ip");
+        }
+
+        if ($POST{'create_what'} eq 'uniq') {
+            LJ::procnotify_add("ban_uniq", { 'uniq' => $POST{'create_value'},
+                                             'exptime' => LJ::mysqldate_to_time(time() +
+                                                          60*60*24*$POST{'create_bandays'}) });
+            LJ::MemCache::delete("sysban:uniq");
+        }
+
+        # log in statushistory
+        LJ::statushistory_add(0, $remote->{'userid'}, 'sysban_add',
+                              "banid=$dbh->{'mysql_insertid'}; status=active; " .
+                              "bandate=" . LJ::mysql_time() . "; banuntil=$banuntil; " .
+                              "what=$POST{'create_what'}; value=$POST{'create_value'}; " .
+                              "note=$POST{'create_note'};");
+
+        return BML::redirect("sysban.bml");
+    }    
+
+    # create form
+    $ret .= "<form method='post' action='sysban.bml'>\n";
+    $ret .= LJ::form_auth();
+    $ret .= "<h2>Create Ban</h2>\n";
+    $ret .= "<table>\n";
+    $ret .= "<tr><td align='right'>What: </td><td>";
+    $ret .= LJ::html_text({ 'name' => 'create_what', 'size' => '20', 'maxlength' => '20' });
+    $ret .= "</td></tr>\n";
+    $ret .= "<tr><td align='right'>Value: </td><td>";
+    $ret .= LJ::html_text({ 'name' => 'create_value', 'size' => '20', 'maxlength' => '80' });
+    $ret .= "</td></tr>\n";
+    $ret .= "<tr><td align='right'>Ban Length: </td><td>";
+    $ret .= LJ::html_text({ 'name' => 'create_bandays', 'size' => '4', 'maxlength' => '4' });
+    $ret .= " <small>(days from create time, 0 to ban forever)</small>";
+    $ret .= "</td></tr>\n";
+    $ret .= "<tr><td align='right'>Note: </td><td>\n";
+    $ret .= LJ::html_text({ 'name' => 'create_note', 'size' => '40', 'maxlength' => '255' });
+    $ret .= "</td></tr>\n";
+    $ret .= "<tr><td></td><td>";
+    $ret .= LJ::html_submit('create_submit', 'Create Ban');
+    $ret .= "</td><tr>\n";
+    $ret .= "</table>\n";
+    $ret .= "</form>\n\n";
+
+    ######################################################
+
+    $ret .= "<hr size='1'>\n\n";
+
+    # saves typing later
+    my @cols = qw(banid bandate banuntil what value note);
+
+    # list bans
+    my $orderby = 'bandate';
+    foreach (qw(banid banuntil what value note)) {
+        $orderby = $_ if $GET{'orderby'} eq $_;
+    }
+    my $flow = $GET{'flow'} eq 'asc' ? 'ASC' : 'DESC';
+
+    # column headings w/ sort links
+    $ret .= "<h2>Existing Bans</h2>\n";
+    $ret .= "Below is a list of active bans that you have access to view/modify.";
+
+    $ret .= "<table style='margin-top: 20px;' border='1' cellpadding='5' width='100%'>\n<tr>";
+    foreach (@cols) {
+        my $link = "sysban.bml?orderby=$_";
+        $link .= $GET{'orderby'} eq $_ && $GET{'flow'} eq 'asc' ? "&flow=desc" : "&flow=asc";
+        $ret .= "<td><b><a href='$link'>$_</a></b></td>";
+    }
+    $ret .= "</tr>\n";
+    
+    my $sth = $dbh->prepare("SELECT * FROM sysban WHERE status='active' AND " .
+                            "(banuntil > NOW() OR banuntil IS NULL) " .
+                            "ORDER BY $orderby $flow LIMIT 1000");
+    $sth->execute();
+    my $ct = 0;
+    while (my $ban = $sth->fetchrow_hashref) {
+
+        # check_priv is cached, this shouldn't be bad
+        next unless $priv_all || LJ::check_priv($remote, "sysban", $ban->{'what'});
+
+        $ret .= "<tr>";
+        foreach (@cols) {
+            $ret .= "<td>";
+
+            # banid column
+            if ($_ eq 'banid' && $ban->{'status'} ne 'expired') {
+                $ret .= "<b><a href='sysban.bml?banid=$ban->{'banid'}'>$ban->{$_}</a></b>";
+            } elsif ($_ eq 'banuntil' && (! $ban->{'banuntil'} || $ban->{'banuntil'} !~ /[^\- :0]/)) {
+                $ret .= 'forever';
+            } else {
+                $ret .= LJ::eall($ban->{$_});
+
+            }
+            $ret .= "</td>";
+        }
+        $ret .= "</tr>\n";
+        $ct++;
+    }
+
+    $ret .= "<tr><td colspan='" . @cols . "'><b>$ct rows in set";
+    $ret .= "[truncated]" if $ct >= 1000;
+    $ret .= "</b></td></tr>\n";
+    $ret .= "</table>\n\n";
+
+    return $ret;
+
+}
+_code?>

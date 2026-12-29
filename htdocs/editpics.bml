@@ -1,0 +1,157 @@
+<?_code
+{
+    use strict;
+    use vars qw(%GET %POST $title $body $head);
+
+    LJ::set_active_crumb('edituserpics');
+    BML::set_language_scope("/editpics.bml");
+
+    $title = $ML{'.title2'} || "Manage Pictures";
+    $body  = "";
+    $head  = "";
+
+    my $remote = LJ::get_remote();
+    unless ($remote) {
+        $body = "<?needlogin?>";
+        return;
+    }
+    if ($remote->underage) {
+        return BML::redirect("$LJ::SITEROOT/agecheck/?s=1");
+    }
+
+    my $authas = $GET{authas} || $remote->{user};
+    my $u = LJ::get_authas_user($authas);
+    unless ($u) {
+        $title = "Error";
+        $body  = LJ::bad_input($ML{'error.invalidauth'});
+        return;
+    }
+
+    LJ::need_res(qw(
+        stc/lj_base.css
+        stc/editpics2.css
+        js/editpics2.js
+    ));
+
+    # Limits surfaced to the JS so the upload UI can refuse oversize
+    # files client-side and tell the user why before posting bytes.
+    my $max_userpics  = $u->get_cap('userpics') || 0;
+    my $max_bytes     = LJ::Userpic->max_allowed_bytes($u);
+    my $supports_com  = LJ::Userpic->user_supports_comments($u) ? 1 : 0;
+    my $disabled      = $LJ::DISABLE_MEDIA_UPLOADS ? 1 : 0;
+
+    my $form_auth = LJ::form_auth(1);
+
+    $body .= "<h1>" . LJ::ehtml($title) . "</h1>\n";
+
+    # Authas selector — same pattern as the rest of the manage/* pages.
+    # Wraps in its own form so picking a different journal navigates
+    # us; saves and uploads use AJAX and the form_auth token below.
+    $body .= "<form method='get' action='editpics.bml' style='margin-bottom:1em'>\n";
+    $body .= LJ::make_authas_select($remote, { authas => $authas });
+    $body .= "</form>\n";
+
+    # Discreet escape hatch to the legacy form-based editor for
+    # anyone who finds something the new UI can't do (or a bug we
+    # haven't shaken out yet). Carries authas through so the
+    # account selection is preserved on the way over.
+    {
+        my $old_qs = $authas eq $remote->user
+                     ? ""
+                     : "?authas=" . LJ::eurl($authas);
+        $body .= "<p style='margin: -0.5em 0 1em; font-size: 11px;'>"
+              .  "Need the old editor? "
+              .  "<a href='$LJ::SITEROOT/editpics_old.bml$old_qs'>"
+              .  "Switch to the classic Manage Pictures page</a>."
+              .  "</p>\n";
+    }
+
+    if ($disabled) {
+        $body .= "<div class='editpics2-disabled-banner'>"
+              .  "Picture uploads and edits are temporarily disabled. "
+              .  "You can still browse what's on file."
+              .  "</div>\n";
+    }
+
+    # Static skeleton. The JS hydrates the grid + dropzone + toolbar
+    # into these containers; with JS off the page renders empty save
+    # for a fallback link to the classic page.
+    $body .= <<"HTML";
+<noscript>
+  <div class="editpics2-noscript">
+    The new picture editor needs JavaScript. <a href="$LJ::SITEROOT/editpics_old.bml">Use the classic editor</a>.
+  </div>
+</noscript>
+
+<div id="editpics2-app" data-loading="1">
+  <div id="editpics2-toolbar" class="editpics2-toolbar">
+    <span class="editpics2-search">
+      Search: <input type="text" id="editpics2-q" placeholder="keyword or description" />
+    </span>
+    <span class="editpics2-pageopts">
+      Per page:
+      <select id="editpics2-pagesize">
+        <option value="10">10</option>
+        <option value="25" selected>25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+        <option value="250">250</option>
+        <option value="all">All</option>
+      </select>
+    </span>
+    <button type="button" id="editpics2-selectall" class="editpics2-toolbtn" hidden>
+      Select all on page
+    </button>
+    <span class="editpics2-status" id="editpics2-status"></span>
+  </div>
+
+  <div id="editpics2-dropzone" class="editpics2-dropzone">
+    <div class="editpics2-dz-label">
+      <strong>Drop images here</strong> or
+      <button type="button" id="editpics2-pickbtn" class="editpics2-pickbtn">Choose files…</button>
+      <input type="file" id="editpics2-fileinput" accept="image/png,image/jpeg,image/gif" multiple hidden />
+      <div class="editpics2-dz-hint" id="editpics2-dz-hint"></div>
+    </div>
+    <ul id="editpics2-uploads" class="editpics2-uploads"></ul>
+  </div>
+
+  <div id="editpics2-bulkbar" class="editpics2-bulkbar" hidden>
+    <span class="editpics2-bulk-count" id="editpics2-bulk-count"></span>
+    <button type="button" id="editpics2-bulk-save"   class="editpics2-bulkbtn">Save selected</button>
+    <button type="button" id="editpics2-bulk-delete" class="editpics2-bulkbtn editpics2-bulkbtn-danger">Delete selected</button>
+    <button type="button" id="editpics2-bulk-clear"  class="editpics2-bulkbtn editpics2-bulkbtn-link">Clear selection</button>
+    <span class="editpics2-bulk-status" id="editpics2-bulk-status"></span>
+  </div>
+
+  <div id="editpics2-grid" class="editpics2-grid"></div>
+
+  <div id="editpics2-pagination" class="editpics2-pagination" hidden>
+    <button type="button" id="editpics2-prev" class="editpics2-pagebtn">&larr; Prev</button>
+    <span id="editpics2-pageinfo" class="editpics2-pageinfo"></span>
+    <button type="button" id="editpics2-next" class="editpics2-pagebtn">Next &rarr;</button>
+  </div>
+</div>
+HTML
+
+    # Bootstrapping config for the JS. Includes the CSRF token, the
+    # current authas username, the userpic-count cap, and the per-pic
+    # byte cap so the dropzone can pre-validate.
+    my $cfg_json = LJ::js_dumper({
+        siteroot     => $LJ::SITEROOT,
+        formAuth     => $form_auth,
+        authas       => $u->{user},
+        maxUserpics  => $max_userpics + 0,
+        maxBytes     => $max_bytes + 0,
+        supportsComments => $supports_com,
+        uploadsDisabled  => $disabled,
+    });
+
+    $body .= qq{<script type="text/javascript">window.EditPics2Config = $cfg_json;</script>\n};
+
+    return;
+}
+_code?><?page
+title=><?_code return $title; _code?>
+head=><?_code return $head; _code?>
+body=><?_code return $body; _code?>
+page?>

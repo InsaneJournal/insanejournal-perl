@@ -1,0 +1,8 @@
+/* Minus Tweak -- extra sheet to remove logo and Tweak Says */
+
+#IJ-sitepage-tweak #tweak-pic { display: none; }
+#IJ-sitepage-tweak #tweak-pic img { display: none; } /* to take out the transparent image */
+
+#IJ-sitepage-tweak #journal-title { margin-left: 30px; }
+	
+#IJ-sitepage-tweak #tweak-says {display: none; } 

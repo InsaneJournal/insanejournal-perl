@@ -1,0 +1,168 @@
+<?page
+title=>API Keys
+body<=
+<?_code
+{
+    use strict;
+    use vars qw (%GET);
+
+    LJ::set_active_crumb('apikeys');
+
+    my $remote = LJ::get_remote();
+    return "<?needlogin?>" unless $remote;
+
+    return "<?h1 Error h1?><?p This page is only available for personal accounts. p?>"
+        unless $remote->is_person;
+
+    # Form-auth token reused by every AJAX call from this page. The
+    # raw form (LJ::form_auth(1)) gives the bare challenge string;
+    # the JS posts it as `lj_form_auth` so check_form_auth on the
+    # endpoint accepts it like any normal form submit.
+    my $form_auth = LJ::ehtml( LJ::form_auth(1) );
+
+    my $ret = "";
+
+    $ret .= "<?p API keys let you authenticate external clients and "
+          . "scripts to your account without sharing your password. "
+          . "Each key is independently revocable. p?>";
+
+    $ret .= "<?h1 Your API keys h1?>";
+    $ret .= qq{<div id="apikey-list"><p><i>Loading…</i></p></div>};
+
+    $ret .= "<?h1 Generate a new key h1?>";
+    $ret .= "<p>You can use these keys with the $LJ::SITENAMESHORT API "
+          . "to authenticate yourself.<br>"
+          . "<b>Anyone with access to a key can act as you, so keys "
+          . "should not be shared.</b></p>";
+    $ret .= qq{<form id="apikey-create-form" onsubmit="return false;">
+                 <p>Optional name (helps you identify it later):
+                   <input type="text" name="label" id="apikey-label"
+                          maxlength="100" size="40">
+                 </p>
+                 <p><button type="button" id="apikey-create-btn">Generate API Key</button></p>
+               </form>};
+    # Container for the freshly-generated key (one-shot display).
+    $ret .= qq{<div id="apikey-newly-generated"></div>};
+
+    # Embedded controller. Uses fetch() to call
+    # /tools/endpoints/apikey.bml. Form-auth token is read from a
+    # data-* attribute so the script doesn't have to be re-rendered
+    # per-user.
+    $ret .= qq{<script type="text/javascript">
+(function() {
+  var ENDPOINT = "$LJ::SITEROOT/tools/endpoints/apikey.bml";
+  var FORM_AUTH = "$form_auth";
+  var \$listEl     = document.getElementById('apikey-list');
+  var \$genBtn     = document.getElementById('apikey-create-btn');
+  var \$genLabelEl = document.getElementById('apikey-label');
+  var \$newKeyEl   = document.getElementById('apikey-newly-generated');
+
+  // POSTs URL-encoded form data to ENDPOINT (BML's POST parser
+  // doesn't reliably handle multipart/form-data, so FormData is a
+  // no-go — use the classic application/x-www-form-urlencoded shape
+  // that LJ::check_form_auth and the rest of the BML stack expect).
+  function call(action, params) {
+    params = params || {};
+    var data = { action: action, lj_form_auth: FORM_AUTH };
+    Object.keys(params).forEach(function(k) { data[k] = params[k]; });
+    var body = Object.keys(data).map(function(k) {
+      return encodeURIComponent(k) + '=' + encodeURIComponent(data[k] == null ? '' : data[k]);
+    }).join('&');
+    return fetch(ENDPOINT, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body,
+    }).then(function(r) { return r.json(); })
+      .then(function(j) {
+        if (j.error) throw new Error(j.error);
+        return j;
+      });
+  }
+
+  // HTML-escape — keys come back as data, never trust them as markup.
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function renderList(keys) {
+    if (!keys.length) {
+      \$listEl.innerHTML = '<p><i>You have no API keys generated yet.</i></p>';
+      return;
+    }
+    var html = '<table style="border-collapse:collapse;">';
+    keys.forEach(function(k) {
+      html += '<tr data-keyid="' + esc(k.keyid) + '">'
+            + '<td style="padding:0.3em 1em 0.3em 0;">' + esc(k.display_name) + '</td>'
+            + '<td style="padding:0.3em 0;"><button type="button" class="apikey-delete-btn" data-keyid="' + esc(k.keyid) + '" data-name="' + esc(k.display_name) + '">Delete</button></td>'
+            + '</tr>';
+    });
+    html += '</table>';
+    \$listEl.innerHTML = html;
+
+    // Wire delete buttons. confirm() before sending.
+    \$listEl.querySelectorAll('.apikey-delete-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var keyid = btn.getAttribute('data-keyid');
+        var name  = btn.getAttribute('data-name');
+        if (!confirm('Delete API key "' + name + '"?\\n\\nThis cannot be undone. Any client using this key will stop working.')) return;
+        btn.disabled = true;
+        btn.textContent = 'Deleting…';
+        call('delete', { keyid: keyid })
+          .then(function() { refresh(); })
+          .catch(function(e) {
+            alert('Failed: ' + e.message);
+            btn.disabled = false;
+            btn.textContent = 'Delete';
+          });
+      });
+    });
+  }
+
+  function refresh() {
+    \$listEl.innerHTML = '<p><i>Loading…</i></p>';
+    call('list').then(function(j) { renderList(j.keys || []); })
+                .catch(function(e) {
+                  \$listEl.innerHTML = '<p style="color:#a00;"><b>Error:</b> ' + esc(e.message) + '</p>';
+                });
+  }
+
+  \$genBtn.addEventListener('click', function() {
+    var label = \$genLabelEl.value;
+    \$genBtn.disabled = true;
+    \$genBtn.textContent = 'Generating…';
+    call('create', { label: label })
+      .then(function(j) {
+        \$genLabelEl.value = '';
+        \$newKeyEl.innerHTML = ''
+          + '<div style="border:2px solid #c80; background:#ffe; padding:1em; margin-top:0.5em;">'
+          + '<p style="margin-top:0;"><b>New API key — copy it now.</b><br>'
+          + 'For your security, this is the only time the key value will be shown. '
+          + 'You can still identify and revoke it later from the list above, but you '
+          + 'cannot retrieve the key string itself again.</p>'
+          + '<p style="margin:0;"><code style="font-size:1.2em; background:#fff; padding:0.5em; display:inline-block;">'
+          + esc(j.keyhash)
+          + '</code></p>'
+          + '</div>';
+        refresh();
+      })
+      .catch(function(e) {
+        alert('Failed: ' + e.message);
+      })
+      .finally(function() {
+        \$genBtn.disabled = false;
+        \$genBtn.textContent = 'Generate API Key';
+      });
+  });
+
+  refresh();
+})();
+</script>};
+
+    return $ret;
+}
+_code?>
+<=body
+page?>

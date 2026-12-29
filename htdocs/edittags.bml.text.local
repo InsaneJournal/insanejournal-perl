@@ -1,0 +1,52 @@
+;; -*- coding: utf-8 -*-
+.button.save|staleness=1
+.button.save=Save changes
+
+.current|staleness=1
+.current=Current tags:
+
+.disabled|staleness=1
+.disabled=Sorry, the tags system is currently disabled.
+
+.entry|staleness=1
+.entry=Entry:
+
+.error.db|staleness=1
+.error.db=Sorry, we encountered a database error.  Please try again.
+
+.intro|staleness=1
+.intro=Use the form below to edit the tags on this entry.
+
+.invalid.entry|staleness=1
+.invalid.entry=Specified entry is invalid.
+
+.invalid.journal|staleness=1
+.invalid.journal=Specified journal is invalid.
+
+.invalid.link|staleness=1
+.invalid.link=You have reached this page in an invalid way.  Please follow a link from an entry to edit tags.
+
+.invalid.notauthorized|staleness=1
+.invalid.notauthorized=You do not have access to view that entry.
+
+.permissions.add.yes|staleness=1
+.permissions.add.yes=You may add tags from the list above.
+
+.permissions.control.yes|staleness=1
+.permissions.control.yes=You may remove tags or create new ones.
+
+.permissions.none|staleness=1
+.permissions.none=(You do not have permission to edit tags on this entry.)
+
+.subject|staleness=1
+.subject=Subject:
+
+.title|staleness=1
+.title=Edit Tags on Entry
+
+.users|staleness=1
+.users=User's tags:
+
+.view|staleness=1
+.view=<a [[aopts]]>View</a> this entry.
+

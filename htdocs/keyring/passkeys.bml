@@ -1,0 +1,184 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::Passkey;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+    my $mid  = $sess->{masterid};
+    my $home = "$LJ::MASTER_SITEROOT/keyring/security.bml";
+
+    my @errors;
+    my $notice;
+
+    # Removing a key is a step-up action like removing any other credential.
+    my $step_up_ok = sub {
+        return LJ::MasterAccount->stepup_verify($mid,
+            code => LJ::trim($POST{stepup_code}), password => $POST{kpw},
+            sessid => $sess->{sessid});
+    };
+    my $stepup_sent = LJ::did_post()
+        ? LJ::MasterAccount->stepup_send_requested($mid, \%POST) : 0;
+
+    # Removing a key: a confirm page first, because the step-up for a keyring
+    # that holds passkeys is itself a passkey ceremony, and that needs a page
+    # of its own rather than a button in a table row.
+    my $remove_id = $GET{remove} || $POST{credid} || '';
+    if (length $remove_id && (!LJ::did_post() || $stepup_sent
+                              || ($POST{action} || '') eq 'remove')) {
+        require Crypt::Misc;
+        my $credid = eval { Crypt::Misc::decode_b64u($remove_id) };
+        my ($target) = grep { $_->{credid} eq ($credid // '') }
+                       @{ LJ::MasterAccount::Passkey->list($mid) };
+        unless ($target) {
+            $body .= "<?h1 $ML{'.head'} h1?><?p $ML{'.error.notfound'} p?>";
+            return;
+        }
+
+        if (LJ::did_post() && !$stepup_sent) {
+            push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+            push @errors, $ML{'.error.stepupfail'} if !@errors && !$step_up_ok->();
+            unless (@errors) {
+                my ($ok, $why) = LJ::MasterAccount::Passkey->remove($mid, $credid);
+                if ($ok) {
+                    $body .= "<?h1 $ML{'.removed.head'} h1?><?p $ML{'.removed'} p?>";
+                    $body .= "<?p " . BML::ml('.back.list', { aopts => "href='passkeys.bml'" }) . " p?>";
+                    return;
+                }
+                push @errors, ($ML{".error.$why"} || $ML{'.error.generic'});
+            }
+        }
+
+        my $name = defined $target->{nickname} && length $target->{nickname}
+            ? LJ::ehtml($target->{nickname}) : $ML{'.list.unnamed'};
+        $body .= "<?h1 $ML{'.remove.head'} h1?>";
+        $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+        $body .= "<?p " . BML::ml('.remove.intro', { name => $name }) . " p?>";
+        $body .= "<form method='post' action='passkeys.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(action => 'remove', credid => $remove_id);
+        $body .= LJ::MasterAccount->stepup_field_html($mid, \%ML, $stepup_sent);
+        $body .= "<input type='submit' value='$ML{'.btn.remove'}' /> ";
+        $body .= "<a href='passkeys.bml'>$ML{'.cancel'}</a></form>";
+        return;
+    }
+
+    my $keys = LJ::MasterAccount::Passkey->list($mid);
+    my $method = LJ::MasterAccount->stepup_method($mid);
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?p $ML{'.intro'} p?>";
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+    $body .= "<?p <b>" . LJ::ehtml($notice) . "</b> p?>" if $notice;
+
+    # --- the keys this keyring holds ------------------------------------------
+    if (@$keys) {
+        $body .= "<?h2 $ML{'.list.head'} h2?>";
+        $body .= "<table summary='' class='keyring-passkeys'>";
+        $body .= "<tr><th>$ML{'.list.name'}</th><th>$ML{'.list.added'}</th>" .
+                 "<th>$ML{'.list.lastused'}</th><th>$ML{'.list.uv'}</th><th></th></tr>";
+        foreach my $k (@$keys) {
+            require Crypt::Misc;
+            my $id = Crypt::Misc::encode_b64u($k->{credid});
+            my $name = defined $k->{nickname} && length $k->{nickname}
+                ? LJ::ehtml($k->{nickname}) : "<i>$ML{'.list.unnamed'}</i>";
+            $body .= "<tr><td>$name</td>";
+            $body .= "<td>" . LJ::ehtml(LJ::mysql_time($k->{timecreate})) . "</td>";
+            $body .= "<td>" . ($k->{lastused} ? LJ::ehtml(LJ::mysql_time($k->{lastused})) : $ML{'.list.never'}) . "</td>";
+            $body .= "<td>" . ($k->{uv_capable} ? $ML{'.list.uv.yes'} : $ML{'.list.uv.no'}) . "</td>";
+            $body .= "<td><a href='passkeys.bml?remove=" . LJ::eurl($id) . "'>" .
+                     "$ML{'.btn.remove'}</a></td></tr>";
+        }
+        $body .= "</table>";
+
+        $body .= "<?p $ML{'.remove.stepup.note'} p?>" if $method ne 'none';
+    } else {
+        $body .= "<?p $ML{'.list.none'} p?>";
+    }
+
+    # --- add one ---------------------------------------------------------------
+    # A step-up first, as for removing one (see LJ::MasterAccount->
+    # mark_credential_add): passing it unlocks the ceremony for a few minutes,
+    # and the endpoint spends the unlock when it stores the key.
+    my $add_ok = LJ::MasterAccount->recent_credential_add($mid, $sess->{sessid});
+    my @add_errors;
+    if (LJ::did_post() && ($POST{action} || '') eq 'add' && !$stepup_sent) {
+        push @add_errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+        push @add_errors, $ML{'.error.stepupfail'} if !@add_errors && !$step_up_ok->();
+        push @add_errors, $ML{'.error.generic'}
+            if !@add_errors && !LJ::MasterAccount->mark_credential_add($mid, $sess->{sessid});
+        # Back to a GET once unlocked: the page that holds the add button must
+        # not be the answer to this POST, or reloading it after the key is
+        # stored -- which the button's script does -- resubmits a step-up
+        # that has already been spent and reports it as a failure.
+        return BML::redirect("$LJ::MASTER_SITEROOT/keyring/passkeys.bml")
+            unless @add_errors;
+    }
+
+    $body .= "<?h2 $ML{'.add.head'} h2?>";
+    unless ($add_ok) {
+        $body .= "<?errorbar " . join("<br />", @add_errors) . " errorbar?>" if @add_errors;
+        $body .= "<?p $ML{'.add.stepup'} p?>";
+        $body .= "<form method='post' action='passkeys.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(action => 'add');
+        $body .= LJ::MasterAccount->stepup_field_html($mid, \%ML, $stepup_sent);
+        $body .= "<input type='submit' value='$ML{'.btn.continue'}' /></form>";
+        $body .= "<?p " . BML::ml('.back', { aopts => "href='$home'" }) . " p?>";
+        return;
+    }
+
+    # The ceremony is JavaScript: navigator.credentials.create() has no
+    # scriptless form. The page says so where script is off rather than
+    # showing a button that does nothing.
+    $body .= "<?p $ML{'.add.intro'} p?>";
+    $body .= "<?p $ML{'.add.two'} p?>";
+    $body .= "<noscript><?warningbar $ML{'.add.noscript'} warningbar?></noscript>";
+    $body .= "<div id='kr-pk-add'>";
+    $body .= "<p><label for='kr-pk-name'>$ML{'.add.name'}</label> " .
+             "<input type='text' id='kr-pk-name' size='24' maxlength='60' " .
+             "placeholder='" . LJ::ehtml($ML{'.add.name.hint'}) . "' /></p>";
+    $body .= "<p><button type='button' id='kr-pk-register'>$ML{'.btn.add'}</button> " .
+             "<span id='kr-pk-status'></span></p>";
+    $body .= "</div>";
+
+    # the token the endpoint checks; minted for that endpoint, not this page
+    my $tok = LJ::MasterAccount->form_auth(session => $sess, uri => '/keyring/passkey.bml');
+    $body .= "<script src='$LJ::JSPREFIX/keyring-passkey.js'></script>";
+    $body .= "<script>(function(){" .
+      "var b=document.getElementById('kr-pk-register'),s=document.getElementById('kr-pk-status');" .
+      "if(!b)return;" .
+      "if(!window.KeyringPasskey||!KeyringPasskey.supported()){b.disabled=true;" .
+        "s.textContent=" . _js($ML{'.add.unsupported'}) . ";return;}" .
+      "b.addEventListener('click',function(){" .
+        "b.disabled=true;s.textContent=" . _js($ML{'.add.waiting'}) . ";" .
+        "KeyringPasskey.register({authToken:" . _js($tok) . "," .
+          "nickname:document.getElementById('kr-pk-name').value})" .
+        ".then(function(r){if(r&&r.ok){location.reload();}" .
+          "else{s.textContent=" . _js($ML{'.add.failed'}) . "+' ('+(r&&r.error||'?')+')';b.disabled=false;}})" .
+        ".catch(function(e){s.textContent=(e&&e.message==='cancelled')?" .
+          _js($ML{'.add.cancelled'}) . ":" . _js($ML{'.add.failed'}) . ";b.disabled=false;});" .
+      "});})();</script>";
+
+    $body .= "<?p " . BML::ml('.back', { aopts => "href='$home'" }) . " p?>";
+    return;
+
+    sub _js { my $s = shift; $s = '' unless defined $s;
+              $s =~ s/\\/\\\\/g; $s =~ s/'/\\'/g; $s =~ s/</\\x3c/g; $s =~ s/\n/\\n/g; return "'$s'"; }
+}
+_code?>
+<?page
+head<=
+<=head
+body<=
+<?_code return $body; _code?>
+<=body
+title=><?_code return $title; _code?>
+page?>

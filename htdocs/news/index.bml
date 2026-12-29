@@ -1,0 +1,5 @@
+<?_code
+
+ return BML::redirect("https://announcements.insanejournal.com/");
+
+_code?>

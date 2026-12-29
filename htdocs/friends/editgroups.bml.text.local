@@ -1,0 +1,83 @@
+;; -*- coding: utf-8 -*-
+.btn.ge.del|staleness=1
+.btn.ge.del=Delete
+
+.btn.ge.new|staleness=1
+.btn.ge.new=New
+
+.btn.ge.ren|staleness=1
+.btn.ge.ren=Rename
+
+.btn.gs.private|staleness=1
+.btn.gs.private=Private
+
+.btn.gs.public|staleness=1
+.btn.gs.public=Public
+
+.btn.mv.down|staleness=1
+.btn.mv.down=Move down
+
+.btn.mv.up|staleness=1
+.btn.mv.up=Move up
+
+.confirm.delete|staleness=1
+.confirm.delete=Are you sure you wish to delete this custom friends group?
+
+.done.btn|staleness=1
+.done.btn=Save Changes
+
+.done.header|staleness=1
+.done.header=Done?
+
+.done.text|staleness=1
+.done.text=When you are done, press the button below to save your changes.
+
+.error.max30|staleness=1
+.error.max30|notes=It is important for the JavaScript on this page to work that this string remains a single line without linebreaks. Additionally, it must not contain any quotation marks.
+.error.max30=You have reached the maximum limit of 30 custom friends groups. If you have deleted one or more groups but have not saved the changes yet, do so now, then come back to this page and reload it. You will then be able to create new custom friends groups.
+
+.error.text|staleness=1
+.error.text=The server returned the following error message:
+
+.group.public|staleness=1
+.group.public=(public)
+
+.ingroup|staleness=1
+.ingroup=In group:
+
+.ingroup.not|staleness=1
+.ingroup.not=Not in group:
+
+.prompt.newname|staleness=1
+.prompt.newname=Enter the name for the new custom friends group:
+
+.prompt.rename|staleness=1
+.prompt.rename=Rename this custom friends group to:
+
+.saved.header|staleness=1
+.saved.header=Saved
+
+.saved.text|staleness=1
+.saved.text=Your custom friends groups are now saved.
+
+.text|staleness=1
+.text<<
+This page allows you to edit your custom friends groups.  Custom friends groups are used
+for setting security on items and for filtering your friends page.
+This page requires JavaScript to work.
+.
+
+.text.sec|staleness=1
+.text.sec<<
+<strong>Security note:</strong> If you wish to delete a group and make a new group,
+do <strong>not</strong> do this by renaming one group and then editing it.
+If you do this, all your old entries which are accessible to the old group will
+then be accessible to the new group.
+.
+
+.title|staleness=1
+.title=Edit Custom Friends Groups
+
+.yourgroups|staleness=1
+.yourgroups=Your custom friends groups:
+

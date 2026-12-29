@@ -1,0 +1,7 @@
+;; -*- coding: utf-8 -*-
+.managesettings|staleness=1
+.managesettings=Manage Comment Settings
+
+.maxnotshown|staleness=1
+.maxnotshown=Your account is only permitted to see the latest [[current]] entries, not the full limit of [[max]].
+

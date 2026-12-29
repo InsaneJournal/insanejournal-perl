@@ -1,0 +1,70 @@
+;; -*- coding: utf-8 -*-
+.abilities.title|staleness=1
+.abilities.title=Abilities
+
+.accept|staleness=1
+.accept=Accept
+
+.accepted.body|staleness=1
+.accepted.body=You have joined the following communities, with the mentioned abilities:
+
+.accepted.title|staleness=1
+.accepted.title=Invitations Accepted
+
+.actions.title|staleness=1
+.actions.title=Actions
+
+.back|staleness=1
+.back=Manage invites
+
+.community.title|staleness=1
+.community.title=Community
+
+.decline|staleness=1
+.decline=Decline
+
+.fromline|staleness=1
+.fromline=From [[user]] ([[date]])
+
+.label.admin|staleness=1
+.label.admin=Maintainer
+
+.label.member|staleness=1
+.label.member=Member
+
+.label.moderate|staleness=1
+.label.moderate=Moderator
+
+.label.post|staleness=1
+.label.post=Can Post
+
+.label.preapprove|staleness=1
+.label.preapprove=Unmoderated
+
+.manage|staleness=1
+.manage=Manage account
+
+.none.body|staleness=1
+.none.body=You have no pending community invitations at this time.
+
+.none.title|staleness=1
+.none.title=Nothing Pending
+
+.rejected.body|staleness=1
+.rejected.body=You have rejected the following community invitations:
+
+.rejected.title|staleness=1
+.rejected.title=Invitations Rejected
+
+.submit|staleness=1
+.submit=Submit Selections
+
+.title|staleness=1
+.title=Manage Community Invitations
+
+.undecided.body|staleness=1
+.undecided.body=You have not decided on actions for the following invitations:
+
+.undecided.title|staleness=1
+.undecided.title=Invitations Still Pending
+

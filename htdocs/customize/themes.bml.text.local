@@ -1,0 +1,19 @@
+;; -*- coding: utf-8 -*-
+.back2|staleness=1
+.back2=Back
+
+.default|staleness=1
+.default=Layout Default
+
+.error.notloggedin.header|staleness=1
+.error.notloggedin.header=Login Required
+
+.error.notloggedin.text|staleness=1
+.error.notloggedin.text=Before you customize your journal, you must first <a [[aopts]]>log in</a>.
+
+.error.s2required|staleness=1
+.error.s2required=S2 required.
+
+.title|staleness=1
+.title=Theme Previews
+

@@ -1,0 +1,348 @@
+/*
+name: Frankenblog
+designer: David McCreath
+designer_url: https://dmccreath.org/
+description: Suitable for monster freaks and headbangers
+layouts: one-column, two-column-left, two-column-right, three-column
+*/
+
+/*	COLORS */
+
+/*	color 1 */
+	a:link {
+		color: #72a61f;
+	}
+
+/*	color 2 */
+	.date-header,
+	.trackbacks h3,
+	.comments h3,
+	.comments form h2 {
+		color: #2b5daf;
+	}
+	
+	body.layout-two-column-right div#beta,
+	body.layout-two-column-left div#alpha,
+	body.layout-three-column div#alpha,
+	body.layout-three-column div#gamma {
+		border-color: #2b5daf;
+	}
+	
+	.module h2,
+	.module-search label {
+		border-bottom-color: #2b5daf;
+	}
+	
+/*	color 3 */
+	a:visited,
+	a:hover {
+		color: #ff9900;
+	}
+
+	
+/*	color 4 */
+	body,
+	.module h2,
+	.module-search label,
+	.module h2 a {
+		color: #cccccc;
+	}
+
+/*	color 5 */
+	#container-inner {
+		background-color: #101010;
+	}
+	#banner, #banner a {
+		color: #101010;
+	}
+
+/* LAYOUT */
+
+body {
+	background-image: url(clouds.jpg);
+	font: small "Lucida Grande", Arial, sans-serif;
+}
+
+#container {
+	background: url(lightning.gif) left top repeat-y;
+	width: 970px;
+	margin: 0 auto;
+}
+
+body.layout-three-column div#container {
+	background: url(lightning-wide.gif) left top repeat-y;
+	width: 1150px;
+}
+
+#container-inner {
+	border:0;
+	margin: 0 auto;
+	padding: 0;
+	width: 740px;
+}
+
+body.layout-three-column div#container-inner {
+	width: 980px;
+}
+
+#banner {
+	background: url(metal.jpg) 0 0 repeat-x;
+	font-family: "Trebuchet MS", Arial, sans-serif;
+	text-align: center;
+}
+
+#banner-inner {
+	padding: 40px 26px;
+	height: 60px;
+	margin: 0;
+}
+
+#banner a { text-decoration: none; }
+#banner a:hover { text-decoration: underline; }
+
+#banner h1 {
+	padding: 0; 
+	margin: 0; 
+	font-weight: bold; 
+}
+
+#banner h2 { 
+	padding: 0; 
+	margin: 4px 0 0 0; 
+	font-size: 100%;
+}
+
+#pagebody {
+	width: auto;
+	padding: 10px;
+}
+
+
+body.layout-two-column-right div#alpha {
+	float: left;
+	width: 500px;
+}
+
+body.layout-two-column-left div#beta,
+body.layout-three-column div#beta {
+	float: left;
+	width: 500px;
+	margin-left: 18px;
+}
+
+body.layout-two-column-right div#beta,
+body.layout-three-column div#gamma {
+	float: right;
+	width: 180px;
+	border-left-width: 1px;
+	border-left-style: solid;
+	padding: 0 0 0 18px;
+}
+
+
+body.layout-two-column-left div#alpha,
+body.layout-three-column div#alpha {
+	float: left;
+	width: 180px;
+	border-right-width: 1px;
+	border-right-style: solid;
+	padding: 0 18px 0 0;
+}
+
+/* reset the side columns for 3 col layout */
+body.layout-three-column div#gamma,
+body.layout-three-column div#alpha {
+	width: 180px;
+}
+
+.date-header {
+	font-size: 95%;
+}
+
+.entry {
+	margin-bottom: 30px;
+	position: relative;
+	overflow: visible;
+}
+
+.entry-body {
+	width: auto;
+	margin: 18px 0 0 0;
+}
+
+.entry-userpic {
+	width: 100px;
+	height: 100px;
+	position: absolute;
+	top: 30px;
+	left: 30px;
+	border: 1px solid #f90;
+	padding: 10px;
+	background: #fff;
+	display: none;
+}
+
+	
+	.entry-body ul {
+	}
+	
+	.entry-body li {
+		margin-bottom: .4em;
+	}
+	
+	.entry-body img {
+		float: right;
+		width: auto;
+		margin: 0 0 20px 20px;
+	}
+	
+	.entry-body blockquote {
+		margin: .6em 0 .8em 1.2em;
+	}
+	
+.entry-header {
+	margin: 0;
+	padding: 0;
+	font-family: "Trebuchet MS", Arial, sans-serif;
+	font-size: 140%;
+	font-weight: bold;
+	color: #666666;
+}
+	
+.entry-footer {
+	font-size: 90%;
+	padding-top: 1em;
+	padding: 0;
+	margin: 20px 0 0 0;
+	text-align: left;
+}
+	
+	.entry-footer a {
+		text-decoration: none;
+	}
+	
+	.entry-footer a:hover {
+		text-decoration: underline;
+	}
+	
+	.permalink {
+	}
+	
+	.post-footers {
+		display: block;
+		padding-bottom: .4em;
+	}
+	
+	.entry-footer .separator {
+		display: none;
+	}
+
+
+.module {
+	margin: 8px 0 16px;
+	width: auto;
+}
+
+.module-content {
+	margin: 0;
+	font-size: 90%;
+}
+
+.module h2,
+.module-search label {
+	font-family: "Trebuchet MS", Arial, sans-serif;
+	font-size: 100%;
+	padding-bottom: 3px;
+	border-bottom-width: 1px;
+	border-bottom-style: dotted;
+	margin-top: 0;
+}
+
+.module h2 a {
+	text-decoration: none;
+}
+
+.module h2 a:hover {
+	text-decoration: underline;
+}
+
+.module-search h2 {
+	display: none;
+}
+
+.module-search label {
+	display: block;
+	font-size: 114%;
+}
+
+.module-list {
+	margin-left: 5px;
+}
+
+.module-list li {
+	margin: 8px 0;
+}
+
+.module-list ul {
+	margin-left: 8px;
+}
+
+.module-syndicate,
+.module-powered {
+	padding: 10px;
+}
+
+.module-syndicate .module-content {
+	padding-left: 20px;
+	background: url(rss-icon.gif) 0 0 no-repeat;
+}
+
+.trackbacks, 
+.comments,
+.comments form {
+	border-top: 1px dotted #333;
+}
+
+.trackbacks h3,
+.comments h3,
+.comments form h2 {
+	font-size: 100%;
+}
+
+.comments form label {
+	margin-bottom: 4px;
+}
+	.trackback-footer,
+	.comment-footer {
+		font-size: 90%;
+		padding-top: 1em;
+		padding: 0;
+		margin: 1.4em 0;
+		text-align: left;
+	}
+	
+	.trackback-footer a,
+	.comment-footer a {
+		text-decoration: none;
+	}
+	
+	.trackback-footer a:hover,
+	.comment-footer a:hover {
+		text-decoration: underline;
+	}
+	
+	p.comments-open-moderated {
+		padding: 5px 10px;
+	}
+	
+#comment-text {
+	width: 495px;
+}
+
+.comments .comment-userpic {
+	float: right;
+}
+.entry-header A, .entry-header A:hover, .entry-header A:visited {
+        color: #666666;
+	text-decoration: none;
+}

@@ -1,0 +1,53 @@
+;; -*- coding: utf-8 -*-
+.browse.country.desc|staleness=1
+.browse.country.desc=Select a country to read journals from that country...
+
+.browse.country.title|staleness=1
+.browse.country.title=Browse Journals by Country
+
+.browse.usa.desc|staleness=1
+.browse.usa.desc=Click a US state below to read journals from that state, or click a country name below the map to read journals from that country.
+
+.browse.usa.title|staleness=1
+.browse.usa.title=Browse Journals by US State
+
+.error.accounttype2|staleness=1
+.error.accounttype2<<
+Sorry, your account type doesn't permit usage of the
+directory, or you aren't currently <a [[aopts]]>logged in</a>.  If your account type permits
+directory usage, be sure that you are logged in and then try again.
+.
+
+.error.notloggedin|staleness=1
+.error.notloggedin=You must <a [[aopts]]>login</a> to use the directory.
+
+.navcrap.matches|staleness=1
+.navcrap.matches=[[count]] matches
+
+.navcrap.xofy|staleness=1
+.navcrap.xofy=Page [[curpage]] of [[totpages]] shown (records [[reca]]-[[recb]])
+
+.open|staleness=1
+.open=Open
+
+.post|staleness=1
+.post=Post
+
+.search.monkey|staleness=1
+.search.monkey=Hundreds of trained monkeys are currently running about finding your search results.  Please stand by.
+
+.search.new|staleness=1
+.search.new=New Query
+
+.search.overflow|staleness=1
+.search.overflow=<b>Search results limited to [[count]] results.  Please refine your query.</b>
+
+.search.title|staleness=1
+.search.title=Searching
+
+.update|staleness=1
+.update=Update:
+
+.user|staleness=1
+.user=User
+

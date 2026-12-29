@@ -1,0 +1,236 @@
+#!/usr/bin/perl
+#
+# SES bounce + complaint feedback consumer.
+#
+# Long-poll loops on the two SQS queues populated by SES via SNS
+# (terraform/ses-feedback.tf), parses each event, and writes to
+# the email_suppression table via LJ::Mail::Suppression.
+#
+# Designed to run as an ECS Fargate Spot task with desiredCount=1
+# (terraform/ecs-ses-feedback.tf). Single-task is fine — the queues
+# are FIFO-ish enough at our volume (<5K events/mo expected) and
+# SQS handles at-least-once delivery, so the dedup in
+# LJ::Mail::Suppression::add_suppression's ON DUPLICATE KEY UPDATE
+# means a re-delivered message is a no-op.
+#
+# SIGTERM-safe — drains the current iteration, then exits 0 cleanly
+# inside Fargate Spot's 120s shutdown window. Works the same way
+# LJ::Worker::TheSchwartz does in the other workers.
+
+use strict;
+use warnings;
+use lib "$ENV{LJHOME}/cgi-bin";
+
+require "ljlib.pl";
+use LJ::Mail::Suppression;
+use LJ::AWS::SQS;
+use JSON::PP qw(decode_json encode_json);
+
+my $REGION         = $ENV{AWS_REGION} || 'us-east-2';
+my $BOUNCES_URL    = $ENV{SES_BOUNCES_QUEUE_URL}
+    or die "SES_BOUNCES_QUEUE_URL env var required";
+my $COMPLAINTS_URL = $ENV{SES_COMPLAINTS_QUEUE_URL}
+    or die "SES_COMPLAINTS_QUEUE_URL env var required";
+
+# Long-poll for up to 20 seconds per receive call (SQS max). Keeps
+# the worker idle most of the time at near-zero cost.
+my $LONG_POLL_SECONDS = 20;
+my $MAX_MESSAGES_PER_RECEIVE = 10;
+
+my $quit = 0;
+$SIG{TERM} = sub { $quit = 1 };
+$SIG{INT}  = sub { $quit = 1 };
+
+my $sqs = LJ::AWS::SQS->new(region => $REGION)
+    or die "ses-feedback: could not initialise SQS client (no AWS credentials?)";
+
+print STDERR "ses-feedback: starting; bounces=$BOUNCES_URL complaints=$COMPLAINTS_URL\n";
+
+while (!$quit) {
+    my $got_any = 0;
+    $got_any += _drain($BOUNCES_URL,    'bounce');
+    $got_any += _drain($COMPLAINTS_URL, 'complaint');
+
+    # If both queues were empty we'd already have blocked for the
+    # poll window inside receive_message — no need to sleep further.
+    # If we got work, loop right back.
+    last if $quit;
+}
+
+print STDERR "ses-feedback: SIGTERM received, exiting cleanly\n" if $quit;
+exit 0;
+
+# Long-poll the queue once and process any messages received.
+# Returns the number of messages handled.
+sub _drain {
+    my ($queue_url, $kind) = @_;
+    my $count = 0;
+
+    my $resp = eval {
+        $sqs->receive_message(
+            QueueUrl              => $queue_url,
+            MaxNumberOfMessages   => $MAX_MESSAGES_PER_RECEIVE,
+            WaitTimeSeconds       => $LONG_POLL_SECONDS,
+            VisibilityTimeout     => 60,
+            # Surface ApproximateReceiveCount so the defensive
+            # poison-message guard below can drop after N receives.
+            AttributeNames        => ['ApproximateReceiveCount'],
+        );
+    };
+    if ($@) {
+        warn "ses-feedback: ReceiveMessage($queue_url) failed: $@";
+        sleep 5;
+        return 0;
+    }
+
+    my $msgs = $resp->{Messages} || [];
+    foreach my $msg (@$msgs) {
+        last if $quit;
+
+        my $err;
+        my $ok = eval {
+            _handle_message($msg, $kind);
+            1;
+        };
+        $err = $@ unless $ok;
+
+        # JSON/UTF-8 decode failures are deterministic poison — no
+        # redrive policy will rescue them. Delete + warn instead of
+        # looping.
+        if (!$ok && $err && $err =~ /malformed JSON|garbage|JSON::PP::Boolean|expected string|expected.*at character|Wide character|malformed UTF-8/i) {
+            warn "ses-feedback: dropping permanently-malformed message ($kind): $err / body=" . substr($msg->{Body} // '', 0, 200);
+            eval {
+                $sqs->delete_message(
+                    QueueUrl      => $queue_url,
+                    ReceiptHandle => $msg->{ReceiptHandle},
+                );
+            };
+            next;
+        }
+
+        # Defensive guard: if SQS reports a high ApproximateReceiveCount
+        # for this message, the redrive policy may not be wired. Drop
+        # rather than loop forever billing SQS poll charges. The
+        # threshold must stay ABOVE the queues' redrive maxReceiveCount
+        # (5, terraform/ses-feedback.tf) — when redrive is wired it
+        # dead-letters first, which preserves the message for later
+        # redrive; this guard deletes outright and is last-resort only.
+        my $recv = $msg->{Attributes}{ApproximateReceiveCount} // 0;
+        if (!$ok && $recv >= 10) {
+            warn "ses-feedback: dropping after $recv receive attempts ($kind): $err / body=" . substr($msg->{Body} // '', 0, 200);
+            eval {
+                $sqs->delete_message(
+                    QueueUrl      => $queue_url,
+                    ReceiptHandle => $msg->{ReceiptHandle},
+                );
+            };
+            next;
+        }
+
+        if (!$ok) {
+            # Transient — leave for SQS redrive policy to ferry to DLQ
+            # after maxReceiveCount visible-receives.
+            warn "ses-feedback: handler error ($kind, recv=$recv), leaving for redrive: $err";
+            next;
+        }
+
+        eval {
+            $sqs->delete_message(
+                QueueUrl      => $queue_url,
+                ReceiptHandle => $msg->{ReceiptHandle},
+            );
+        };
+        warn "ses-feedback: DeleteMessage failed: $@" if $@;
+        $count++;
+    }
+
+    return $count;
+}
+
+sub _handle_message {
+    my ($msg, $kind) = @_;
+
+    # LJ::AWS::SQS decode_json's the whole ReceiveMessage response, so
+    # Body arrives as a character string — but decode_json here wants
+    # octets. Re-encode first, or any non-ASCII in the event (a UTF-8
+    # subject line is enough) croaks "Wide character in subroutine
+    # entry" and the message loops to the DLQ unprocessed.
+    my $raw = $msg->{Body};
+    utf8::encode($raw) if utf8::is_utf8($raw);
+    my $body = decode_json($raw);
+
+    # SES events use eventType (configuration-set publishing) or
+    # notificationType (older API). Handle both.
+    my $event_type = $body->{eventType} || $body->{notificationType} || '';
+
+    if ($kind eq 'bounce' || lc($event_type) eq 'bounce') {
+        _handle_bounce($body);
+    }
+    elsif ($kind eq 'complaint' || lc($event_type) eq 'complaint') {
+        _handle_complaint($body);
+    }
+    else {
+        warn "ses-feedback: unknown event type '$event_type' on $kind queue: "
+           . $msg->{Body};
+    }
+}
+
+# Bounce event payload (per SES docs):
+#   bounce: {
+#     bounceType: 'Permanent' | 'Transient' | 'Undetermined',
+#     bounceSubType: 'General' | 'NoEmail' | 'Suppressed' | ...,
+#     bouncedRecipients: [ { emailAddress, ... }, ... ],
+#     timestamp, feedbackId, ...
+#   }
+sub _handle_bounce {
+    my ($body) = @_;
+    my $bounce = $body->{bounce} || return;
+
+    my $bounce_type = $bounce->{bounceType} || 'Undetermined';
+    my $sub_type    = $bounce->{bounceSubType} || '';
+
+    # Map SES Permanent → bounce_permanent, anything else →
+    # bounce_transient. Undetermined is treated as transient
+    # (back off briefly, retry later) which is the conservative
+    # choice — better to occasionally re-attempt a dead address
+    # than to permanently suppress a transient hiccup.
+    my $reason = ($bounce_type eq 'Permanent')
+                  ? 'bounce_permanent'
+                  : 'bounce_transient';
+
+    my $rcpts = $bounce->{bouncedRecipients} || [];
+    foreach my $r (@$rcpts) {
+        my $addr = $r->{emailAddress} || next;
+        LJ::Mail::Suppression::add_suppression(
+            $addr,
+            reason      => $reason,
+            bounce_type => "$bounce_type/$sub_type",
+            source      => 'ses',
+            evidence    => encode_json($body),
+        );
+    }
+}
+
+# Complaint event payload:
+#   complaint: {
+#     complainedRecipients: [ { emailAddress, ... }, ... ],
+#     timestamp, feedbackId, complaintFeedbackType, ...
+#   }
+sub _handle_complaint {
+    my ($body) = @_;
+    my $complaint = $body->{complaint} || return;
+
+    my $sub_type = $complaint->{complaintFeedbackType} || '';
+
+    my $rcpts = $complaint->{complainedRecipients} || [];
+    foreach my $r (@$rcpts) {
+        my $addr = $r->{emailAddress} || next;
+        LJ::Mail::Suppression::add_suppression(
+            $addr,
+            reason      => 'complaint',
+            bounce_type => $sub_type,
+            source      => 'ses',
+            evidence    => encode_json($body),
+        );
+    }
+}

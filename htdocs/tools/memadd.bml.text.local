@@ -1,0 +1,133 @@
+;; -*- coding: utf-8 -*-
+.add_previous|staleness=1
+.add_previous<<
+<?h1 Add to memories... h1?>
+<?p To add the journal entry you were just viewing to your "memories", fill out the form below. p?>
+.
+
+.body.added.header|staleness=1
+.body.added.header=Success
+
+.body.added.next.entry|staleness=1
+.body.added.next.entry=Go back to the entry
+
+.body.added.next.friends|staleness=1
+.body.added.next.friends=Read your Friends page
+
+.body.added.next.journal|staleness=1
+.body.added.next.journal=Continue reading [[user]]
+
+.body.added.next.view|staleness=1
+.body.added.next.view=View all your memories
+
+.body.added.text|staleness=1
+.body.added.text=Your list of memorable entries has been updated.
+
+.description|staleness=1
+.description=Description:
+
+.description.text|staleness=1
+.description.text<<
+  Give this journal entry a description that you can remember it by.  
+  To delete this entry from your list of memorable posts, enter a blank description.
+.
+
+.edit_previous|staleness=1
+.edit_previous<<
+<?h1 Edit memorable entry... h1?>
+<?p To edit the settings for this memorable entry, fill out the form below. p?>
+.
+
+.error.deleted.body|staleness=1
+.error.deleted.body=The journal entry previously described as "[[desc]]" has been removed from your list of memorable posts.
+
+.error.deleted.title|staleness=1
+.error.deleted.title=Memory deleted
+
+.error.entry_deleted|staleness=1
+.error.entry_deleted=Journal entry no longer exists.  Memory deleted.
+
+.error.fivekeywords|staleness=1
+.error.fivekeywords=Only 5 keywords/categories are allowed per memorable post.
+
+.error.invalid_security|staleness=1
+.error.invalid_security=Invalid or missing security option.
+
+.error.maxsize|staleness=1
+.error.maxsize=This keyword exceeds the maximum allowed size: "[[keyword]]"
+
+.error.nodescription.body|staleness=1
+.error.nodescription.body<<
+To add a journal entry to your list of memories, you need to provide a description.  
+To delete a memory, you can edit it and remove the description, but you didn't already have this entry in your memories.
+.
+
+.error.nodescription.title|staleness=1
+.error.nodescription.title=No description
+
+.form.reset|staleness=1
+.form.reset=Reset
+
+.form.submit|staleness=1
+.form.submit=Submit
+
+.keywords|staleness=1
+.keywords=Keywords:
+
+.keywords.example|staleness=1
+.keywords.example=Example:  <B>Funny, Geeky, Romantic</B>
+
+.keywords.select|staleness=1
+.keywords.select=Or, you can also select keywords you've used in the past:
+
+.keywords.text|staleness=1
+.keywords.text<<
+  Why is this post memorable?
+  Enter up to five comma separated keywords or categories so you can find it later. You can also select keywords you've used in the past.
+.
+
+.login.enterinfo|staleness=1
+.login.enterinfo=Enter username and password of the account you wish to save the memory into.
+
+.multiple_selections|staleness=1
+.multiple_selections=Hold down 'Control' while clicking keywords to select multiple ones.
+
+.security|staleness=1
+.security=Security:
+
+.security.friendsonly|staleness=1
+.security.friendsonly=Friends Only
+
+.security.private|staleness=1
+.security.private=Private
+
+.security.public|staleness=1
+.security.public=Public 
+
+.title|staleness=1
+.title=Add to Memories
+
+.title.added|staleness=1
+.title.added=Added
+
+.title.add_memory|staleness=1
+.title.add_memory=Add Memorable Entry
+
+.title.deleted|staleness=1
+.title.deleted=Deleted
+
+.title.edit_memory|staleness=1
+.title.edit_memory=Edit Memorable Entry
+
+.whocansee|staleness=1
+.whocansee<<
+  Who can see that you've marked this post as memorable?
+  Everybody, only people you list as a friend, or just you?
+.
+
+.whocansee.comm|staleness=1
+.whocansee.comm<<
+  Who can see that you've marked this post as memorable?
+  Everybody, only members of the community, or only maintainers of the community?
+.
+

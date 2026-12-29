@@ -1,0 +1,49 @@
+;; -*- coding: utf-8 -*-
+.btn.invite|staleness=1
+.btn.invite=Invite 'em!
+
+.error.bademail|staleness=1
+.error.bademail=Bogus looking email: [[errormsg]]
+
+.error.noemail|staleness=1
+.error.noemail=Please enter your friend's email address.
+
+.error.noimagesallowed|staleness=1
+.error.noimagesallowed=Images are not allowed in this message.
+
+.error.noname|staleness=1
+.error.noname=Please enter your friend's name.
+
+.error.nooffsitelinksallowed|staleness=1
+.error.nooffsitelinksallowed=Links to sites other than [[sitename]] are not allowed in this message.
+
+.error.overratelimit|staleness=1
+.error.overratelimit=It looks like you are inviting a lot of your friends to [[sitename]]. To help us combat SPAM, you may wish to send the rest of your invitations via your own email address. Make sure you include the invite link in your email which you can find <a [[aopts]]>at the top of the page</a>.
+
+.error.useralreadyhasaccount|staleness=1
+.error.useralreadyhasaccount=You are sending this invite to a user that already has an account.
+
+.form.header|staleness=1
+.form.header=Fill out this form to invite someone to [[sitename]]:
+
+.form.input.email|staleness=1
+.form.input.email=Your friend's email:
+
+.form.input.message|staleness=1
+.form.input.message=Your message to them:
+
+.form.input.name|staleness=1
+.form.input.name=Your friend's name:
+
+.form.note|staleness=1
+.form.note=If you want to invite your friend to a specific community, you can mention the community name and URL here.
+
+.intro|staleness=1
+.intro=Use this form as often as you like, or just cut and paste this link and send from your own email account: <strong><a [[aopts]]>[[createlink]]</a></strong>
+
+.success|staleness=1
+.success=Message sent to [[email]]! Want to invite somebody else?
+
+.title|staleness=1
+.title=Invite a Friend!
+

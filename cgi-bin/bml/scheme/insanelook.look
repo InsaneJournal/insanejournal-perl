@@ -1,0 +1,354 @@
+#
+# Welcome to GENERIC.LOOK for the Insane scheme
+#
+# by....
+# 	Brad Fitzpatrick
+# 	bradfitz@bradfitz.com
+#
+# customized for InsaneJournlday by...
+#       Jason Vervlied
+#	squeaky@insanejournal.com
+#
+######################### little stuff
+
+_parent=>global.look
+AL=>{P}<I><A HREF="%%DATA1%%">%%DATA2%%</A></I> <IMG SRC="<?imgprefix?>/external_link.gif" WIDTH=16 HEIGHT=11 ALIGN=ABSMIDDLE>
+AWAYLINK=>{P}<I><A HREF="%%DATA1%%">%%DATA2%%</A></I> <IMG SRC="<?imgprefix?>/external_link.gif" WIDTH=16 HEIGHT=11 ALIGN=ABSMIDDLE>
+
+H1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#11FF11"><B>%%DATA%%</B></FONT>
+H1/FOLLOW_CHOICES=>{D}<FONT FACE="Arial,Helvetica" COLOR="#11FF11"><B>%%DATA%%</B></FONT>
+HEAD1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#11FF11"><B>%%DATA%%</B></FONT>
+
+H2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#11FF11" SIZE=-1><B>%%DATA%%</B></FONT>
+HEAD2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#11FF11" SIZE=-1><B>%%DATA%%</B></FONT>
+
+# Banner Header: search results banner, content desriptor, etc...
+BH=>{D}<P ALIGN=CENTER><FONT FACE="Arial,Helvetica" COLOR="#11FF11" SIZE=-1><B>%%DATA%%</B></FONT>
+
+GRIN=>&lt;grin&gt;
+HR=><P ALIGN="CENTER"><FONT COLOR=#0a7819>*</FONT></P>
+
+NEWLINE=>{D}<BR>&nbsp;&nbsp;&nbsp;&nbsp;
+
+STANDOUTO<=
+{D}<CENTER><FONT SIZE=1><BR></FONT><TABLE ALIGN=CENTER CELLPADDING=8 BORDER=1 BGCOLOR=#555555 BORDERCOLORLIGHT=#BBBBBB
+BORDERCOLORDARK=#777777><TR><TD VALIGN=CENTER>
+%%DATA%%
+
+</TD></TR></TABLE></CENTER>
+<=STANDOUTO
+
+STANDOUT<=
+{D}<CENTER><FONT SIZE=1><BR></FONT>
+<table cellspacing=0 cellpadding=0 border=0 bgcolor="#AAAAAA">
+ <tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?imgprefix?>/dot_green.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr><tr>
+  <td width=7>
+   <img width=7 height=1 src="<?imgprefix?>/dot_green.gif" alt=""></td>
+  <td valign=top>
+%%DATA%%
+
+  </td>
+  <td width=7>
+   <img width=7 height=1 src="<?imgprefix?>/dot_green.gif" alt=""></td>
+ </tr><tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?imgprefix?>/dot_green.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr>
+</table>
+
+</CENTER>
+<=STANDOUT
+
+EMCOLOR=>{S}#c0c0c0
+HOTCOLOR=>{S}#ff0000
+EMCOLORLITE=>{S}#e2e2e2
+screenedbarcolor=>{S}#d0d0d0
+
+######################### choices stuff
+
+CHOICE=>{P}<DT><A HREF="%%DATA2%%"><FONT FACE="Arial,Helvetica"><B>%%DATA1%%</B></FONT></A><DD><FONT SIZE="2">%%DATA3%%</FONT>
+
+CHOICES<=
+{F}<P><DIV CLASS="choice"><TABLE WIDTH="100%" CELLPADDING="2" CELLSPACING="5">
+<TR>
+<TD VALIGN=TOP WIDTH="50%">
+<DL>
+%%ITEMS%%
+</DL>
+</TD>
+<TD VALIGN=TOP WIDTH="50%">
+<DL>
+%%ITEMSB%%
+</DL>
+</TD>
+</TR>
+</TABLE></DIV>
+<=CHOICES
+
+##################################################################################
+################################### MAIN PAGE ####################################
+##################################################################################
+
+PAGE<=
+{F}<!DOCTYPE html>
+<HTML>
+<HEAD>
+<?LOAD_PAGE_INFO?>
+
+<style type=text/css>
+<!--
+/* privatemessages.bml stuff */
+
+#message_list table.main {
+    width: 100%;
+    border-style: ridge;
+    border-width: 4px
+}
+
+#message_list td {
+    border-style: solid;
+    border-width: 1px
+}
+
+#message_view table.main {
+    width: 100%;
+    border-style: ridge;
+    border-width: 4px
+}
+
+#message_view td {
+    border-style: solid;
+    border-width: 1px
+}
+
+#message_view td.viewfrom {
+    width: 100px;
+    white-space: nowrap
+}
+
+#message_view td.viewsub {
+    width: 400px;
+    text-align: left
+}
+
+#message_view td.viewdate {
+    width: 275px;
+    text-align: right;
+    white-space: nowrap
+}
+
+#message_view td.viewmsg {
+    width: 100%;
+    text-align: left
+}
+
+#message_view table.buttons {
+    widht: 75%;
+    border: none;
+}
+
+#message_view td.buttons {
+    width: 150px;
+    border: none;
+    text-align: center;
+    white-space: nowrap
+}
+
+#message_view a.buttons {
+    text-decoration: none;
+    font-weight: bold;
+}
+
+%%css%%
+
+-->
+</style>
+%%HEAD%%
+<TITLE>%%TITLE%%</TITLE>
+<?_code LJ::res_includes() _code?>
+</HEAD>
+<BODY BGCOLOR=#000000 TOPMARGIN="0" LEFTMARGIN="0" MARGINHEIGHT="0" MARGINWIDTH="0" TEXT=#0a7819 LINK=#0a7819 VLINK=#0a7819>
+<?_code LJ::MasterAccount->strip_frame_html(LJ::MasterAccount::current_url()) _code?>
+
+<?_code LJ::notify_pm() _code?>
+<TABLE WIDTH=100% BORDER=0 CELLPADDING=0 CELLSPACING=0 BGCOLOR="#000000">
+<TBODY>
+	<TR WIDTH=100%>
+		<TD VALIGN=BOTTOM ALIGN=LEFT HEIGHT=100>
+   		<TABLE BACKGROUND="" HEIGHT=95 WIDTH=100% BORDER=0>
+			<TBODY>
+      				<TR>
+        				<TD HEIGHT=75 WIDTH=330 VALIGN=TOP colspan='2'>
+						<IMG SRC="<?imgprefix?>/insane/title.gif" WIDTH=325 HEIGHT=75>
+                                                </map>
+					</TD>
+    				</TR>
+				<TR>
+					<TD valign="top" align="left" colspan='2' height='25'>
+<?_code
+  my $remote = LJ::get_remote();
+  my $remuser;
+  if ($remote->{'user'}){
+  	$remuser = $remote->{'user'};
+  }
+  my $uri = BML::get_uri();
+  if ($remuser) {
+	$ret .= '<b>Current logged in user:&nbsp;';
+        $ret .= LJ::ljuser($remuser);
+        $ret .= '</b><br>';
+  } else {
+	$ret .= "<form action=\"$LJ::SITEROOT/login.bml\" method='post'>";
+	$ret .= "<input type='hidden' name='mode' value='login'>";
+	$ret .=	"Username:&nbsp;<input type=\"text\" name=\"user\" size=\"15\" class=\"login\">&nbsp;&nbsp;Password:&nbsp;<input type=\"password\" name=\"password\" size=\"10\" class=\"login\">&nbsp;&nbsp;<input type=image src=\"$LJ::IMGPREFIX/insane/login_but.gif\" width=\"48\" height=\"15\" border=\"0\">";
+	$ret .= '</form>';
+  }
+  return $ret;
+_code?>
+                                                &nbsp;<font color="#FF0000">The logo contest ends tonight, vote now at <?ljcomm ij_logo ljcomm?>
+						<br>
+    					</TD>
+				</TR>
+			</TBODY>
+   		</TABLE>
+		<div align="right"></div>
+		</TD>
+	</TR>
+</TBODY>
+</TABLE>
+
+<TABLE BORDER=0 CELLPADDING=0 CELLSPACING=0>
+<TR VALIGN=TOP>
+<TD WIDTH=145 BGCOLOR=#FFFFFF NOWRAP><IMG SRC="<?imgprefix?>/insane/hline.gif" WIDTH=145 HEIGHT=25 ALT="">
+
+<TABLE WIDTH=144 BORDER=0 CELLSPACING=0 CELLPADDING=0>
+<TR><TD WIDTH = 140>
+
+<?_code
+
+ $ret = "";
+ $ret .= "<FONT FACE='Arial,Helvetica' SIZE=-1>\n";
+
+ sub dump_entry
+ {
+     my ($ret, $listref, $depth) = @_;
+
+     foreach my $mi (@$listref)
+     {
+	 if ($depth==0) {
+	     $$ret .= "<P><IMG SRC=\"<?imgprefix?>/insane/bullet.gif\" WIDTH=10 HEIGHT=10 HSPACE=2 ALIGN=ABSMIDDLE>";
+	 } else {
+	     $$ret .= "&nbsp;" x ($depth*3+1);
+	     $$ret .= $mi->{'cont'} ? "&nbsp;&nbsp;" : "- ";
+	 }
+
+	 my $name = $mi->{'name'};
+	 $name =~ s/ /&nbsp;/g;
+	 if (! defined $mi->{'uri'}) {
+	     if ($depth == 0) {
+		 $$ret .= "<B>$name</B><BR>";
+	     } else {
+		 $$ret .= "$name<BR>";
+	     }
+	 } elsif ($mi->{'match'} ?
+		  ($ENV{'REQUEST_URI'} =~ /$mi->{'match'}/) :
+		  ($ENV{'REQUEST_URI'} eq $mi->{'uri'})
+		  ){
+	     $$ret .= "<B><SPAN style=\"background-color: #FFFFFF\"><FONT COLOR=#0000D0>$name</FONT></SPAN></B><BR>";
+	 } else {
+	     $$ret .= "<A HREF=\"$mi->{'uri'}\">$name</A><BR>";
+	 }
+
+	 if ($mi->{'children'} &&
+	     ($mi->{'recursematch'} ? $ENV{'REQUEST_URI'} =~ /$mi->{'recursematch'}/ : 1)) {
+	     &dump_entry($ret, $mi->{'children'}, $depth+1);
+	 }
+     }
+
+ }
+
+&dump_entry(\$ret, \@sidebar, 0);
+
+
+ return $ret;
+
+_code?>
+
+<?_code
+#
+#require '/home/lj/cgi-bin/ljlib.pl';
+#
+#    $remote = LJ::get_remote();
+#    if ($remote) {
+#        $u = $remote->{'caps'}
+#    }
+# my $ret;
+# $ret .= "<br /><br />\n";
+# $ret .= "<center>\n";
+# $ret .= "\n<script language='JavaScript'>\n";
+# $ret .= "<!--\n";
+# $ret .= "google_ad_client = 'pub-4149055414517103'\;\n";
+# $ret .= "google_ad_width = 120\;\n";
+# $ret .= "google_ad_height = 600\;\n";
+# $ret .= "google_ad_format = '120x600_as'\;\n";
+# $ret .= "// -->\n";
+# $ret .= "</script>\n";
+# $ret .= "<script language='JavaScript'\n";
+# $ret .= "src='https://pagead2.googlesyndication.com/pagead/show_ads.js'>\n";
+# $ret .= "</script>\n";
+# $ret .= "</center>\n";
+#
+# if ($u < 8 ) {
+#        return $ret;
+# } else { return "\nPaid user no Ads :-)"; }
+#
+_code?>
+
+</FONT>
+
+</TD></TR></TABLE>
+</TD>
+<TD ALIGN=LEFT BACKGROUND="<?imgprefix?>/insane/vline.gif" WIDTH=25 NOWRAP>
+   <IMG SRC="<?imgprefix?>/insane/linetop.gif" WIDTH=25 HEIGHT=25 ALT=""><BR>
+   <IMG SRC="<?imgprefix?>/insane/vline.gif" WIDTH=25 HEIGHT=800 ALT="">
+</TD>
+<TD>
+
+<IMG SRC="<?imgprefix?>/dot_green.gif" WIDTH=1 HEIGHT=3><BR>
+
+%%BODY%%
+
+</TD>
+<TD WIDTH=20>&nbsp;</TD>
+</TR>
+
+<!-- table closure row -->
+<TR>
+<TD WIDTH=145 NOWRAP><IMG SRC="<?imgprefix?>/insane/sidebarfade.gif" WIDTH=145 HEIGHT=25 ALT=""></TD>
+<TD WIDTH=25 NOWRAP><IMG SRC="<?imgprefix?>/insane/sidebarfade_line.gif" WIDTH=25 HEIGHT=25 ALT=""></TD></TD>
+<TD>
+&nbsp;
+</TD>
+<TD WIDTH=20>&nbsp;</TD>
+</TR>
+</TABLE>
+<!-- /table closure row -->
+
+<TABLE WIDTH=100%>
+<TR>
+<TD ALIGN=RIGHT>
+	<FONT FACE="Arial, Helvetica" SIZE="-2">
+	</FONT>
+</TD>
+</TR>
+</TABLE>
+
+</BODY>
+</HTML>
+<=PAGE

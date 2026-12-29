@@ -1,0 +1,128 @@
+<?_code
+{
+    use strict;
+    use vars qw(%GET %POST);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::Passkey;
+    use LJ::MasterAccount::Switch;
+
+    # A JSON endpoint, not a page: no <?page?> wrapper, and the _code block
+    # RETURNS the document -- a BML code block prints its return value. Set
+    # $body inside a page template instead and the JSON arrives wrapped in the
+    # whole site chrome, which breaks every ceremony on the first click.
+    # Modelled on switcher_data.bml.
+    #
+    # Never JSONP, no CORS: a cross-origin fetch gets an opaque response,
+    # which is the same-origin policy doing exactly what we want here.
+    my $r = eval { Apache2::RequestUtil->request };
+    BML::set_content_type('application/json; charset=utf-8');
+    if ($r) {
+        $r->err_headers_out->set('X-Content-Type-Options' => 'nosniff');
+        $r->err_headers_out->set('Cache-Control' => 'private, no-store');
+        $r->err_headers_out->set('Vary' => 'Cookie');
+    }
+    BML::finish();
+    require JSON;
+    my $json = sub { return JSON::encode_json($_[0]) };
+    my $fail = sub { return $json->({ ok => 0, error => shift }) };
+
+    return $fail->('disabled') unless LJ::MasterAccount->enabled;
+
+    my $cookie_hdr = $r ? $r->headers_in->{'Cookie'} : undef;
+    my ($sess) = LJ::MasterAccount::Session->current();
+    my $action = $GET{action} || $POST{action} || '';
+
+    # --- options: mint a challenge, hand back what the browser API needs -------
+    if ($action eq 'options') {
+        my $mode = $GET{mode} || '';
+        if ($mode eq 'register') {
+            return $fail->('needlogin') unless $sess;
+            return $fail->('stepup')
+                unless LJ::MasterAccount->recent_credential_add($sess->{masterid}, $sess->{sessid});
+            my $o = LJ::MasterAccount::Passkey->registration_options($sess->{masterid})
+                or return $fail->('generic');
+            return $json->($o);
+        }
+        if ($mode eq 'auth') {
+            # signed in: a step-up, so only this keyring's keys are offered.
+            # signed out: a sign-in, discoverable across all keys for this RP.
+            my $o = LJ::MasterAccount::Passkey->authentication_options(
+                $sess ? $sess->{masterid} : undef) or return $fail->('generic');
+            return $json->($o);
+        }
+        return $fail->('badmode');
+    }
+
+    return $fail->('method') unless LJ::did_post();
+
+    require JSON;
+    my $resp = eval { JSON::decode_json($POST{response} || '') };
+    return $fail->('badresponse') unless ref $resp eq 'HASH';
+
+    # --- register: a new key on the signed-in keyring ------------------------
+    if ($action eq 'register') {
+        return $fail->('needlogin') unless $sess;
+        # State change on the keyring: the keyring-bound token, like every
+        # other write behind a session.
+        return $fail->('stale') unless LJ::MasterAccount->check_form_auth(
+            session => $sess, token => $POST{auth}, uri => '/keyring/passkey.bml');
+        # The step-up the page took, spent only once the key is stored, so a
+        # cancelled or failed prompt can be retried without another one.
+        return $fail->('stepup')
+            unless LJ::MasterAccount->recent_credential_add($sess->{masterid}, $sess->{sessid});
+        my ($ok, $res) = LJ::MasterAccount::Passkey->complete_registration(
+            masterid => $sess->{masterid}, response => $resp,
+            cookie_header => $cookie_hdr, nickname => LJ::trim($POST{nickname}));
+        return $fail->($res) unless $ok;
+        LJ::MasterAccount->consume_credential_add($sess->{masterid}, $sess->{sessid});
+        return $json->({ ok => 1, uv => $res->{uv} });
+    }
+
+    # --- auth: sign in, or prove it is still you -----------------------------
+    if ($action eq 'auth') {
+        my $purpose = $POST{purpose} || 'login';
+
+        if ($sess) {
+            # A step-up. The key must belong to THIS keyring or someone else's
+            # passkey would authorise this keyring's action.
+            my ($ok, $res) = LJ::MasterAccount::Passkey->complete_authentication(
+                response => $resp, cookie_header => $cookie_hdr,
+                expect_masterid => $sess->{masterid});
+            return $fail->($res) unless $ok;
+            LJ::MasterAccount->mark_passkey_auth($sess->{masterid}, $sess->{sessid});
+            LJ::MasterAccount::Login->log_event(
+                masterid => $sess->{masterid}, action => 'passkey_stepup',
+                actorid => $sess->{masterid}, actortype => 'S');
+            return $json->({ ok => 1, stepup => 1 });
+        }
+
+        # A sign-in. Which keyring is decided by the key itself.
+        my ($ok, $res) = LJ::MasterAccount::Passkey->complete_authentication(
+            response => $resp, cookie_header => $cookie_hdr);
+        return $fail->($res) unless $ok;
+
+        my $ip = $r ? LJ::get_remote_ip() : undef;
+        my $login = LJ::MasterAccount::Login->establish_passkey(
+            $res->{masterid}, uv => $res->{uv}, ip => $ip,
+            remember => ($POST{remember} ? 1 : 0));
+
+        if ($login->{ok}) {
+            LJ::MasterAccount::Session->set_cookie($login->{session});
+            my $dest = LJ::MasterAccount::Switch->validate_return($POST{ret});
+            return $json->({ ok => 1, redirect => $dest });
+        }
+        if ($login->{need_2fa}) {
+            # presence-only key: a first factor, so the ordinary gate applies
+            return $json->({ ok => 1, need_2fa => 1,
+                redirect => "$LJ::MASTER_SITEROOT/keyring/login.bml?stage=2fa&pending=" .
+                            LJ::eurl($login->{pending}) });
+        }
+        return $fail->($login->{error} || 'generic');
+    }
+
+    return $fail->('badaction');
+}
+_code?>

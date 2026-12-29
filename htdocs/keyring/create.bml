@@ -1,0 +1,205 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::OIDC;
+    use LJ::MasterAccount::Login;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    unless (LJ::MasterAccount->enabled) {
+        $body = "<?h1 $ML{'.error.unavailable.head'} h1?><?p $ML{'.error.unavailable.text'} p?>";
+        return;
+    }
+
+    my ($cursess) = LJ::MasterAccount::Session->current();
+    if ($cursess) {
+        $body = "<?h1 $ML{'.alreadyin.head'} h1?><?p " .
+                BML::ml('.alreadyin.text', { aopts => "href='$LJ::MASTER_SITEROOT/keyring/index.bml'" }) . " p?>";
+        return;
+    }
+
+    # A verified provider identity the browser is carrying. Its presence is
+    # what makes a password optional: the keyring will have a way in either way.
+    my $r0 = eval { Apache2::RequestUtil->request };
+    my $stash_h = $r0 && LJ::MasterAccount::OIDC->link_handle_from_header(
+        $r0->headers_in->{'Cookie'});
+    my $stash = $stash_h ? LJ::MasterAccount::OIDC->peek_verified($stash_h) : undef;
+
+    my @errors;
+    my $email = LJ::trim($POST{email});
+    # prefill from the provider on first view, so the common case is one click
+    $email = $stash->{email} if !LJ::did_post() && $stash && !length $email
+                             && defined $stash->{email};
+
+    if (LJ::did_post()) {
+        push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+
+        push @errors, $ML{'.error.noemail'} unless length $email;
+        if (length $email) {
+            # check_email signals only through the arrayref -- it returns undef
+            # on success, so testing its return value rejects every valid
+            # address. The site's own create.bml uses it this way.
+            my @email_errors;
+            LJ::check_email($email, \@email_errors);
+            push @errors, @email_errors if @email_errors;
+        }
+
+        # With a provider identity attached, the keyring is created without a
+        # password at all, and the form does not offer one: an optional
+        # new-password field is exactly where a browser fills in a generated
+        # password unasked, leaving a keyring with a password its owner never
+        # knew they set -- and every step-up then asks for it. Anyone who wants
+        # one adds it deliberately from the security page. Without a provider a
+        # password is mandatory, or nothing could open the keyring.
+        delete @POST{qw(password password2)} if $stash;
+        push @errors, $ML{'.error.nopassword'}
+            unless length $POST{password} || $stash;
+        push @errors, $ML{'.error.shortpassword'}
+            if length $POST{password} && length $POST{password} < 8;
+        push @errors, $ML{'.error.mismatch'}
+            if length $POST{password} && $POST{password} ne $POST{password2};
+
+        unless (@errors) {
+            my $acct = LJ::MasterAccount->create(
+                email => $email, password => $POST{password},
+                with_identity => ($stash ? 1 : 0));
+
+            unless ($acct) {
+                # email is UNIQUE, so the usual reason to be here is that
+                # the address already holds a keyring. Saying so answers, for
+                # anyone who asks, which addresses have one -- so it is said
+                # only to someone who has just proved they own that address at a
+                # provider that actually verifies addresses. Google and Apple
+                # do; Microsoft's multi-tenant endpoint lets any tenant assert
+                # any address, so a claim from there proves nothing and earns
+                # the generic answer.
+                my $proved = $stash
+                    && LJ::MasterAccount::OIDC->email_claim_trusted(
+                           $stash->{provider}, $stash->{email_verified})
+                    && lc($stash->{email} || '') eq lc($email);
+
+                if ($proved) {
+                    $body .= "<?h1 $ML{'.exists.head'} h1?>";
+                    $body .= "<?p " . BML::ml('.exists.text',
+                        { email => LJ::ehtml($email) }) . " p?>";
+                    $body .= "<?p " . BML::ml('.exists.signin',
+                        { aopts => "href='$LJ::MASTER_SITEROOT/keyring/login.bml'" }) . " p?>";
+                    return;
+                }
+                push @errors, $ML{'.error.cannotcreate'};
+            } else {
+                # A trusted provider that verifies addresses has just told us
+                # this person controls this mailbox. Taking its word HERE is
+                # safe in a way that taking it at link time is not: this is the
+                # address the account will be reachable at, chosen by its own
+                # owner, not a string rendered into a stranger's mail.
+                my $vouched = $stash
+                    && LJ::MasterAccount::OIDC->email_claim_trusted(
+                           $stash->{provider}, $stash->{email_verified})
+                    && lc($stash->{email} || '') eq lc($email);
+
+                if ($vouched) {
+                    LJ::MasterAccount::Login->mark_email_verified($acct->{masterid});
+                } else {
+                    LJ::MasterAccount::Login->send_verification($acct->{masterid});
+                }
+                LJ::MasterAccount::Login->log_event(
+                    masterid => $acct->{masterid}, action => 'create',
+                    actorid => $acct->{masterid}, actortype => 'S');
+
+                # Created via an external provider: link the verified identity
+                # the browser is carrying to this new keyring, so the next
+                # sign-in with that provider lands here.
+                my $r2 = eval { Apache2::RequestUtil->request };
+                my $h = $r2 && LJ::MasterAccount::OIDC->link_handle_from_header(
+                    $r2->headers_in->{'Cookie'});
+                LJ::MasterAccount::OIDC->consume_and_link($h, $acct->{masterid}) if $h;
+
+                # The recovery phrase, shown here and never again. It is what
+                # the owner gives support to prove the keyring is theirs once
+                # every other way in is gone, so it comes before anything else
+                # on the page.
+                require LJ::MasterAccount::Recovery;
+                my $phrase = LJ::MasterAccount::Recovery->set_phrase($acct->{masterid});
+
+                $body .= "<?h1 $ML{'.done.head'} h1?>";
+                if ($phrase) {
+                    $body .= "<?p $ML{'.phrase.intro'} p?>";
+                    $body .= "<p class='keyring-phrase'><code>" . LJ::ehtml($phrase) . "</code></p>";
+                    $body .= "<?p $ML{'.phrase.keep'} p?>";
+                }
+                # A provider-vouched address was confirmed above and no mail was
+                # sent, so saying one was leaves people waiting for nothing.
+                my $conf = $vouched ? '.confirmed' : '';
+                $body .= "<?p " . BML::ml(".done.text$conf", { email => LJ::ehtml($email) }) . " p?>";
+                $body .= "<?p " . BML::ml(".done.next$conf",
+                    { aopts => "href='$LJ::MASTER_SITEROOT/keyring/login.bml'" }) . " p?>";
+                return;
+            }
+        }
+    }
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?p $ML{'.intro'} p?>";
+    $body .= "<?p $ML{'.intro.separate'} p?>";
+
+    if ($stash) {
+        $body .= "<?p " . BML::ml('.withprovider',
+            { provider => LJ::ehtml($ML{".provider.$stash->{provider}"}
+                                    || ucfirst($stash->{provider})) }) . " p?>";
+    } else {
+        # Start from a provider instead. The callback brings the browser back
+        # here carrying a verified identity, and then no password is needed.
+        my @provs = LJ::MasterAccount::OIDC->providers;
+        if (@provs) {
+            $body .= "<?p $ML{'.orprovider'} p?><p>";
+            foreach my $pr (@provs) {
+                my $label = $ML{".provider.$pr"} || ucfirst($pr);
+                $body .= LJ::MasterAccount::OIDC->button_html(
+                    provider => $pr,
+                    href => "$LJ::MASTER_SITEROOT/keyring/oidc.bml?provider=" .
+                            LJ::eurl($pr) . "&ret=" .
+                            LJ::eurl("$LJ::MASTER_SITEROOT/keyring/create.bml"),
+                    label => BML::ml('.oidc.start', { provider => $label }));
+            }
+            $body .= "</p>";
+        }
+    }
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+
+    $body .= "<form method='post' action='create.bml'>";
+    $body .= LJ::form_auth();
+    $body .= "<table summary=''>";
+    $body .= "<tr><td align='right'><label for='email'>$ML{'.field.email'}</label></td>";
+    $body .= "<td><input type='email' name='email' id='email' size='30' maxlength='255' " .
+             "autocomplete='username' value='" . LJ::ehtml($email) . "' /><br />" .
+             "<small>$ML{'.field.email.note'}</small></td></tr>";
+    if ($stash) {
+        $body .= "<tr><td></td><td><small>" . BML::ml('.nopassword.provider',
+            { provider => LJ::ehtml($ML{".provider.$stash->{provider}"}
+                                    || ucfirst($stash->{provider})) }) . "</small></td></tr>";
+    } else {
+        $body .= "<tr><td align='right'><label for='password'>$ML{'.field.password'}</label></td>";
+        $body .= "<td><input type='password' name='password' id='password' size='30' " .
+                 "autocomplete='new-password' /></td></tr>";
+        $body .= "<tr><td align='right'><label for='password2'>$ML{'.field.password2'}</label></td>";
+        $body .= "<td><input type='password' name='password2' id='password2' size='30' " .
+                 "autocomplete='new-password' /></td></tr>";
+    }
+    $body .= "<tr><td></td><td><input type='submit' value='$ML{'.btn.create'}' /></td></tr>";
+    $body .= "</table></form>";
+
+    return;
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

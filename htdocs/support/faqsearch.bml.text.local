@@ -1,0 +1,25 @@
+;; -*- coding: utf-8 -*-
+.button.search|staleness=1
+.button.search=Search
+
+.error.noresults|staleness=1
+.error.noresults=no results found
+
+.error.noterm|staleness=1
+.error.noterm=no search term entered
+
+.error.tooshort|staleness=1
+.error.tooshort=search term too short
+
+.example|staleness=1
+.example=<i>Examples:</i> <b>css, style, mood, music, download, mac</b>
+
+.info|staleness=1
+.info=FAQs containing this term in either the title or body will be listed below. All FAQs may not be fully translated in every language.
+
+.label.lang|staleness=1
+.label.lang=Language
+
+.label.term|staleness=1
+.label.term=Search term
+

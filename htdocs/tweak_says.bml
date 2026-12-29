@@ -1,0 +1,121 @@
+<?_code
+
+    use strict;
+    use vars qw($title $body $head %POST %GET);
+
+    my $ret;
+    my @values;
+    my $remote = LJ::get_remote();
+    my $userid = $remote->{'userid'};
+
+    unless ($userid) {
+        $body = "You must be <a href=login.bml>logged in</a> to use this feature";
+        return;
+    }
+
+    # Both user submission AND admin approve/deny/delete now require
+    # POST + form_auth. The previous design accepted GET-driven admin
+    # mutations, which were CSRF-able through any image/link the admin
+    # rendered (incl. /img re-fetchers).
+    if (LJ::did_post()) {
+        unless (LJ::check_form_auth()) {
+            $body = "Invalid form submission.";
+            return;
+        }
+
+        my $mode = $POST{'mode'} || 'submit';
+
+        if ($mode eq 'submit') {
+            unless ($POST{'saying'}) {
+                $body = "You must enter something into the saying field<br>\n";
+                $body .= "Return to <a href=/tweak_says.bml>Tweak's Sayings</a>\n";
+                return;
+            }
+            my $ret = LJ::tweak_add($POST{'saying'});
+            if ($ret == 1) {
+                $body = "Success<br><a href=/tweak_says.bml>Return to Tweak's Sayings</a>\n";
+                return;
+            }
+            $body = $ret;
+            return;
+        }
+
+        # Admin modes
+        unless ($mode eq 'approve' || $mode eq 'deny' || $mode eq 'delete') {
+            $body = "Mode must be approve, deny, or delete\n";
+            return;
+        }
+        unless (LJ::check_priv($remote, "siteadmin", "tweak")) {
+            $body = "Access Denied";
+            return;
+        }
+        my $id = $POST{'id'} + 0;
+        unless ($id) {
+            $body .= "You must supply a message id\n";
+            return;
+        }
+
+        if ($mode eq 'delete') {
+            my $ret = LJ::tweak_delete($id);
+            if ($ret == 1) {
+                $body = "Success<br><a href=/tweak_says.bml>Return to Tweak's Sayings</a>\n";
+                return;
+            }
+            $body = $ret;
+            return;
+        }
+
+        my $approve = $mode eq 'approve' ? 1 : 0;
+        my $ret = LJ::tweak_approve($id, $approve);
+        if ($ret == 1) {
+            $body = "Success<br><a href=/tweak_says.bml>Return to Tweak's Sayings</a>\n";
+            return;
+        }
+        $body = $ret;
+        return;
+    } else {
+        $body .= "<?h1 Tweak's Sayings h1?>\n";
+        $body .= "<?h2 Submit a saying h2?>\n";
+        $body .= "<form method='post' action='/tweak_says.bml'>\n";
+        $body .= LJ::form_auth();
+        $body .= "Tweak says: ";
+        $body .= "<input type=text name='saying' maxlength=30>\n";
+        $body .= "<input type=submit value='Submit Saying'>\n";
+        $body .= "</form>\n";
+
+        if (LJ::check_priv($remote, "siteadmin", "tweak")) {
+            $body .= "<br>[<a href=/tweak_says.bml?approvemode=approved>view approved reqests</a>";
+            $body .= "|<a href=/tweak_says.bml?approvemode=pending>view pending requests</a>]<br>\n";
+            my @list = LJ::tweak_list($GET{'approvemode'});
+            return unless @list;
+            $body .= "<table align=center border=1>\n";
+            $body .= "<tr><td>Tweak's Saying</td><td>Submitting User</td><td>Approve or Reject</td></tr>\n";
+            my $admin_action = sub {
+                my ($mode, $id, $label) = @_;
+                return "<form method='post' action='/tweak_says.bml' style='display:inline'>"
+                     . LJ::form_auth()
+                     . "<input type='hidden' name='mode' value='" . LJ::ehtml($mode) . "'>"
+                     . "<input type='hidden' name='id' value='" . ($id + 0) . "'>"
+                     . "<input type='submit' value='" . LJ::ehtml($label) . "'>"
+                     . "</form>";
+            };
+            foreach my $row (@list) {
+                my $ruser = LJ::load_userid($row->{'submitter'});
+                my $saying = LJ::ehtml($row->{'saying'});
+                $body .= "<tr><td>$saying</td><td><?ljuser $ruser->{'user'} ljuser?></td>";
+                if ($row->{'active'} eq 'yes') {
+                    $body .= "<td>" . $admin_action->('deny',   $row->{'saying_id'}, 'Reject') . "&nbsp;"
+                                    . $admin_action->('delete', $row->{'saying_id'}, 'Delete') . "</td></tr>\n";
+                } else {
+                    $body .= "<td>" . $admin_action->('approve', $row->{'saying_id'}, 'Approve') . "&nbsp;"
+                                    . $admin_action->('delete',  $row->{'saying_id'}, 'Delete')  . "</td></tr>\n";
+                }
+            }
+            $body .= "</table>\n";
+            return;
+        }
+    }
+_code?><?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

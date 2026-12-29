@@ -1,0 +1,85 @@
+;; -*- coding: utf-8 -*-
+.button.clear|staleness=1
+.button.clear=Clear Form
+
+.button.search|staleness=1
+.button.search=Search!
+
+.checkbox.onlywithpics|staleness=1
+.checkbox.onlywithpics=Only communities with pictures
+
+.label.byinterest|staleness=1
+.label.byinterest=By Interest
+
+.label.bylocation|staleness=1
+.label.bylocation=By Location
+
+.label.bytime|staleness=1
+.label.bytime=By Journal Update Time
+
+.label.city|staleness=1
+.label.city=City:
+
+.label.country|staleness=1
+.label.country=Country:
+
+.label.displayoptions|staleness=1
+.label.displayoptions=Display Options
+
+.label.hasmember|staleness=1
+.label.hasmember=Has Member
+
+.label.othercriteria|staleness=1
+.label.othercriteria=Other Criteria
+
+.label.outputformat|staleness=1
+.label.outputformat=Output Format:
+
+.label.records|staleness=1
+.label.records=Records per page:
+
+.label.searchcomm|staleness=1
+.label.searchcomm=Search Communities
+
+.label.selecriteria|staleness=1
+.label.selecriteria=Select the criteria below that you'd like to find communities by.  The results returned are the intersection of all search criteria.  In other words, each checkbox you click means "AND", not "OR".
+
+.label.sortmethod|staleness=1
+.label.sortmethod=Sorting Method:
+
+.label.stateprovince|staleness=1
+.label.stateprovince=State/Province:
+
+.label.updated|staleness=1
+.label.updated=Updated in last 
+
+.sel.bypicture|staleness=1
+.sel.bypicture=By Picture
+
+.sel.communityname|staleness=1
+.sel.communityname=Community Name
+
+.sel.commview|staleness=1
+.sel.commview=Community View
+
+.sel.day|staleness=1
+.sel.day=day
+
+.sel.month|staleness=1
+.sel.month=month
+
+.sel.simple|staleness=1
+.sel.simple=Simple
+
+.sel.updatetime|staleness=1
+.sel.updatetime=Update Time
+
+.sel.username|staleness=1
+.sel.username=User Name
+
+.sel.week|staleness=1
+.sel.week=week
+
+.title|staleness=1
+.title=Community Search
+

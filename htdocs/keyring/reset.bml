@@ -1,0 +1,75 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Login;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    unless (LJ::MasterAccount->enabled) {
+        $body .= "<?h1 $ML{'.error.unavailable.head'} h1?><?p $ML{'.error.unavailable.text'} p?>";
+        return;
+    }
+
+    my $aaid = $GET{a} || $POST{a};
+    my $code = $GET{c} || $POST{c};
+    my $login = "$LJ::MASTER_SITEROOT/keyring/login.bml";
+
+    # Shown on GET, acted on only by the form's POST, so a mail scanner that
+    # opens the link changes nothing.
+    my $acct = LJ::MasterAccount::Login->peek_password_reset($aaid, $code);
+    unless ($acct) {
+        $body .= "<?h1 $ML{'.bad.head'} h1?>";
+        $body .= "<?p " . BML::ml('.bad.text',
+            { aopts => "href='$LJ::MASTER_SITEROOT/keyring/forgot.bml'" }) . " p?>";
+        return;
+    }
+
+    my @errors;
+    if (LJ::did_post()) {
+        push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+        my $pw = $POST{password} // '';
+        push @errors, $ML{'.error.short'}    if !@errors && length $pw < 8;
+        push @errors, $ML{'.error.mismatch'} if !@errors && $pw ne ($POST{password2} // '');
+        unless (@errors) {
+            my ($ok, $why) = LJ::MasterAccount::Login->complete_password_reset($aaid, $code, $pw);
+            if ($ok) {
+                $body .= "<?h1 $ML{'.done.head'} h1?>";
+                $body .= "<?p $ML{'.done.text'} p?>";
+                $body .= "<?p " . BML::ml('.done.next', { aopts => "href='$login'" }) . " p?>";
+                return;
+            }
+            push @errors, $why eq 'badtoken' ? $ML{'.bad.head'} : $ML{'.error.generic'};
+        }
+    }
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+    $body .= "<?p $ML{'.intro'} p?>";
+    # The address rides in a read-only field so a password manager saves the
+    # new password against the keyring, not against nothing.
+    $body .= "<form method='post' action='reset.bml'>";
+    $body .= LJ::form_auth();
+    $body .= LJ::html_hidden(a => $aaid, c => $code);
+    $body .= "<table summary=''>";
+    $body .= "<tr><td align='right'><label for='username'>$ML{'.field.email'}</label></td>" .
+             "<td><input type='email' id='username' name='username' size='30' readonly='readonly' " .
+             "autocomplete='username' value='" . LJ::ehtml($acct->{email}) . "' /></td></tr>";
+    $body .= "<tr><td align='right'><label for='password'>$ML{'.field.password'}</label></td>" .
+             "<td><input type='password' name='password' id='password' size='30' " .
+             "autocomplete='new-password' /></td></tr>";
+    $body .= "<tr><td align='right'><label for='password2'>$ML{'.field.password2'}</label></td>" .
+             "<td><input type='password' name='password2' id='password2' size='30' " .
+             "autocomplete='new-password' /></td></tr>";
+    $body .= "<tr><td></td><td><input type='submit' value='" . LJ::ehtml($ML{'.btn'}) . "' /></td></tr>";
+    $body .= "</table></form>";
+    return;
+}
+_code?>
+<?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

@@ -1,0 +1,14 @@
+<?page
+title=>InsaneJournal Support Guide
+head<=
+<=head
+body<=
+
+<?_include
+bml=>0
+code=>
+file=>support-guide
+_include?>
+
+<=body
+page?>

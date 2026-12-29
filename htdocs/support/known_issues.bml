@@ -1,0 +1,13 @@
+<?page
+title=>InsaneJournal Support Known Issues
+body<=
+<?_code
+    LJ::set_active_crumb('support');
+_code?>
+<?_include
+bml=>0
+code=>0
+file=>support-currentproblems
+_include?>
+<=body
+page?>

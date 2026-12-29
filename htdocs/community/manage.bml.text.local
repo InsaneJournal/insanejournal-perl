@@ -1,0 +1,80 @@
+;; -*- coding: utf-8 -*-
+.commlist.actinfo|staleness=1
+.commlist.actinfo=Info
+
+.commlist.actinvites|staleness=1
+.commlist.actinvites=Invitations
+
+.commlist.actions|staleness=1
+.commlist.actions=<b>Actions</b>
+
+.commlist.actmembers2|staleness=1
+.commlist.actmembers2=Members
+
+.commlist.actpending|staleness=1
+.commlist.actpending|notes=This is appended to /community/manage.bml.commlist.actmembers2 when there are pending people.
+.commlist.actpending=, <a [[aopts]]>[[num]] pending</a>
+
+.commlist.actsettings2|staleness=1
+.commlist.actsettings2=Settings
+
+.commlist.header|staleness=1
+.commlist.header=Your communities
+
+.commlist.moderation|staleness=1
+.commlist.moderation=Awaiting Moderation
+
+.commlist.moderation.num2|staleness=1
+.commlist.moderation.num2=[<a [[aopts]]>[[num]] in queue</a>]
+
+.commlist.none|staleness=1
+.commlist.none=<i>You are not managing any communities.</i>
+
+.commlist.text|staleness=1
+.commlist.text=Here are the communities that you manage or co-manage:
+
+.commlist.title|staleness=1
+.commlist.title=<b>Title</b>
+
+.commlist.username|staleness=1
+.commlist.username=<b>Username</b>
+
+.create.header|staleness=1
+.create.header=Create a community
+
+.create.text2|staleness=1
+.create.text2=You can also <a [[aopts]]><b>create a new community</b></a>.
+
+.error.badaccounttype|staleness=1
+.error.badaccounttype=You must be logged in as a regular user account in order to access this page.
+
+.joinmail.body|staleness=1
+.joinmail.body=For communities with moderated membership, you have several email options:
+
+.joinmail.email.all|staleness=1
+.joinmail.email.all=E-mail every time someone requests to join
+
+.joinmail.email.digest|staleness=1
+.joinmail.email.digest=One e-mail each day with a list of all pending requests
+
+.joinmail.email.none|staleness=1
+.joinmail.email.none=No e-mail, I will use this page to look for new requests
+
+.joinmail.save|staleness=1
+.joinmail.save=Save Settings
+
+.joinmail.title|staleness=1
+.joinmail.title=Administrative options
+
+.modemail.body|staleness=1
+.modemail.body=For moderated communities, you can choose whether to send emails or not:
+
+.modemail.no|staleness=1
+.modemail.no=No email, I will manage the moderation queue manually
+
+.modemail.yes|staleness=1
+.modemail.yes=Email me every time someone submits a post to the queue
+
+.title|staleness=1
+.title=Community Management
+

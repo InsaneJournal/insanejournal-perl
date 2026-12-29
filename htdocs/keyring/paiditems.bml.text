@@ -1,0 +1,41 @@
+.title=Paid items across your keyring
+
+.head=Paid items
+.intro=Every completed paid item delivered to a journal on this keyring, or to a journal's validated email address, with its code and whether it has been used. Each row says which journal it belongs to; an unused item has a link to use it.
+.nojournals=There are no journals on this keyring yet. <a [[aopts]]>Add one</a> and its paid items will appear here.
+
+.filter.label=Show:
+.filter.all=All journals
+.filter.unused=unused only
+.filter.btn=Show
+
+.count=[[total]] item(s).
+.none.all=No paid items have been delivered to any journal on this keyring.
+.none.one=No paid items have been delivered to that journal.
+.none.unused=Nothing unused. Untick "unused only" to see everything.
+
+.col.journal=Journal
+.col.delivered=Delivered
+.col.item=Item
+.col.code=Code
+.col.status=Status
+
+.status.unused=unused
+.status.used=Used
+.status.usedby=Used by [[user]]
+.status.on=on [[date]]
+
+.viaemail=(by email)
+.use=use
+
+.page.prev=&laquo; Previous
+.page.next=Next &raquo;
+
+.back=<a [[aopts]]>Back to your keyring</a>.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.error.needlogin.head=Please sign in
+.error.needlogin.text=<a [[aopts]]>Sign in to your keyring</a> first.
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.

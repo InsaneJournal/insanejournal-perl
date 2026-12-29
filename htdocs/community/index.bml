@@ -1,0 +1,13 @@
+<?page
+title=><?_ml /community/index.bml.title _ml?>
+body<=
+<?_code
+    LJ::set_active_crumb('community');
+    BML::set_language_scope('/community/index.bml');
+    return BML::ml('.main2', {'aopts' => "href='$LJ::SITEROOT/asylum/create.bml'", 'sitename' => $LJ::SITENAMESHORT});
+_code?>
+<=body
+page?><?_c <LJDEP>
+# NONE
+</LJDEP> _c?>
+

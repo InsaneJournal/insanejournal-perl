@@ -1,0 +1,255 @@
+<?_code
+  use strict;
+  use vars qw(%GET %POST $head $title $body);
+
+ if ($GET{'mode'} eq 'create') {
+    $title = $ML{'.title.create'};
+ }
+ else {
+    $title = $ML{'.title.modify'};
+ }
+
+ $head = "<style type='text/css'>";
+ $head .="   div.opts { margin: 10px 0 10px 30px; }";
+ $head .="</style>";
+
+ # always have links at top
+ $body .= BML::ml('Backlink', {
+     'link' => '/asylum/manage.bml',
+     'text' => $ML{'/asylum/members.bml.manage2'},
+ });
+ my %errors;
+
+ my $remote = LJ::get_remote();
+
+ unless ($remote) {
+    $body .= "<?h1 $ML{'Error'} h1?><?p $ML{'error.noremote'} p?>";
+    return;
+ }
+
+ unless ($remote->{'journaltype'} eq 'P') {
+    $body .= "<?h1 $ML{'Error'} h1?><?p $ML{'.error.maintainertype'} p?>";
+    return;
+ }
+
+ my $mode = "modify";
+ $mode = "create" if $GET{'mode'} eq 'create';
+
+ if (LJ::did_post())
+ {
+     unless (LJ::check_form_auth()) {
+         $errors{'username'} = $ML{'error.invalidform'};
+     }
+
+     my $sth;
+     my $cuser = LJ::canonical_username($POST{'cuser'});
+     my $cu = LJ::load_user($cuser);
+     
+     unless ($cu) {
+         $errors{'username'} = $ML{'.error.notfound'};
+     }
+
+     if ($cu && $cu->{'userid'} == $remote->{'userid'}) {
+         $errors{'username'} = $ML{'.error.samenames'};
+     }
+
+     # if we're changing rather than creating, check that we can
+     if ($mode eq 'modify' && !LJ::can_manage_other($remote, $cu)) {
+        $errors{'username'} = BML::ml('.error.noaccess', {'comm'=>$cuser});
+     }
+
+     # if we're creating, community password must match
+     if ($mode eq 'create' && $cu && !LJ::auth_okay($cu, $POST{'cpassword'})) {
+         $errors{'password'} = $ML{'.error.badpassword'};
+     }
+
+     # disallow changing the journal type if the journal has entries
+     if ($mode eq 'create' && !%errors && !LJ::check_priv($remote, "changejournaltype", "")) {
+         my $count;
+         my $userid=$cu->{'userid'}+0;
+         
+         my $dbcr = LJ::get_cluster_reader($cu);
+         $count = $dbcr->selectrow_array("SELECT COUNT(*) FROM log2 WHERE journalid=$userid AND posterid=journalid");
+         
+         $errors{'username'} = $ML{'.error.hasentries'} if $count;
+     }
+  
+     # if it's already a community, don't let them turn it into a community
+     if ($mode eq 'create' && !%errors && $cu->{journaltype} eq 'C') {
+         $errors{'username'} = $ML{'.error.alreadycomm'};
+     }
+
+     # if we found errors, we'll redisplay the form below.  otherwise,
+     # proceed.
+     unless (%errors) {
+        my $dbh = LJ::get_db_writer();
+        my $cid = $cu->{'userid'};
+        my $qmembership = $POST{membership};
+        $qmembership = 'closed' unless $qmembership =~ m/(?:open|moderated|closed)/;
+        $qmembership = $dbh->quote($qmembership);
+        my $qpostlevel = $dbh->quote($POST{'postlevel'} eq "members" ? "members" : "select");
+
+        LJ::update_user($cu, { journaltype => 'C' });
+        if ($mode eq 'create') {
+           $dbh->do("REPLACE INTO community (userid, membership, postlevel) VALUES ($cid, $qmembership, $qpostlevel)");
+           LJ::set_rel($cu, $remote, 'A');
+
+           # delete existing friends
+           LJ::friends_do($cid, "DELETE FROM friends WHERE userid=?", $cid);
+
+        } else {
+           $dbh->do("UPDATE community SET membership=$qmembership, postlevel=$qpostlevel WHERE userid=$cid");
+        }
+
+        my $nonmembers = $POST{'nonmember_posting'} + 0;
+        my $moderated = $POST{'moderated'} + 0;
+
+        LJ::set_userprop($cu, 'nonmember_posting', $nonmembers);
+        LJ::set_userprop($cu, 'moderated', $moderated);
+
+        if ($moderated && ! LJ::load_rel_user($cu->{'userid'}, 'M')->[0]) {
+          LJ::set_rel($cu->{'userid'}, $remote->{'userid'}, 'M');
+        }
+
+        $body .= "<?h1 $ML{'.success'} h1?>";
+        if ($mode eq 'create') {
+           $body .= "<?p $ML{'.label.commcreated'} p?>";
+        } else {
+           $body .= "<?p $ML{'.label.commchanged'} p?>";
+        }
+
+        $body .= "<?p $ML{'.label.rellinks'} <ul><li><a ref='$LJ::SITEROOT/asylum/$cu->{'user'}/'>$ML{'.label.commsite'}</a></li>";
+        $body .= "<li><a href='/userinfo.bml?user=$cu->{'user'}'>$ML{'.label.comminfo'}</a></li><li>"
+             . BML::ml('.label.managepage', { 'aopts' => 'href="/asylum/manage.bml"' }) . "</li></ul> p?>";
+
+        return;
+     }
+ }
+
+ # we're either creating a new community or modifying settings of an existing one
+ # based on whether $mode is 'create' or 'modify'. Most of the page is the same in
+ # either case, and additionally we must preload existing settings when modifying.
+
+ my ($cname, $c);
+
+ $cname = $POST{'cuser'}; # if we're falling through with errors when creating
+ 
+ my %info = (
+    'membership'=>$POST{'membership'} || 'open',
+    'postlevel'=>$POST{'postlevel'} || 'members',
+    'nonmember_posting'=>$POST{'nonmember_posting'} || 0,
+    'moderated'=>$POST{'moderated'} || 0,
+ );
+
+ if ($mode eq 'modify') {
+    $cname = LJ::canonical_username($GET{'comm'});
+    $c = LJ::load_user($cname);
+    unless ($c) {
+       # if no community was specified, redirect to manage.bml
+       $body = BML::redirect("$LJ::SITEROOT/asylum/manage.bml");
+       return;
+    } 
+    unless ($c->{'journaltype'} eq 'C') {
+       $body = "<?h1 $ML{'Error'} h1?><?p $ML{'.error.notcomm'} p?>";
+       return;
+    } 
+    my $dbr = LJ::get_db_reader();
+    ($info{'membership'},$info{'postlevel'}) = 
+        $dbr->selectrow_array("SELECT membership, postlevel FROM community WHERE userid=$c->{'userid'}");
+    LJ::load_user_props($c, "nonmember_posting", "moderated");
+    $info{'nonmember_posting'} = $c->{'nonmember_posting'} ? 1 : 0;
+    $info{'moderated'} = $c->{'moderated'} ? 1 : 0;
+ }
+
+ $body .= "<form method='post' action='settings.bml?mode=$mode'>";
+ $body .= LJ::form_auth();
+
+ if ($mode eq 'modify') {
+    $body .= "<?h1 $ML{'.label.changeheader'} h1?><?p $ML{'.label.changetext'} p?>";
+ } else {
+    $body .= "<?h1 $ML{'.label.createheader'} h1?><?p $ML{'.label.createtext'} p?>";
+ }
+
+ if ($mode eq 'create') {
+    LJ::set_active_crumb('createcommunity');
+    $body .= "<?h2 $ML{'.label.commheader'} h2?>" .
+       ($mode eq 'modify' ? "<?p $ML{'.label.commchange'} p?>" : "<?p $ML{'.label.commcreate'} p?>");
+    $body .= "<?standout <table width='350' cellpadding='7'><tr valign='top'><td><b>$ML{'.label.maintainer'}</b></td>";
+    $body .= "<td><?ljuser $remote->{'user'} ljuser?><br />$ML{'.label.maintainer.login'}</td></tr>";
+    $body .= "<tr valign='top'><td><b>$ML{'.label.community'}</b></td>";
+    $body .= "<td>$ML{'.label.username'}<br /><input name='cuser' maxlength='15' value='$cname' /><br />";
+    $body .= "<?inerr $errors{'username'} inerr?><br />";
+    $body .= "$ML{'.label.password'}<br /><input name='cpassword' type='password' /><br />";
+    $body .= "<?inerr $errors{'password'} inerr?></td></tr></table> standout?>";
+ } else {
+    $body .= LJ::html_hidden('cuser', $cname);
+    $body .= "<?p " . BML::ml('.name',{'name'=>"<?ljcomm $cname ljcomm?>"});
+    $body .= " " . BML::ml('.members',{'link'=>"/asylum/members.bml?comm=$cname"}) . " p?>";
+ }
+
+ $body .= "<?h1 $ML{'.label.commopts'} h1?><?p $ML{'.label.howoperates'} p?>";
+ $body .= "<?h2 $ML{'.label.membership'} h2?><?p $ML{'.label.whocanjoin'} p?><div class='opts'>";
+
+ # membership levels
+ $body .= "<p>";
+ $body .= LJ::html_check({ type => 'radio', name => 'membership', id => 'memopen',
+                          value => 'open', selected => ($info{membership} eq 'open' ? 1 : 0)});
+ $body .= "<label for='memopen' $ML{'.label.openmemb'}</label></p><p>";
+ $body .= LJ::html_check({ type => 'radio', name => 'membership', id => 'memmoderated',
+                          value => 'moderated', selected => ($info{membership} eq 'moderated' ? 1 : 0)});
+ $body .= "<label for='memmoderated' $ML{'.label.moderatedmemb'}</label></p><p>";
+ $body .= LJ::html_check({ type => 'radio', name => 'membership', id => 'memclosed',
+                          value => 'closed', selected => ($info{membership} eq 'closed' ? 1 : 0)});
+ $body .= "<label for='memclosed' $ML{'.label.closedmemb2'}</label></p>";
+ $body .= "</div>";
+
+ my ($optopen, $optclosed);
+ if ($info{'postlevel'} eq 'members') {
+    ($optopen,$optclosed)=(" checked='checked'","");
+ } else {
+    ($optopen,$optclosed)=("", " checked='checked'");
+ }
+
+ $body .= "<?h2 $ML{'.label.postaccess'} h2?><?p $ML{'.label.whocanpost'} p?><div class='opts'>";
+ $body .= "<input type='radio' id='postopen' name='postlevel' value='members'$optopen /><label for='postopen'> $ML{'.label.anybodycan'}</label>";
+ $body .= "<p><input type='radio' id='postclosed' name='postlevel' value='select'$optclosed /><label for='postclosed'> $ML{'.label.selcan'}</label>";
+ $body .= "</div>";
+
+ if ($info{'nonmember_posting'}) {
+    ($optopen,$optclosed)=(" checked='checked'","");
+ } else {
+    ($optopen,$optclosed)=("", " checked='checked'");
+ }
+
+ $body .= "<?h2 $ML{'.label.nmheader'} h2?><?p $ML{'.label.nmtext'} p?><div class='opts'>";
+ $body .= "<input type='radio' id='nonopen' name='nonmember_posting' value='0'$optclosed /><label for='nonopen'> $ML{'.label.nmcant'}</label>";
+ $body .= "<p><input type='radio' id='nonclosed' name='nonmember_posting' value='1'$optopen /><label for='nonclosed'> $ML{'.label.nmcan'}</label>";
+ $body .= "</div>";
+
+ if ($info{'moderated'}) {
+    ($optopen,$optclosed)=(" checked='checked'","");
+ } else {
+    ($optopen,$optclosed)=("", " checked='checked'");
+ }
+
+ $body .= "<?h2 $ML{'.label.modheader'} h2?><?p $ML{'.label.modtext'} p?><div class='opts'>";
+ $body .= "<input type='radio' id='radunmod' name='moderated' value='0'$optclosed /><label for='radunmod'> $ML{'.label.modisnt'}</label>";
+ $body .= "<p><input type='radio' id='radmod' name='moderated' value='1'$optopen /><label for='radmod'> $ML{'.label.modis'}</label>";
+ $body .= "</div>\n";
+
+ $body .= "<center><input type='submit' value='" .
+    ($mode eq 'create' ? "$ML{'.button.createcommunity'}" : "$ML{'.button.changecommunity'}") .
+    "' /></center></form>";
+
+ return;
+
+_code?><?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+head=><?_code return $head; _code?>
+page?><?_c <LJDEP>
+lib:
+link:
+img:
+hook:
+</LJDEP _c?>

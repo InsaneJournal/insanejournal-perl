@@ -1,0 +1,19 @@
+.title=Switch journal
+
+.head=Switch journal
+.current=Switch to:
+.pinned=Pinned
+.all=All journals
+.btn=Go
+.none=There are no journals on your keyring yet. <a [[aopts]]>Add one</a>.
+.lands.back=You will come back to the page you were reading, at its address on this site.
+.lands.keyring=You will land on your keyring page.
+
+.back=<a [[aopts]]>Back to your keyring</a>.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.error.needlogin.head=Please sign in
+.error.needlogin.text=<a [[aopts]]>Sign in to your keyring</a> first.
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.

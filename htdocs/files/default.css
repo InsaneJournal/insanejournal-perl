@@ -1,0 +1,118 @@
+  .formitemFlag {
+  	color: #FF0000;
+        font-weight:bold
+  }
+
+  .ljbreadcrumbs {
+        font-size: 14px 
+  }
+
+  .noads {
+        font-size: 12px;
+        font-weight: bold
+  }
+
+/* privatemessages.bml stuff */
+       
+#message_box table {
+    width: 100%;
+    border-style: none;
+}
+
+#message_box td.left {
+    text-align: left;
+}
+
+#message_box td.right {
+    text-align: right;
+    white-space: nowrap;
+}
+
+#message_box b.list {
+    font-size: 11px;
+    font-weight: bold;
+}
+ 
+#message_list table.main {
+    width: 100%;
+    border-style: ridge;
+    border-width: 4px
+}
+        
+#message_list td {
+    border-style: solid;
+    border-width: 1px
+}
+
+#message_list td.headnew {
+    font-size: 11px;
+    font-weight: bold 
+}
+
+#message_list td.headfrom {
+    font-size: 11px;      
+    font-weight: bold
+}
+
+#message_list td.headsub {
+    font-size: 11px;      
+    font-weight: bold
+}
+
+#message_list td.listsub {
+    width: 400px
+}
+
+#message_list td.headdate {
+    font-size: 11px;      
+    font-weight: bold
+}        
+
+#message_view table.main {  
+    width: 100%;
+    border-style: ridge;
+    border-width: 4px
+} 
+  
+#message_view td {
+    border-style: solid;
+    border-width: 1px
+}  
+  
+#message_view td.viewfrom {
+    width: 100px;
+    white-space: nowrap
+}
+        
+#message_view td.viewsub {
+    width: 400px;
+    text-align: left
+}
+   
+#message_view td.viewdate {
+    width: 275px;
+    text-align: right;
+    white-space: nowrap
+}
+   
+#message_view td.viewmsg {
+    width: 100%;
+    text-align: left   
+}
+        
+#message_view table.buttons {
+    width: 75%;
+    border: none;
+}       
+
+#message_view td.buttons {
+    width: 150px;
+    border: none;
+    text-align: center;
+    white-space: nowrap
+}
+        
+#message_view a.buttons {
+    text-decoration: none;
+    font-weight: bold;
+}

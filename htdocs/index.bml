@@ -1,0 +1,116 @@
+<?page
+TITLE=><?sitename?>
+HEAD<=
+<meta name="description" content="<?sitename?> is a free open-source journal community for everyone.">
+<meta name="keywords" content="diary,journal,livejournal,insanejournal,blog,weblog,myspace,insane,crazy,asylum,friends,fun,exciting">
+<meta name="rating" content="General">
+<meta name="ROBOTS" content="All">
+<meta name="revisit-after" Content="7 days">
+<=HEAD
+BODY<=
+<table valign=top align=center>
+ <tr>
+  <td valign=top align=left>
+   <?h1 <?sitename?> h1?>
+<?_code
+  require '/home/lj/cgi-bin/ljlib.pl';
+  $remote = LJ::get_remote();
+  if ($remote) {
+      $cap_ads = LJ::get_cap($remote, 'no_ads');
+  }
+
+return;
+_code?>
+    <?h2 <?_ml /index.bml.body.about _ml?> h2?> 
+    <?p <?_ml /index.bml.body.text _ml?> p?>
+  </td>
+  <td valign=top align=left style="white-space: nowrap;" size=20% rowspan=2>
+
+<!--
+   <?h2 Recent Asylum Posts h2?>
+   <?_code
+# my $ret;
+# my $dbr = LJ::get_db_reader();
+
+# $sth = $dbr->prepare("SELECT u.user, u.name, uu.timeupdate FROM user u, userusage uu WHERE u.journaltype = 'C' and u.userid=uu.userid AND u.statusvis = 'V' AND uu.timeupdate > DATE_SUB(NOW(), INTERVAL 30 DAY) ORDER BY uu.timeupdate DESC LIMIT 10");
+
+# $sth->execute;
+# while (my ($iuser, $iname, $itime) = $sth->fetchrow_array) {
+#  $ret .= "<li>";
+#  $ret .= LJ::ljuser($iuser);
+#  $ret .= "</li>\n";
+# }
+# return $ret;
+  _code?>
+   <?h2 Newest Asylums h2?>
+  <?_code
+# my $ret;
+# my $dbr = LJ::get_db_reader();
+
+# $sth = $dbr->prepare("SELECT u.user, u.name, uu.timecreate FROM user u, userusage uu WHERE (u.userid = uu.userid) AND (u.journaltype='C') ORDER BY uu.timecreate DESC LIMIT 0,10");
+
+# $sth->execute;
+#  while (my ($iuser, $iname, $itime) = $sth->fetchrow_array) {
+#  $ret .= "<li>";
+#  $ret .= LJ::ljuser($iuser);
+#  $ret .= "</li>\n";
+# }
+# return $ret;
+  _code?>
+-->
+  </td>
+ </tr>
+ <tr>
+  <td>
+   <?h2 <?_ml /index.bml.help.title _ml?> h2?>
+   <?p <?_ml /index.bml.help.text _ml?> p?>
+  </td>
+ </tr>
+ <tr>
+ <td colspan=2>
+   <?h2 <?_ml /index.bml.news.title _ml?> h2?>
+   <p>We are trying to start a new fund to remove ads from the site permanently</p>
+   <p>If you would like to join in this campaign, click the Patreon button below</p>
+<!--   <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
+   <input type="hidden" name="cmd" value="_s-xclick">
+   <input type="hidden" name="hosted_button_id" value="25CWNT2WLDXAE">
+   <table>
+   <tr><td><input type="hidden" name="on0" value="Donation Amount">Donation Amount</td></tr><tr><td><select name="os0">
+	<option value="$5">$5 $5.00 USD</option>
+	<option value="$25">$25 $25.00 USD</option>
+	<option value="$50">$50 $50.00 USD</option>
+	<option value="$100">$100 $100.00 USD</option>
+   </select> </td></tr>
+   </table>
+   <input type="hidden" name="currency_code" value="USD">
+   <input type="image" src="https://www.paypalobjects.com/en_US/i/btn/btn_paynowCC_LG.gif" border="0" name="submit" alt="PayPal - The safer, easier way to pay online!">
+   <img alt="" border="0" src="https://www.paypalobjects.com/en_US/i/scr/pixel.gif" width="1" height="1">
+   </form> -->
+   <a href='https://www.patreon.com/insanejournal'><img src='<?imgprefix?>/patreon-medium-button.png'></a>
+   <table cellpadding=10 cellspacing=0 class=body width=100%>
+     <tr>
+      <td>
+<?_code
+ # Render the announcements journal's customview content in-process,
+ # the same way Apache/LiveJournal.pm::customview_content does, instead
+ # of an HTTP roundtrip back to /customview.cgi via $LJ::SITEROOT.
+ # The HTTP path deadlocks under Cloudflare Tunnel: apache's NAT-egress
+ # request has no Bot Fight Mode JS-challenge cookie, so Cloudflare
+ # blocks it, the LWP get() hangs to LWP's default timeout, and the
+ # homepage stalls. In-process call has none of that — no network, no
+ # bot defense, no timeout window.
+ my $html = LJ::make_journal('announcements', '', undef, {
+     vhost   => 'customview',
+     styleid => 178,
+ });
+ return $html || '';
+_code?>
+      </td>
+    </tr>
+   </table>
+  </td>
+ </tr>
+</table>
+ 
+<=BODY
+page?>

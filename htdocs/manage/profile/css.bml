@@ -1,0 +1,148 @@
+<?page
+title=>Profile CSS
+body<=
+<?_code
+{
+    # Edit the per-user CSS that styles the user's profile page.
+    use strict;
+    use vars qw(%GET %POST);
+    BML::decl_params(_default => qr/./);
+
+    LJ::set_active_crumb('profilecss');
+
+    my $remote = LJ::get_remote();
+    return "<?needlogin?>" unless $remote;
+
+    # Honor the Work-as-account selector. The user we're editing CSS
+    # for is the authas target, not necessarily the logged-in account.
+    my $authas = $POST{authas} || $GET{authas} || $remote->{user};
+    my $u = LJ::get_authas_user($authas)
+        or return LJ::bad_input("You could not be authenticated as the specified user.");
+
+    my $getextra = $authas ne $remote->{user} ? "?authas=$authas" : '';
+
+    require LJ::ProfileCSS;
+
+    my @messages;
+    my @errors;
+    my $css = '';
+    my $preview = '';
+
+    if (LJ::did_post()) {
+        return "<?badinput?>" unless LJ::check_form_auth();
+        $css = $POST{css} // '';
+
+        if ($POST{'action:reset'}) {
+            my ($ok, $errs) = LJ::ProfileCSS->delete($u);
+            if ($ok) { push @messages, 'Profile CSS removed.'; $css = ''; }
+            else     { push @errors, @$errs; }
+        } elsif ($POST{'action:preview'}) {
+            (my $clean, my $errs) = LJ::ProfileCSS::clean($css, $u->{userid});
+            if (@$errs) { push @errors, @$errs; }
+            else        { $preview = $clean; }
+        } elsif ($POST{'action:save'}) {
+            my ($ok, $errs) = LJ::ProfileCSS->store($u, $css);
+            if ($ok) { push @messages, 'Profile CSS saved.'; }
+            else     { push @errors, @$errs; }
+        }
+    } else {
+        $css = LJ::ProfileCSS->load_for_edit($u);
+    }
+
+    my $body = '';
+    $body .= "<h1>Profile CSS</h1>\n";
+
+    # Work-as-account selector — match what manage/profile/index.bml does.
+    $body .= "<form method='get' action='./css.bml'>\n";
+    $body .= LJ::make_authas_select($remote, { 'authas' => $authas });
+    $body .= "</form>\n";
+
+    $body .= "<p>Custom CSS for the profile page at "
+           . "<a href='$LJ::SITEROOT/userinfo.bml?user=$u->{user}'>"
+           . "$LJ::SITEROOT/userinfo.bml?user=$u->{user}</a>. "
+           . "Rules are automatically scoped to that profile's content "
+           . "&mdash; you can't accidentally style other parts of the site.</p>\n";
+
+    if (@messages) {
+        $body .= "<div class='msg-success' style='border:1px solid #4a4; background:#dfd; padding:8px; margin: 8px 0;'><ul>"
+              . join('', map { "<li>" . LJ::ehtml($_) . "</li>" } @messages)
+              . "</ul></div>\n";
+    }
+    if (@errors) {
+        $body .= "<div class='msg-error' style='border:1px solid #a44; background:#fdd; padding:8px; margin: 8px 0;'><b>Validation errors</b><ul>"
+              . join('', map { "<li>" . LJ::ehtml($_) . "</li>" } @errors)
+              . "</ul></div>\n";
+    }
+
+    my $action = "$LJ::SITEROOT/manage/profile/css.bml$getextra";
+    $body .= "<form method='post' action='$action'>\n";
+    $body .= LJ::form_auth();
+    # Carry the authas selection through POST so that, even if the
+    # querystring is dropped (e.g. by a manual form rewrite), we still
+    # know which user we're editing CSS for.
+    $body .= LJ::html_hidden(authas => $authas) if $authas ne $remote->{user};
+
+    my $eh_css = LJ::ehtml($css);
+    $body .= "<p><textarea name='css' rows='25' cols='80' "
+           . "style='font-family: monospace; width: 100%;'>$eh_css</textarea></p>\n";
+
+    $body .= "<p><span id='css-bytes'>0</span> bytes &mdash; limit "
+           . $LJ::ProfileCSS::MAX_BYTES . " bytes.</p>\n";
+    $body .= q{<script>
+        (function(){
+            var ta = document.querySelector('textarea[name=css]');
+            var disp = document.getElementById('css-bytes');
+            function update(){ disp.textContent = new TextEncoder().encode(ta.value).length; }
+            ta.addEventListener('input', update);
+            update();
+        })();
+    </script>};
+
+    $body .= "<p>"
+           . "<input type='submit' name='action:save' value='Save' /> "
+           . "<input type='submit' name='action:preview' value='Validate' /> "
+           . "<input type='submit' name='action:reset' value='Reset' "
+           . "onclick='return confirm(\"Remove your profile CSS?\")' /> "
+           . "</p>\n";
+    $body .= "</form>\n";
+
+    if (length $preview) {
+        $body .= "<h2>Validated output</h2>\n";
+        $body .= "<p>This is what will actually be stored and rendered. "
+               . "Each selector you wrote has been prefixed with the "
+               . "scope id <code>#user-css-$u->{userid}</code>.</p>\n";
+        $body .= "<pre style='background: #f7f7f0; border: 1px solid #ccc; padding: 8px; white-space: pre-wrap;'>"
+               . LJ::ehtml($preview)
+               . "</pre>\n";
+    }
+
+    $body .= "<h2>What's allowed</h2>\n";
+    $body .= "<ul>\n"
+           . "<li>Standard CSS rules &mdash; selectors, declarations, "
+           . "<code>\@media</code> queries.</li>\n"
+           . "<li><code>url(...)</code> values pointing at any "
+           . "<code>https://</code> URL, a same-site relative path, "
+           . "or a <code>data:image/*</code> URI. Plain "
+           . "<code>http://</code> is rejected to avoid mixed-content "
+           . "warnings on the HTTPS-only site.</li>\n"
+           . "</ul>\n";
+    $body .= "<h2>What's not allowed</h2>\n";
+    $body .= "<ul>\n"
+           . "<li><code>\@import</code>, <code>\@charset</code>, "
+           . "<code>\@font-face</code>.</li>\n"
+           . "<li>Selectors targeting <code>html</code>, <code>body</code>, "
+           . "<code>:root</code>, or anything starting with "
+           . "<code>#IJ-</code> (site chrome).</li>\n"
+           . "<li><code>position: fixed</code>.</li>\n"
+           . "<li><code>z-index</code> greater than 100.</li>\n"
+           . "<li><code>javascript:</code> / <code>vbscript:</code> URLs, "
+           . "<code>expression(...)</code>, <code>behavior:</code>, "
+           . "<code>-moz-binding</code>.</li>\n"
+           . "<li>Plain <code>http://</code> URLs (use <code>https://</code> instead).</li>\n"
+           . "</ul>\n";
+
+    return $body;
+}
+_code?>
+<=body
+page?>

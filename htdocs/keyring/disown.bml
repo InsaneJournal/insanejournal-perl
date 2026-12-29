@@ -1,0 +1,91 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Link;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    unless (LJ::MasterAccount->enabled) {
+        $body = "<?h1 $ML{'.error.unavailable.head'} h1?><?p $ML{'.error.unavailable.text'} p?>";
+        return;
+    }
+
+    # No keyring session is required or wanted. This page exists for the person
+    # who cannot get into the keyring -- because they lost it, or because they
+    # never agreed to the link. Asking them to sign in to it would be asking
+    # for the one credential they are here because they do not have.
+    my @errors;
+
+    if (LJ::did_post()) {
+        push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+
+        my $user = LJ::canonical_username($POST{user});
+        push @errors, $ML{'.error.nouser'} unless length $user;
+
+        unless (@errors) {
+            my $u = LJ::load_user($user);
+
+            # One answer for an unknown journal, a journal on no keyring, and a
+            # wrong password. Otherwise this page tells anyone who asks which
+            # journals are on a keyring -- the linkage the whole feature is
+            # built to keep private, on a page reachable without signing in.
+            if ($POST{do_allow}) {
+                my ($ok, $why) = $u
+                    ? LJ::MasterAccount::Link->allow_requests(u => $u, password => $POST{password})
+                    : (0, 'nouser');
+                if ($ok) {
+                    $body .= "<?h1 $ML{'.allowed.head'} h1?>";
+                    $body .= "<?p " . BML::ml('.allowed.text', { user => LJ::ehtml($user) }) . " p?>";
+                    return;
+                }
+            } else {
+                my ($ok, $why) = $u
+                    ? LJ::MasterAccount::Link->unlink_journal(
+                          u => $u, route => 'journal', password => $POST{password})
+                    : (0, 'nouser');
+
+                if ($ok) {
+                    my $hours = int($LJ::MASTER_UNLINK_HOLD / 3600);
+                    $body .= "<?h1 $ML{'.done.head'} h1?>";
+                    $body .= "<?p " . BML::ml('.done.text', { user => LJ::ehtml($user) }) . " p?>";
+                    $body .= "<?p " . BML::ml('.done.recovery', { hours => $hours }) . " p?>";
+                    return;
+                }
+            }
+
+            push @errors, $ML{'.error.failed'};
+        }
+    }
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?p $ML{'.intro'} p?>";
+    $body .= "<?p $ML{'.intro.why'} p?>";
+    $body .= "<?p $ML{'.intro.allow'} p?>";
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+
+    $body .= "<form method='post' action='disown.bml'>";
+    $body .= LJ::form_auth();
+    $body .= "<table summary=''>";
+    $body .= "<tr><td align='right'><label for='user'>$ML{'.field.user'}</label></td>";
+    $body .= "<td><input type='text' name='user' id='user' size='20' maxlength='25' value='" .
+             LJ::ehtml($POST{user}) . "' /></td></tr>";
+    $body .= "<tr><td align='right'><label for='password'>$ML{'.field.password'}</label></td>";
+    $body .= "<td><input type='password' name='password' id='password' size='20' " .
+             "autocomplete='current-password' /></td></tr>";
+    $body .= "<tr><td></td><td><input type='submit' name='do_disown' value='$ML{'.btn.disown'}' /> " .
+             "<input type='submit' name='do_allow' value='$ML{'.btn.allow'}' /></td></tr>";
+    $body .= "</table></form>";
+
+    return;
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

@@ -1,0 +1,429 @@
+#
+# Welcome to the tweak.look scheme
+#
+# by ....
+#        Jason Vervlied
+#        squeaky@insanejournal.com
+#
+############################################
+#
+# CSP note (2026-05-19): the navigation in this scheme is rendered by
+# the vendored 2002-era CoolMenus menu_simple_com.js (loaded near the
+# bottom of PAGE). That library uses setInterval("string"),
+# setTimeout("string"), and eval(name) extensively — none of which
+# work under a strict Content-Security-Policy script-src without
+# 'unsafe-eval'. Users on strict-CSP browsers (privacy extensions
+# etc.) will see a broken nav bar on tweak; every other scheme is
+# fine. Resolving this needs either a menu-library swap or a
+# scheme retirement; tracked as a follow-up.
+############################################
+
+##################### little stuff ######################
+_parent=>global.look
+
+H1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#000000" SIZE=+2><B>%%DATA%%</B></FONT>
+H1/FOLLOW_CHOICES=>{D}<FONT FACE="Arial,Helvetica" COLOR="#000000"><B>%%DATA%%</B></FONT>
+HEAD1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#000000"><B>%%DATA%%</B></FONT>
+
+H2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#000000" SIZE=-1><B>%%DATA%%</B></FONT>
+HEAD2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#000000" SIZE=-1><B>%%DATA%%</B></FONT>
+
+BH=>{D}<P ALIGN=CENTER><FONT FACE="Arial,Helvetica" COLOR="#000000" SIZE=-1><B>%%DATA%%</B></FONT>
+
+HR=><P ALIGN="CENTER"><FONT COLOR=#FE7300>*</FONT></P>
+
+NEWLINE=>{D}<BR>
+
+STANDOUTO<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT><TABLE ALIGN=CENTER CELLPADDING=8 BORDER=1 BGCOLOR=#FFFFFF BORDERCOLORLIGHT=#BBBBBB BORDERCOLORDARK=#777777><TR><TD VALIGN=CENTER>
+%%DATA%%
+</TD></TR></TABLE></CENTER>
+<=STANDOUTO
+
+STANDOUT<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT>
+<table cellspacing=0 cellpadding=0 border=0 bgcolor="#FEC46D">
+ <tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr><tr>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td valign=top>
+%%DATA%%
+
+  </td>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+ </tr><tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr>
+</table>
+</FONT>
+</CENTER>
+<=STANDOUT
+
+EMCOLOR=>{S}#FEC46D
+HOTCOLOR=>{S}#ff0000
+EMCOLORLITE=>{S}#ffdfb2
+screenedbarcolor=>{S}#d0d0d0
+
+#####################################
+##########Main Page##################
+#####################################
+
+
+PAGE<=
+{F}<!DOCTYPE html>
+<HTML>
+<head>
+<?LOAD_PAGE_INFO?>
+<meta http-equiv="Content-Language" content="en-us">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <?schemecss tweak.css schemecss?>
+  <link href="<?siteroot?>/stc/default.css" rel="stylesheet" type="text/css">
+  <style type=text/css>
+  <!--
+%%css%%
+  -->
+  </style>
+<?_code
+    use strict;
+    LJ::need_res("stc/lj_base-app.css");
+
+    my $crumb_up;
+    if(LJ::get_active_crumb() ne '')
+    {
+        my $parentcrumb = LJ::get_parent_crumb();
+        $crumb_up = "<link rel='up' title='$parentcrumb->[0]' href='$parentcrumb->[1]' />";
+    }
+    return $crumb_up;
+_code?>
+
+<title>%%TITLE%%</title>
+%%HEAD%%
+<?_code LJ::res_includes() _code?>
+</head>
+<body %%bodyopts%%>
+<?_code LJ::MasterAccount->strip_frame_html(LJ::MasterAccount::current_url()) _code?>
+<?_code LJ::notify_pm() _code?>
+<table cellspacing=0 cellpadding=0 class=head>
+  <tr>
+    <td height=100 width=100>
+      <a href=https://www.insanejournal.com/><img src=<?imgprefix?>/tweak.png border=0></a>
+    </td>
+    <td height=100>
+      <table border=0 cellspacing=0 cellpadding=0>
+        <tr>
+          <td height=59>
+            <img src=<?imgprefix?>/title.png align=left valign=top>
+          </td>
+        </tr>
+        <tr>
+          <td height=41 valign=top>
+            <?_code #LJ::tweak_says() _code?>
+          </td>
+        </tr>
+      </table>
+    </td>
+    <td width=100%>
+    <table border=0 cellspacing=0 cellpadding=0 width=100%>
+      <tr>
+        <td width=60%>&nbsp;</td>
+        <td width=40% align=center>
+<!--    ###############Login Box Code################ -->
+<?_code
+        my $remote = LJ::get_remote();
+        my $remuser;
+        if ($remote->{'user'}){
+         $remuser = $remote->{'user'};
+        }
+        my $u = LJ::load_user($remuser);
+        my $uri = BML::get_uri();
+        if ($remuser) {
+         $ret .= '<table border=0>';
+         $ret .= '<tr>';
+         $ret .= '<td valign=top align=center valign=top style="font-size:11px;font-family: Arial;white-space: nowrap">';
+         $ret .= "<form action=\"$LJ::SITEROOT/logout.bml\" method=\"post\">";
+         $ret .= '<input type="hidden" name="user" value="' . $remuser . '">';
+         my $sessid = $POST{'sessid'} || $GET{'sessid'};
+         $ret .= '<input type="hidden" name="sessid" value="' . $sessid . '">';
+         $ret .= '<?_ml loggedin _ml?>&nbsp;';
+         $ret .= LJ::ljuser($remuser);
+         $ret .= '&nbsp;<input type="submit" value="Log&nbsp;out?" style="font-size:9px;font-family: Arial" />';
+         $ret .= '</form>';
+         $ret .= '<br>';
+#### SEARCH BOX ####
+         $ret .= "<form action=\"$LJ::SITEROOT/multisearch.bml\"><?_ml honeycomb.searchij _ml?>:";
+         my ($cur, $val) = ("user", "");
+         my ($uri, $args) = (BML::get_uri(), BML::get_query_string());
+         if ($uri eq "$LJ::SITEROOT/interests.bml" && $args =~ /int=(.+?)(&|$)/) {
+          $cur = "int";
+          $val = LJ::durl($1);
+         }
+         if ($FORM{'s_loc'}) {
+          $cur = "region";
+         }
+
+         my $hval = LJ::ehtml($val);
+         $ret .= "<input id='searchlj' type='text' name='q' size='15' class='login' value='$hval'> ";
+         $ret .= "<br>";
+         $ret .= BML::ml("honeycomb.searchby");
+         $ret .= ":&nbsp;\n";
+         $ret .= '<select style="FONT-SIZE: 10px; FONT-FAMILY: verdana, arial, helvetica" name=type>';
+         foreach my $it (
+          ["user", BML::ml("Username")],
+          ["email", BML::ml("Email")],
+          ["region", BML::ml("honeycomb.search.region")],
+          ["int", BML::ml("honeycomb.search.int")],
+          ["aolim", BML::ml("honeycomb.search.aolim")],
+          ["icq", BML::ml("honeycomb.search.icq")],
+          ["yahoo", BML::ml("honeycomb.search.yahoo")],
+          ["msn", BML::ml("honeycomb.search.msn")],
+          ["jabber", BML::ml("honeycomb.search.jabber")],
+         ) {
+          next if ($it->[0] eq "region" && $LJ::DISABLED{'directory'});
+          $ret .= "<option value=$it->[0]$sel>$it->[1]";
+         }
+         $ret .= '</select><img src="<?imgprefix?>/dot.gif" width="1" height="5"><input type=submit value="<?_ml btn.search _ml?>" style="font-size:9px;font-family: Arial"></form>';
+####################
+         $ret .= '</td>';
+         if ($u->{'defaultpicid'}) {
+          my $picid = $u->{'defaultpicid'};
+          my $userid = $u->{'userid'};
+          my %pic;
+          LJ::load_userpics(\%pic, [ $u, $picid ]);
+          $ret .= '<td valign=top align=center height=100%>';
+          $ret .= "<a href=$LJ::SITEROOT/allpics.bml>";
+          $ret .= "<img src='$LJ::USERPIC_ROOT/$picid/$userid' width='$pic{$picid}->{'width'}' height='$pic{$picid}->{'height'}' vspace='3' border='0' alt='$user' />";
+          $ret .= '</a>';          $ret .= '</td>';
+          $ret .= '</tr>';
+         }
+         $ret .= '</table>';
+        } else {
+         $ret .= '<td style="font-size:11px;font-family: Arial;white-space: nowrap" height=100% valign=center>';
+         $ret .= "<form action=\"$LJ::SITEROOT/login.bml\" method=\"post\">";
+         $ret .= "<input type='hidden' name='mode' value='login'>";
+         $ret .= "<?_ml Username _ml?>:&nbsp;<input type=\"text\" name=\"user\" size=\"15\" class=\"login\"><br><?_ml Password _ml?>:&nbsp;<input type=\"password\" name=\"password\" size=\"10\" class=\"login\">&nbsp;&nbsp;<input type=image src=\"$LJ::IMGPREFIX/insane/login_but.gif\" width=\"48\" height=\"15\" border=\"0\" align=\"center\">";
+         $ret .= "<br><input type=\"checkbox\" name=\"remember_me\" value=\"1\" />Remember Me</td>\n";
+         $ret .= '</form>';
+         $ret .= '</td>';
+        }
+        return $ret;
+_code?>
+<!--    ###########End Login Box Code################ -->
+        </td>
+      </tr>
+    </table>
+    </td>
+  </tr>
+</table>
+<table width=100% class=menu>
+  <tr>
+    <td id=menubar valign=top>
+      &nbsp;
+    </td>
+  </tr>
+</table>
+<table width=100%>
+  <tr>
+    <td align=center width=100% height=90 valign=center>
+    </td>
+  </tr>
+  <tr>
+    <td align=left>
+      <?breadcrumbs?>
+   </td>
+  </tr>
+</table>
+
+%%pretitle%%
+<div id="Content" onclick="unshow();">
+    <!-- Content -->
+<table widht=100%>
+ <tr>
+  <td valign=top width=100%>
+    %%BODY%%
+  </td>
+ </tr>
+</table>
+    <!-- /Content -->
+
+</div>
+<!-- #### Navigation #### -->
+<script language='javascript'>
+
+<?_code
+     require '/home/lj/cgi-bin/ljlib.pl';
+     $remote = LJ::get_remote();
+      if ($remote) {
+       $cap_ads = LJ::get_cap($remote, 'no_ads');
+      }
+      # The count has to agree with how many Menu<n> are actually defined
+      # below, so the keyring is added to both arms or to neither.
+      my $kr = LJ::MasterAccount->nav_url() ? 1 : 0;
+      if ( ! $cap_ads) {
+       return "var NoOffFirstLineMenus=" . (9 + $kr) . ";\n";
+      } else {
+       return "var NoOffFirstLineMenus=" . (8 + $kr) . ";\n";
+      }
+_code?>
+var LowBgColor="#FEC46D";
+var HighBgColor="#FFD57E";
+var FontLowColor="black";
+var FontHighColor="black";
+var BorderColor="black";
+var BorderWidth=0;
+var BorderBtwnElmnts=0;
+var FontFamily="Arial";
+var FontSize=8;
+var FontBold=0;
+var FontItalic=0;
+var MenuTextCentered="left";
+var MenuCentered="center";
+var MenuVerticalCentered="top";
+var ChildOverlap=0;
+var ChildVerticalOverlap=0;
+var StartTop=0;
+var StartLeft=0;
+var VerCorrect=0;
+var HorCorrect=0;
+var LeftPaddng=4;
+var TopPaddng=0;
+var FirstLineHorizontal=1;
+var MenuFramesVertical=1;
+var DissapearDelay=10;
+var TakeOverBgColor=1;
+var FirstLineFrame="";
+var SecLineFrame="";
+var DocTargetFrame="";
+var TargetLoc="menubar";
+var UnfoldsOnClick=0;
+var BaseHref="";
+var Arrws=[BaseHref+"",5,10,BaseHref+"",10,5];
+var MenuUsesFrames=0;
+var PartOfWindow=.8;
+
+//var MenuSlide="";
+//var MenuSlide="progid:DXImageTransform.Microsoft.RevealTrans(duration=.5, transition=19)";
+var MenuSlide="progid:DXImageTransform.Microsoft.GradientWipe(duration=.3, wipeStyle=1)";
+
+var MenuShadow="";
+//var MenuShadow="progid:DXImageTransform.Microsoft.DropShadow(color=#888888, offX=2, offY=2, positive=1)";
+//var MenuShadow="progid:DXImageTransform.Microsoft.Shadow(color=#888888, direction=135, strength=3)";
+
+var MenuOpacity="";
+//var MenuOpacity="progid:DXImageTransform.Microsoft.Alpha(opacity=75)";
+
+//131 Settings
+var UnfoldDelay=10;
+var ScaleMenu=0;
+var MenuWrap=1;
+var RightToLeft=0;
+var BottomUp=0;
+var BuildOnDemand=0;
+var BorderWidthMain=0;
+var BorderWidthSub=1;
+var BorderBtwnMain=0;
+var BorderBtwnSub=0;
+var OverFormElements=1;
+var RememberStatus=0;
+var HooverBold=0;
+var HooverItalic=0;
+var HooverUnderLine=0;
+var HooverTextSize=0;
+var HooverVariant=0;
+
+
+function BeforeStart(){return}
+function AfterBuild(){return}
+function BeforeFirstOpen(){return}
+function AfterCloseAll(){return}
+
+Menu1 = new Array("My IJ","<?siteroot?>/portal/index.bml","",0,18,45);
+
+<?_code
+my $remote = LJ::get_remote();
+    my $remuser;
+    my $ret;
+    if ($remote->{'user'}){
+    $remuser =$remote->{'user'};
+    }
+
+    if ($remuser) {
+        $ret .= "Menu2 = new Array('$ML{'link.view'}','','',5,18,50);\n";
+        $ret .= "Menu2_1 = new Array('$ML{'link.recent'}','$LJ::SITEROOT/users/$remuser','',0,18,90);\n";
+        $ret .= "Menu2_2 = new Array('$ML{'link.userinfo'}','$LJ::SITEROOT/userinfo.bml','',0,18,90);\n";
+        $ret .= "Menu2_3 = new Array('$ML{'link.privatemessages'}','$LJ::SITEROOT/privatemessages.bml','',0,18,90);\n";
+        $ret .= "Menu2_4 = new Array('$ML{'link.friends'}','$LJ::SITEROOT/users/$remuser/friends','',0,18,90);\n";
+        $ret .= "Menu2_5 = new Array('$ML{'link.memories'}','$LJ::SITEROOT/tools/memories.bml','',0,18,90);\n";
+
+        $ret .= "Menu3 = new Array('$ML{'link.journal'}','','',5,18,60);\n";
+        $ret .= "Menu3_1 = new Array('$ML{'link.update'}','$LJ::SITEROOT/update.bml','',0,18,100);\n";
+        $ret .= "Menu3_2 = new Array('$ML{'link.editentries'}','$LJ::SITEROOT/editjournal.bml','',0,18,100);\n";
+        $ret .= "Menu3_3 = new Array('$ML{'link.customize'}','$LJ::SITEROOT/customize/','',0,18,100);\n";
+        $ret .= "Menu3_4 = new Array('$ML{'link.comments'}','$LJ::SITEROOT/tools/recent_comments.bml','',0,18,100);\n";
+        $ret .= "Menu3_5 = new Array('$ML{'link.tags'}','$LJ::SITEROOT/manage/tags.bml','',0,18,100);\n";
+
+        $ret .= "Menu4 = new Array('$ML{'link.account'}','','',5,18,75);\n";
+        $ret .= "Menu4_1 = new Array('$ML{'link.editinfo'}','$LJ::SITEROOT/manage/profile/','',0,18,100);\n";
+        $ret .= "Menu4_2 = new Array('$ML{'link.pictures'}','$LJ::SITEROOT/editpics.bml','',0,18,100);\n";
+        $ret .= "Menu4_3 = new Array('$ML{'link.schools'}','$LJ::SITEROOT/schools/manage.bml','',0,18,100);\n";
+        $ret .= "Menu4_4 = new Array('$ML{'link.journalstatus'}','$LJ::SITEROOT/accountstatus.bml','',0,18,100);\n";
+        $ret .= "Menu4_5 = new Array('Site Options','$LJ::SITEROOT/manage/siteopts.bml','',0,18,100);\n";
+
+    } else {
+
+        $ret .= "Menu2 = new Array('Create Journal','$LJ::SITEROOT/create.bml','',0,18,100);\n";
+
+        $ret .= "Menu3 = new Array('Log In','$LJ::SITEROOT/login.bml','',0,18,100);\n";
+
+        $ret .= "Menu4 = new Array('OpenID User','$LJ::SITEROOT/openid/','',0,18,100);\n";
+
+    }
+
+    return $ret;
+_code?>
+
+    Menu5 = new Array("<?_ml link.friends _ml?>","","",5,18,70);
+    Menu5_1 = new Array("<?_ml link.editfriends _ml?>","<?siteroot?>/friends/edit.bml","",0,18,90);
+    Menu5_2 = new Array("<?_ml link.editgroups _ml?>","<?siteroot?>/friends/editgroups.bml","",0,18,90);
+    Menu5_3 = new Array("<?_ml link.invite _ml?>","<?siteroot?>/invite/","",0,18,90);
+    Menu5_4 = new Array("<?_ml link.nudge _ml?>","<?siteroot?>/friends/nudge.bml","",0,18,90);
+    Menu5_5 = new Array("<?_ml link.syn _ml?>","<?siteroot?>/syn/","",0,18,90);
+
+    Menu6 = new Array("<?_ml link.asylum _ml?>","","",4,18,60);
+    Menu6_1 = new Array("<?_ml link.update _ml?>","<?siteroot?>/update.bml","",0,18,100);
+    Menu6_2 = new Array("<?_ml link.comminvite _ml?>","<?siteroot?>/manage/invites.bml","",0,18,100);
+    Menu6_3 = new Array("<?_ml link.managecomm _ml?>","<?siteroot?>/asylum/manage.bml","",0,18,100);
+    Menu6_4 = new Array("<?_ml link.createcomm _ml?>","<?siteroot?>/asylum/create.bml","",0,18,100);
+
+    Menu7 = new Array("<?_ml link.search _ml?>","","",3,18,60);
+    Menu7_1 = new Array("<?_ml link.dirlocation _ml?>","<?siteroot?>/directory.bml","",0,18,75);
+    Menu7_2 = new Array("<?_ml link.dirinterest _ml?>","<?siteroot?>/interests.bml","",0,18,75);
+    Menu7_3 = new Array("<?_ml link.random _ml?>","<?siteroot?>/random.bml","",0,18,75);
+
+    Menu8 = new Array("<?_ml link.support _ml?>","<?siteroot?>/support/","",0,18,80);
+
+    Menu9 = new Array("<?_ml link.paidaccounts _ml?>","<?siteroot?>/pay/","",0,18,120);
+<?_code
+    my $kr = LJ::MasterAccount->nav_url() or return "";
+    my $label = LJ::MasterAccount->nav_label();
+    $label =~ s/(['\\])/\\$1/g;
+    return "    Menu10 = new Array('$label','$kr','',0,18,90);\n";
+_code?>
+
+</script>
+
+<script type='text/javascript'>function Go(){return}</script>
+<script type='text/javascript' src='<?siteroot?>/js/menu_simple_com.js'></script>
+<!-- #### End Navigation #### -->
+</body>
+</html>
+
+<=PAGE

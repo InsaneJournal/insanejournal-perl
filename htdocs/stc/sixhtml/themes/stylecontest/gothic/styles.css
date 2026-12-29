@@ -1,0 +1,272 @@
+/*
+name: Gothic
+designer: Kamal JK	
+designer_url: https://designerkamal.xcubs.com
+description: Simple,Classic and Gothic
+layouts:  one-column, two-column-right, two-column-right, three-column
+*/
+body {background:#fff url(bg_tiler.jpg) fixed;
+color:#666;
+font-family:'verdana', sans-serif;
+font-size: 0.7em;
+line-height:1.4em;
+margin:0px;
+padding:0px;
+}
+/* styling for commonly-used html tags */
+
+a {color:#666;
+text-decoration:none;
+}
+
+a:visited {color:#999}
+a:hover{text-decoration:underline;}
+
+blockquote {
+background:#fbfbfb url(quote.gif) left no-repeat;
+padding:4px 4px 4px 40px;
+color:#666;
+letter-spacing:0.1em;
+}
+
+b, strong {color:#333}
+
+input, select, textarea {background:#FBFBFB;
+border:#ccc 1px solid;
+color:#333;
+font:1em 'verdana', sans-serif;
+margin-top:2px;}
+
+input:focus,textarea:focus { background-color:#FFFFFF;}
+
+ol {color:#464}
+
+.entry ul {list-style-image:url('bullet.gif');
+color:#666}
+
+/* header styles */
+
+#banner {
+height:138px;
+padding-top:30px;
+margin-right:12px;
+background:url(dot.gif) bottom repeat-x;
+}
+
+#banner-header {font:3em 'Georgia', serif;
+font-style:italic;
+font-weight:bold;
+padding-top:6px;
+background:url(logo.gif) center top no-repeat;
+height:88px;
+text-align:center;
+}
+
+#banner-header a {color:#333;
+text-decoration:none}
+
+#banner-header a:hover {color:#666}
+
+#banner h2 {font:1.2em Georgia, "Times New Roman", Times, serif;font-weight:bold; text-align:center;}
+#banner h2:before,#banner h2:after
+{
+content:"-";
+}
+/* two-col stuff left */
+.layout-two-column-left #beta {float:right;
+margin-top:8px;
+width:72%;}
+
+.layout-two-column-left #alpha
+{float:left;
+width:25%}
+/* three-col stuff left */
+.layout-three-column #beta {float:left;
+width:50%;}
+
+.layout-three-column #alpha
+{float:left;
+width:25%}
+.layout-three-column #gamma
+{float:right;
+width:25%}
+/* two-col stuff */
+
+.layout-two-column-right #beta {float:right;w
+margin-top:8px;
+width:25%;}
+
+.layout-two-column-right #alpha
+{float:left;
+width:72%}
+
+.layout-two-column-right #container {
+margin-left:auto;
+margin-top:12px;
+width:700px;
+background-image:url(bgforshadow.gif);
+margin-bottom:20px;
+}
+.layout-two-column-right #container-inner {
+padding-left:12px;
+background-color:#FFFFFF;
+position:relative;
+border:#CCCCCC 1px solid;
+left:-6px;
+top:-6px;
+}
+/*for all column layouts*/
+#container {
+margin-left:auto;
+margin-top:12px;
+width:700px;
+background-image:url(bgforshadow.gif);
+margin-bottom:20px;
+}#container-inner {
+padding-left:12px;
+background-color:#FFFFFF;
+position:relative;
+border:#CCCCCC 1px solid;
+left:-6px;
+top:-6px;
+}
+/* trackbacks, comments & icons */
+
+.trackbacks-header, .comments-header{
+font-size:1px;
+color:#ffffff;
+height:35px;
+width:100px;}
+
+.comments-open-header{
+font-size:1px;
+color:#ffffff;
+height:35px;
+width:190px;
+text-align:center}
+
+.trackbacks-header{background:url('trackback.gif') top left no-repeat;}
+
+.comments-header {background:url('comments.gif') top left no-repeat;}
+
+.comments-open-header {background:url('comments-open.gif') bottom left no-repeat;}
+
+.trackbacks{background:url('frame.gif') top right no-repeat;}
+
+.trackback, .comment-content {
+border:#badcdc 1px solid;
+padding:3px;
+margin-bottom:5px}
+
+.comment .comment-userpic, .entry .entry-userpic  {float:right;
+width:120px;
+padding:8px 8px 5px 8px;}
+
+
+.comment .comment-replies {
+    margin-left: 30px;
+}
+.comment .comment-header {
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+.comment .comment-content, .entry .entry-content, .entry .entry-body {
+    clear: none;
+}
+/* sidebar modules */
+
+.module-header {font-size:1.3em;
+color:#686;
+}
+
+.module-search .module-header, .module-categories .module-header, .module-archives .module-header {display:none}
+
+.module-content {padding-top:25px;
+line-height:1.1em;
+padding-bottom:20px;
+background:url(seperator.gif) bottom center no-repeat;
+}
+
+.module-search{
+background:url('search.gif') top left no-repeat;
+}
+
+#search {width:120px}
+
+
+.module-categories {
+background:url('categories.gif') top left no-repeat;
+}
+
+.module-archives {
+background:url('archives.gif') top left no-repeat;
+}
+
+
+.module-syndicate {
+background:url('feed.gif') top left no-repeat;
+}
+
+.module-calendar th {font-size:0.8em; 
+font-weight:normal;
+color:#686
+}
+.module ul li ul li {
+font-size:90%;
+margin-left:15px;
+list-style-image:url(subcat.gif)}
+/* content styles */
+
+.content-nav {
+margin-left:auto;
+margin-right:auto;
+background:url(shadowup.jpg) repeat-x bottom;
+padding:3px;}
+
+
+.date-header, .entry-header {padding-left:10px}
+
+.date-header {
+font:2em Georgia, "Times New Roman", Times, serif;
+color:#999;
+font-style:italic;
+font-weight:bold;
+padding-bottom:6px;
+background:url(dot.gif) bottom repeat-x;
+}
+
+.entry-header {color:#666;
+margin-left:-8px;
+font:1.5em Georgia, "Times New Roman", Times, serif;
+text-transform:uppercase;
+font-weight:bold;
+background:url(shadowup.jpg) repeat-x bottom;
+}
+
+.entry-footer {
+padding-top:12px;
+background:url(dot.gif) repeat-x top;
+text-align:center;
+text-transform:lowercase;
+}
+.entry-body img
+{
+display:block;
+padding:4px;
+border:1px solid #CCCCCC;
+}
+
+.entry
+{
+padding-right:12px;
+}
+
+.separator {
+color:#badcdc;
+padding-right:12px;
+}
+.entry-header A, .entry-header A:hover, .entry-header A:visited {
+        color: #666;
+	text-decoration: none;
+}

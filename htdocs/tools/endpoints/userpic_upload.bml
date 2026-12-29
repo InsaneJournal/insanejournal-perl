@@ -1,0 +1,146 @@
+<?_code # -*-bml-*-
+{
+    use strict;
+    use JSON;
+
+    # Single-file userpic upload. The frontend POSTs one of these per
+    # file when the user drops a batch into the dropzone, so we don't
+    # have to parse arbitrary numbers of files out of one multipart
+    # body — keeps the upload UI honest about per-file success/failure.
+    #
+    # POST body (multipart/form-data):
+    #   file        (the image bytes)
+    #   keywords    (optional) initial keywords, comma-separated
+    #   comment     (optional) initial description
+    #   authas      (optional) target user
+    #   lj_form_auth                  CSRF token
+    #
+    # Response: { ok: 1, pic: { ...same shape as userpics_list... } }
+    #        or { ok: 0, error: "...", code: "..." }
+
+    my $err = sub {
+        my ($msg, $code) = @_;
+        return LJ::json_encode({
+            ok    => 0,
+            error => $msg,
+            $code ? (code => $code) : (),
+        });
+    };
+
+    my $remote = LJ::get_remote()
+        or return $err->("You must be logged in.", 'auth');
+
+    if ($LJ::DISABLE_MEDIA_UPLOADS) {
+        return $err->("Picture uploads are currently disabled.", 'disabled');
+    }
+
+    # CSRF check + body-size cap BEFORE parse_multipart, so an
+    # attacker can't make any logged-in viewer of a malicious page
+    # spend max_bytes of memory per cross-origin POST. The token
+    # is read from the query string (the JS sends it in both
+    # places); body-borne lj_form_auth is checked again after
+    # parsing as belt-and-suspenders.
+    my $r = Apache2::RequestUtil->request;
+    my $max = LJ::Userpic->max_allowed_bytes($remote) + 8 * 1024;
+    my $clen = int($r->headers_in->{'Content-Length'} || 0);
+    if ($clen > $max) {
+        return $err->("Upload exceeds the per-pic byte cap.", 'toolarge');
+    }
+    return $err->("Invalid form auth.", 'csrf')
+        unless $GET{lj_form_auth} && LJ::check_form_auth($GET{lj_form_auth});
+
+    my %form;
+    my $merr;
+
+    # Now parse. parse_multipart re-caps internally at Content-Length
+    # so the body never grows beyond what the header advertised.
+    BML::parse_multipart(\%form, \$merr, $max)
+        or return $err->("Couldn't parse upload: $merr", 'parse');
+
+    # Body-borne token check — second line of defence in case the
+    # query-string check is ever relaxed for some reason.
+    return $err->("Invalid form auth (body).", 'csrf')
+        unless $form{lj_form_auth} && LJ::check_form_auth($form{lj_form_auth});
+
+    my $authas = $form{authas} || $remote->user;
+    my $u = LJ::get_authas_user($authas)
+        or return $err->("Invalid authas user.", 'authas');
+
+    my $bytes = $form{file};
+    return $err->("No file received.", 'nofile')
+        unless defined $bytes && length $bytes;
+
+    # Cap-check userpic count BEFORE creating, so we can return a
+    # tidy error instead of having Userpic::create's internal db
+    # write fail mid-flight.
+    my @existing = LJ::Userpic->load_user_userpics($u);
+    my $active   = scalar grep { !$_->inactive } @existing;
+    my $cap      = $u->get_cap('userpics') || 0;
+    if ($cap && $active >= $cap) {
+        return $err->(
+            "You're at your userpic limit ($cap). Delete one before uploading another.",
+            'cap',
+        );
+    }
+
+    my $up;
+    eval {
+        $up = LJ::Userpic->create($u, data => \$bytes);
+    };
+    if (my $e = $@) {
+        # LJ::Userpic->create throws structured errors via LJ::errobj.
+        # Surface their pre-rendered HTML message to the user — it
+        # already says useful things like "Format must be GIF/JPG/PNG"
+        # or "Maximum file size is …".
+        my $msg = ref($e) && $e->can('as_html') ? $e->as_html : "$e";
+        # If $e is an arrayref of error objects (LJ::throw on multiple),
+        # join them.
+        if (ref($e) eq 'ARRAY') {
+            $msg = join("; ",
+                        map { ref($_) && $_->can('as_html') ? $_->as_html : "$_" }
+                        @$e);
+        }
+        return $err->("Upload rejected: $msg", 'reject');
+    }
+    return $err->("Userpic create returned no object.", 'unknown')
+        unless $up;
+
+    # Apply optional initial metadata. Failures here are non-fatal —
+    # the pic itself was saved, the user can edit it inline afterwards.
+    my @warnings;
+    if (defined $form{keywords} && length $form{keywords}) {
+        eval { $up->set_keywords($form{keywords}); };
+        if (my $e = $@) {
+            push @warnings, "Couldn't apply initial keywords: $e";
+        }
+    }
+    if (defined $form{comment} && length $form{comment}) {
+        eval { $up->set_comment($form{comment}); };
+        if (my $e = $@) {
+            push @warnings, "Couldn't apply initial description: $e";
+        }
+    }
+
+    LJ::Userpic->reset_singletons;
+    $up = LJ::Userpic->new($u, $up->id);
+
+    # Raw values; see the comment in userpics_list.bml for why we
+    # don't strip_html here.
+    my @kws = grep { !/^pic\#\d+$/ } $up->keywords;
+
+    return LJ::json_encode({
+        ok   => 1,
+        pic  => {
+            id         => $up->id + 0,
+            url        => $up->url,
+            width      => $up->width  + 0,
+            height     => $up->height + 0,
+            state      => $up->state,
+            comment    => $up->comment // '',
+            keywords   => \@kws,
+            is_default => ($u->{defaultpicid} && $u->{defaultpicid} == $up->id) ? 1 : 0,
+        },
+        warnings => \@warnings,
+    });
+}
+_code?>

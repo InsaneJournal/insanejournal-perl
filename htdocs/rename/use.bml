@@ -1,0 +1,557 @@
+<?page
+title=><?_ml .title _ml?>
+body<=
+
+<?_code
+{
+    use strict;
+    use vars qw(%FORM);
+
+    my $remote = LJ::get_remote();
+    return LJ::bad_input(BML::ml('.error.login', {'aopts' => 'href="/login.bml?ret=1"'}))
+        unless $remote;
+    
+    my $authas = $GET{'authas'} || $remote->{'user'};
+    my $u = LJ::get_authas_user($authas);
+    return LJ::bad_input($ML{'error.invalidauth'})
+        unless $u;
+
+    return "<?p $ML{'.error.type'} p?>"
+        unless $u->{'journaltype'} =~ /[PCS]/;
+    
+    my %err;
+    
+    my ($ren, $newuser);
+
+    # The keyring route for taking a name another of your journals holds. It
+    # decides nothing when keyrings are off: route() then answers {} and every
+    # line below behaves exactly as it would without keyrings.
+    require LJ::MasterAccount::Rename;
+
+    # Back from confirming on the keyring: put back what was typed before
+    # leaving -- the rename token above all -- so it need not be typed twice.
+    # $posted stands in for "the user has already filled this in" wherever the
+    # form picks its defaults.
+    my $restored = 0;
+    if (!LJ::did_post() && $FORM{'newuser'}) {
+        my $st = LJ::MasterAccount::Rename->restore_form(
+            $u, LJ::canonical_username($FORM{'newuser'}));
+        if ($st) {
+            $FORM{$_} //= $st->{$_} for keys %$st;
+            $restored = 1;
+        }
+    }
+    my $posted = LJ::did_post() || $restored;
+
+    my $ret = '';
+
+    # authas switcher form
+    $ret .= "<form method='get' action='use.bml'>\n";
+    $ret .= LJ::make_authas_select($remote, { 'authas' => $GET{'authas'} }) . "\n";
+    $ret .= "</form>\n\n";
+
+    $ret .= BML::ml('.intent', {'aopts0' => 'href="./"', 'aopts1' => 'href="/pay/?item=rename"'});
+
+    my $err = sub {
+        my $area = shift;
+        return unless defined $err{$area};
+        $ret .= "<br /><font color='<?hotcolor?>'><b>$err{$area}</b></font>";
+    };
+
+    my $form = sub {
+        $ret .= "<?hr?><form method='post'>";
+        $ret .= LJ::html_hidden("userid", $u->{'userid'});
+        
+        $ret .= "<p>$ML{'.label.username'} <b>$u->{'user'}</b>";
+        $err->("user");
+        
+        $ret .= "<p><label for=\"newuser\">$ML{'.label.desired'}</label> ";
+        $ret .= LJ::html_text({ 'name' => 'newuser',
+                                'value' => $FORM{'newuser'},
+                                'size' => 18, 'maxlength' => 15,
+                                'raw' => 'id="newuser"' });
+        $err->("newuser");
+        # live eligibility feedback (populated by the script at the end of the form)
+        $ret .= " <span id=\"rename_eligibility_msg\" style=\"display:none\"></span>";
+        # Back from the keyring with the move-away already confirmed: say so,
+        # so the password field below is plainly not needed.
+        if ($FORM{'newuser'} && !LJ::did_post()) {
+            my $kr0 = LJ::MasterAccount::Rename->route($u, $FORM{'newuser'});
+            $ret .= "<br /><small>" . BML::ml('.keyring.ready',
+                { newuser => LJ::ehtml($kr0->{name}) }) . "</small>"
+                if $kr0->{handle};
+        }
+        
+        $ret .= "<p><label for=\"token\">$ML{'.label.token'}</label> ";
+        $ret .= LJ::html_text({ 'name' => 'token',
+                                'value' => $FORM{'token'},
+                                'size' => 18, 'maxlength' => 16,
+                                'raw' => 'id="token"' });
+        $err->("token");
+
+        # Optional password: only needed when the desired username is currently
+        # held by another of your own accounts (same email). Enter THAT account's
+        # password to release the name. (Stored bcrypt hashes can't be compared
+        # for equality, so we verify the entered password against the displaced
+        # account instead — see the move-away branch below.)
+        #
+        # Rendered VISIBLE by default so the form still works with JS disabled;
+        # the eligibility script below hides #rename_pw_row until the desired
+        # name actually needs it (state == needs_password).
+        #
+        # The id goes on the <p> itself (NOT a wrapping <span>): the form's <p>
+        # tags are unclosed, so a <span> wrapper gets popped empty when this <p>
+        # opens, orphaning the <input> outside it — hiding the span then does
+        # nothing. The <p> element does contain the field, so hide that.
+        $ret .= "<p id=\"rename_pw_row\"><label for=\"password\">" . BML::ml('/login.bml.login.password') . "</label> ";
+        $ret .= "<input type=\"password\" name=\"password\" id=\"password\" size=\"18\" autocomplete=\"off\" />";
+        $ret .= "<br /><small>Only required if the username you want is currently held by"
+              . " another of your own accounts (same email address): enter <b>that account's</b>"
+              . " password to release the name.</small>";
+        $err->("password");
+
+        # these options don't apply to communities
+        if ($u->{journaltype} eq 'P') {
+            $ret .= "<p>$ML{'.options'}<blockquote>";
+            $ret .= "<p>";
+            $ret .= LJ::html_check({ 'name' => 'opt_delfriends',
+                                     'type' => 'radio',
+                                     'selected' => $FORM{'opt_delfriends'},
+                                     'value' => '1',
+                                     'raw' => 'id="del_yes"' });
+            $ret .= " <label for=\"del_yes\">$ML{'.options.delfriends'}</label><br />";
+            $ret .= LJ::html_check({ 'name' => 'opt_delfriends',
+                                     'type' => 'radio',
+                                     'selected' => ! $posted || ! $FORM{'opt_delfriends'},
+                                     'value' => '0',
+                                     'raw' => 'id="del_no"' });
+            $ret .= " <label for=\"del_no\">$ML{'.options.keepfriends'}</label>";
+
+            $ret .= "</p><p>";
+            $ret .= LJ::html_check({ 'name' => 'opt_delfriendofs',
+                                     'type' => 'radio',
+                                     'selected' => $FORM{'opt_delfriendofs'},
+                                     'value' => '1',
+                                     'raw' => 'id="rem_no"' });
+            $ret .= " <label for=\"rem_no\">$ML{'.options.removeself'}</label><br />";
+            $ret .= LJ::html_check({ 'name' => 'opt_delfriendofs',
+                                     'type' => 'radio',
+                                     'selected' => ! $posted || ! $FORM{'opt_delfriendofs'},
+                                     'value' => '0',
+                                     'raw' => 'id="rem_yes"' });
+            $ret .= " <label for=\"rem_yes\">$ML{'.options.keepself'}</label>";
+
+            $ret .= "</p><p>";
+            $ret .= LJ::html_check({ 'name' => 'opt_redir',
+                                     'type' => 'radio',
+                                     'selected' => $posted && ! $FORM{'opt_redir'},
+                                     'value' => '0',
+                                     'raw' => 'id="keep_no"' });
+            $ret .= " <label for=\"keep_no\">" . BML::ml('.options.unlink', {'oldname' => LJ::ljuser($u->{'user'})}) . "</label><br />";
+            $ret .= LJ::html_check({ 'name' => 'opt_redir',
+                                     'type' => 'radio',
+                                     'selected' => ! $posted || $FORM{'opt_redir'},
+                                     'value' => '1',
+                                     'raw' => 'id="keep_yes"' });
+            $ret .= " <label for=\"keep_yes\">" . BML::ml('.options.forward', {'oldname' => LJ::ljuser($u->{'user'})}) . "</label><br />";
+        }
+
+        $ret .= "<p>" . LJ::html_submit($ML{'.label.proceed'}) . "</p>";
+
+        $ret .= "</blockquote></p>";
+
+        $ret .= "</form>";
+
+        # Progressive-enhancement: live-check the desired username and only show
+        # the password field when taking it requires releasing another of the
+        # user's own accounts; surface an inline message when it's not takeable.
+        # The server POST handler in this file remains the source of truth.
+        my $authas_js = LJ::ejs($u->{'user'});
+        $ret .= qq{
+<script type="text/javascript">
+(function () {
+    var nu  = document.getElementById('newuser');
+    var pw  = document.getElementById('rename_pw_row');
+    var msg = document.getElementById('rename_eligibility_msg');
+    if (!nu || !pw || !msg) return;
+    var authas = "$authas_js";
+    var timer = null;
+
+    function showPw(on) { pw.style.display = on ? '' : 'none'; }
+    function setMsg(s) {
+        msg.textContent = s || '';
+        msg.style.color = '#c00';
+        msg.style.display = s ? 'inline' : 'none';
+    }
+    // The offer and its button, built as DOM rather than markup: the text and
+    // the button label both come back from the server, and neither should be
+    // parsed as HTML here.
+    function setKeyring(text, buttonText) {
+        msg.textContent = '';
+        msg.style.color = '';
+        if (document.getElementById('rename_keyring_btn')) { msg.style.display = 'none'; return; }
+        msg.appendChild(document.createTextNode(text + ' '));
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = buttonText;
+        b.addEventListener('click', function () {
+            var f = nu.form, k = document.createElement('input');
+            k.type = 'hidden'; k.name = 'keyring'; k.value = '1';
+            f.appendChild(k); f.submit();
+        });
+        msg.appendChild(b);
+        msg.style.display = 'inline';
+    }
+    function apply(d) {
+        var state = d.state;
+        if (state === 'needs_password') { showPw(true);  setMsg(''); }
+        else if (state === 'ineligible') { showPw(false); setMsg(d.message || ''); }
+        else if (state === 'keyring')    { showPw(false); setKeyring(d.message || '', d.buttontext || ''); }
+        else if (state === 'keyring_ok') { showPw(false); setMsg(''); msg.style.color = ''; msg.textContent = d.message || ''; msg.style.display = 'inline'; }
+        else { showPw(false); setMsg(''); } // empty | free
+    }
+    function check() {
+        var v = nu.value.replace(/^\\s+|\\s+\$/g, '');
+        if (!v) { apply({ state: 'empty' }); return; }
+        var url = '/tools/endpoints/renamecheck.bml?user=' + encodeURIComponent(v) +
+                  '&authas=' + encodeURIComponent(authas);
+        fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { apply(d); })
+            .catch(function () { showPw(true); setMsg(''); }); // fail open to the working form
+    }
+    nu.addEventListener('input', function () {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(check, 400);
+    });
+    check(); // set initial state (hides the field on an empty/pre-filled load)
+})();
+</script>};
+        return $ret;
+    };
+
+    return $form->() unless LJ::did_post();
+
+    my $dbh = LJ::get_db_writer();
+
+    unless ($FORM{'userid'} == $u->{'userid'}) {
+        $err{'user'} = $ML{'.error.differentusername'};
+    }
+    $newuser = LJ::canonical_username($FORM{'newuser'});
+    if (! $newuser) {
+        $err{'newuser'} = $ML{'.error.username'};
+    } elsif ($newuser eq $u->{'user'}) {
+        $err{'newuser'} = $ML{'.error.same'};
+    } elsif (LJ::User->is_protected_username($newuser) &&
+             !LJ::check_priv($remote, "sharedjournal", $newuser)) {
+        # Same reserved names the signup pages refuse; a rename token must
+        # not be a way round them.
+        $err{'newuser'} = $ML{'.error.usernametaken'};
+    }
+    # "Confirm on your keyring" submits this form rather than following a
+    # link, so what has been typed can be kept here on www and put back on
+    # return, instead of travelling in a URL. The token is not checked yet: a
+    # user may reasonably go and confirm before digging it out.
+    if ($FORM{'keyring'} && !%err) {
+        my $kr0 = LJ::MasterAccount::Rename->route($u, $newuser);
+        if ($kr0->{url}) {
+            LJ::MasterAccount::Rename->stash_form($u, $newuser, \%FORM);
+            return BML::redirect($kr0->{url});
+        }
+    }
+
+    $ren;
+    if ($FORM{'token'} =~ /^([0-9a-f]{6,6})(\w{10,10})$/) {
+        $ren = $dbh->selectrow_hashref("SELECT * FROM renames WHERE renid=? AND token=?",
+                                       undef, hex $1, $2);
+        if (! $ren) {
+            $err{'token'} = $ML{'.error.token'};
+        } elsif ($ren->{'rendate'}) {
+            if ($ren->{'fromuser'} eq $u->{'user'} &&
+                $ren->{'touser'} eq $newuser) {
+                return $ML{'.success.usernamerenamed'};
+            } else {
+                $err{'token'} = $ML{'.error.usedtoken'};
+            }
+        }
+    } else {
+        $err{'token'} = $ML{'.error.token'};
+    }
+    return $form->() if %err;
+
+    my $tou = LJ::load_user($newuser);
+    my $move_away = 0;
+    my $exname = undef;
+    my $kr = $tou ? LJ::MasterAccount::Rename->route($u, $newuser) : {};
+    my $via_keyring = 0;
+    my $ownership_refused = 0;
+    if ($tou) {
+        # decide if we can move away the existing destination username 
+                
+        if ($tou->is_expunged) {
+            # expunged usernames can be moved away. they're already deleted.
+            $move_away = 1;
+        } elsif ($kr->{handle}) {
+            # Both journals settled on one keyring, and this browser carries a
+            # proof from it -- re-authenticated, for exactly this pair. Tried
+            # first and never instead of the routes below: without a proof
+            # this arm does not apply and they run unchanged.
+            # Nothing here reads or checks $tou's password, so nothing here can
+            # touch its login counters either.
+            if (!$tou->is_validated || !$u->is_validated) {
+                $err{'newuser'} = $ML{'.error.notvalidated'};
+            } else {
+                $move_away = 1;
+                $via_keyring = 1;
+            }
+        } elsif (lc($tou->email_raw) eq lc($u->email_raw) &&
+                 $tou->is_visible && $tou->is_person) {
+            # Shared-ownership proof for moving the destination name aside.
+            # Stored hashes use a random salt/IV so equality can't be tested,
+            # and ->password no longer yields cleartext. So we require the
+            # renamer to enter the DISPLACED account's password and verify it
+            # through the credential layer (LJ::Auth::Password->check →
+            # password2 bcrypt+AES). This confirms the requester actually
+            # controls $tou (the account being moved away), not merely that two
+            # stored hashes happened to match. Control of $u is already proven
+            # by the session.
+            # Use ->check (pure credential verify) rather than LJ::auth_okay:
+            # auth_okay calls LJ::handle_bad_login() on failure, which would let
+            # anyone throttle/lock an arbitrary account by spamming this form
+            # with wrong passwords. This is an ownership proof, not a login.
+            require LJ::Auth::Password;
+            if ( LJ::Auth::Password->check( $tou, $FORM{'password'} ) ) {
+                if (!$tou->is_validated || !$u->is_validated) {
+                    $err{'newuser'} = $ML{'.error.notvalidated'};
+                } else {
+                    $move_away = 1;
+                }
+            } else {
+                $err{'newuser'} = $ML{'.error.badpass'};
+                $ownership_refused = 1;
+            }
+        } else {
+            $err{'newuser'} = $ML{'.error.usernametaken'};
+            $ownership_refused = 1;
+        }
+
+        # Where the email route refuses and the keyring could say yes, say how --
+        # in place of the refusal rather than beside it. Only ever for the two
+        # refusals that are about proving ownership; a journal that is not
+        # validated is refused either way.
+        if ($ownership_refused && $kr->{url}) {
+            # The first submit button in a form is what Enter presses, so an
+            # invisible Proceed goes first and Enter still means Proceed rather
+            # than the keyring button.
+            $err{'newuser'} = BML::ml('.keyring.offer', { name => LJ::ehtml($newuser) }) .
+                " <input type='submit' tabindex='-1' aria-hidden='true' value='' " .
+                "style='position:absolute;left:-9999px;width:1px;height:1px' />" .
+                "<button type='submit' name='keyring' value='1' id='rename_keyring_btn'>" .
+                $ML{'.keyring.button'} . "</button>";
+        }
+
+        # if we will be moving the destination username away,
+        # we need to allocate a name for it
+        if ($move_away) {
+            my $tempname = $tou->{'user'};
+            $tempname = substr($tempname, 0, 9) if length($tempname) > 9;
+            for (1..10) {
+
+                # if it exists, first try the exname found on the
+                # previous (confirmation) page
+                if ($_ == 1 && $FORM{'exname'}) {
+                    $exname = $FORM{'exname'};
+
+                # otherwise we either didn't have one or it's been
+                # taken in the meantime?
+                } else {
+                    $exname = "ex_$tempname" . int(rand(999));
+                }
+
+                # check to see if this exname already exists
+                unless ($dbh->selectrow_array("SELECT COUNT(*) FROM user WHERE user=?",
+                                              undef, $exname)) {
+                    # name doesn't already exist, use this one
+                    last;
+                }
+                # name existed, try and get another
+
+                if ($_ >= 10) {
+                    return $ML{'.error.allocating'};
+                }
+            }
+        }
+    }
+    return $form->() if %err;
+
+    my $confirm = sub {
+        $ret .= "<?hr?><form method='post'>";
+
+        # carry on submitted data in hidden elements. `password` is carried so
+        # the final (yes=YES) POST re-runs the same move-away ownership check
+        # (LJ::Auth::Password->check on $tou); without it the confirmed submit fails to
+        # re-prove ownership and the move-away would be refused. It is the user's
+        # own just-entered password, over HTTPS, in a self-submitted form.
+        #
+        # On the keyring route there is no password to carry: ownership is
+        # re-proved at the final POST by spending the keyring's proof, which
+        # lives in a cookie rather than in this form.
+        $ret .= LJ::html_hidden("userid" => $u->{'userid'},
+                                "exname" => $exname,
+                                map { $_, $FORM{$_} }
+                                qw(newuser token opt_delfriends opt_delfriendofs
+                                   opt_redir), ($via_keyring ? () : 'password'));
+
+        $ret .= "<?h1 $ML{'.heading.change'} h1?>";
+        $ret .= "<?p $ML{'.changes'} p?><ul>";
+        $ret .= "<li>" . BML::ml('.changes.move', {'newuser' => $newuser, 'exname' => $exname}) . "</li>"
+            if $move_away;
+        $ret .= "<li>" . BML::ml('.changes.rename', {'newuser' => $newuser, 'oldname' => $u->{'user'}}) . "</li>";
+        $ret .= "</ul>";
+        $ret .= "<?p " . BML::ml('.keyring.confirmed', {'newuser' => $newuser}) . " p?>"
+            if $via_keyring;
+        
+        $ret .= "<?h1 $ML{'.heading.sure'} h1?>";
+        $ret .= "<?p " . BML::ml('.confirm2', {'confirmword' => 'YES'}) . " <blockquote>";
+        $ret .= LJ::html_text({ 'name' => 'yes', 'size' => 10, 'maxlength' => 3 });
+        $err->("yes");
+        $ret .= "</blockquote> $ML{'.confirm.click'} p?>";
+        
+        $ret .= "<p>" . LJ::html_submit($ML{'.label.rename'}) . "</p>";
+        $ret .= "</form>";
+        return $ret;
+    };
+
+    # display confirmation page if "form" is okay and no confirmation sent
+    return $confirm->() if LJ::did_post && ! exists $FORM{'yes'};
+
+    # error check confirmation
+    unless ($FORM{'yes'} eq "YES") {
+        $err{'yes'} = $ML{'.error.readit'};
+    }
+    return $confirm->() if %err;
+
+    my $do_rename = sub {
+        my ($from, $to) = map { LJ::canonical_username($_) } @_;
+        return 0 unless $from ne "" && $to ne "";
+        my $u = LJ::load_user($from);
+        return 0 unless $u;
+        return $u->rename_username($to);
+    };
+        
+    # Spent here, at the act, and re-proved from the database rather than
+    # trusted from the confirmation screen: both links still settled on the
+    # proof's keyring, the proof still for this verb and this pair. If it has
+    # lapsed or been used, nothing has been renamed yet and nothing is.
+    my $kr_proof;
+    if ($via_keyring) {
+        $kr_proof = LJ::MasterAccount::Rename->consume($u, $tou)
+            or return BML::ml('.keyring.expired',
+                              { aopts => "href='" . LJ::ehtml($kr->{url}) . "'" });
+    }
+    my $renamed_from = $u->{'user'};
+
+    if ($tou && $move_away) {
+        # time to move this one out of the way we already
+        # have a valid $exname from above
+        unless ($exname && $do_rename->($tou->{'user'}, $exname) &&
+                $dbh->do("INSERT INTO renames (token, payid, userid, fromuser, touser, rendate) " .
+                         "VALUES (?,?,?,?,?,NOW())",
+                         undef, "[moveaway]", 0, $tou->{'userid'}, $tou->{'user'}, $exname))
+        {
+            return $ML{'.error.reserved'};
+        }
+    }
+
+    unless ($do_rename->($u->{'user'}, $newuser)) {
+        return $ML{'.error.unknown'};
+    }
+
+    $dbh->do("UPDATE renames SET userid=?, fromuser=?, touser=?, rendate=NOW() WHERE renid=?",
+             undef, $u->{'userid'}, $u->{'user'}, $newuser, $ren->{'renid'});
+
+    LJ::MasterAccount::Rename->log_rename(
+        proof => $kr_proof, u => $u, tou => $tou,
+        moved_from => $newuser, moved_to => $exname,
+        renamed_from => $renamed_from, renamed_to => $newuser)
+        if $kr_proof;
+    LJ::MasterAccount::Rename->clear_stash();
+    
+    if ($u->{journaltype} eq 'P') {
+        if ($FORM{'opt_delfriends'}) {
+            # delete friends
+            my $friends = LJ::get_friends($u, undef, undef, 'force') || {};
+            LJ::remove_friend($u, [ keys %$friends ]);
+        
+            # delete access to post to communities
+            LJ::clear_rel('*', $u, 'P');
+        
+            # delete friend-ofs that are communities
+            # TAG:fr:bml_rename_use:get_member_of
+            my $users = $dbh->selectcol_arrayref(qq{
+                SELECT u.userid FROM friends f, user u 
+                    WHERE f.friendid=$u->{'userid'} AND 
+                    f.userid=u.userid and u.journaltype <> 'P'
+            });
+            if ($users && @$users) {
+                my $in = join(',', @$users);
+                $dbh->do("DELETE FROM friends WHERE friendid=$u->{'userid'} AND userid IN ($in)");
+                LJ::memcache_kill($_, "friends") foreach @$users;
+            }
+        }
+    
+        if ($FORM{'opt_delfriendofs'}) {
+            # delete people (only people) who list this user as a friend
+            my $users = $dbh->selectcol_arrayref(qq{
+                SELECT u.userid FROM friends f, user u 
+                    WHERE f.friendid=$u->{'userid'} AND 
+                    f.userid=u.userid and u.journaltype = 'P'
+            });
+            if ($users && @$users) {
+                my $in = join(',', @$users);
+                $dbh->do("DELETE FROM friends WHERE friendid=$u->{'userid'} AND userid IN ($in)");
+                LJ::memcache_kill($_, "friends") foreach @$users;
+            }
+        }
+
+        # delete friend of memcaching, as either path might have done it
+        LJ::MemCache::delete([ $u->{userid}, "friendofs:$u->{userid}" ]);
+    }
+    
+    my $id = LJ::create_account({
+        'user' => $u->{'user'},
+        'password' => '',
+        'name' => '[renamed acct]',
+    });
+    
+    my $alias_changed = $dbh->do("UPDATE email_aliases SET alias=? WHERE alias=?",
+                                 undef, "$newuser\@$LJ::USER_DOMAIN",
+                                 "$u->{'user'}\@$LJ::USER_DOMAIN");
+    if ($u->{journaltype} ne 'P' || $FORM{'opt_redir'}) {
+        LJ::update_user($id, { raw => "journaltype='R', statusvis='R', statusvisdate=NOW()" });
+        LJ::set_userprop($dbh, $id, "renamedto", $newuser);
+        if ($alias_changed > 0) {
+            $dbh->do("INSERT INTO email_aliases VALUES (?,?)", undef,
+                     "$u->{'user'}\@$LJ::USER_DOMAIN", 
+                     $u->email_raw);
+        }
+    } else {
+        LJ::update_user($id, { journaltype => $u->{journaltype}, raw => "statusvis='D', statusvisdate=NOW()" });
+    }
+
+    $u->kill_session;
+
+    # overwrite $ret and give success page
+    $ret = "<?h1 $ML{'.heading.success'} h1?><ul>";
+    $ret .= "<li>" . BML::ml('.success.moved', {'newuser' => $newuser, 'exname' => $exname}). "</li>"
+        if $move_away;
+    $ret .= "<li>" . BML::ml('.success.renamed', {'newuser' => $newuser, 'olduser' => $u->{'user'}}) . "</li>";
+    $ret .= "</ul>";
+    $ret .= "<?p " . BML::ml('.success.login', {'aopts' => 'href="/login.bml"'}) . "p?>"
+        if $u->{userid} == $remote->{userid};
+    return $ret;
+
+}
+_code?>
+
+<=body
+page?>

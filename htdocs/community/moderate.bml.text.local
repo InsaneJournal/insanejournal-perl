@@ -1,0 +1,124 @@
+;; -*- coding: utf-8 -*-
+.approve.button|staleness=1
+.approve.button=Yes, approve it
+
+.approve.header|staleness=1
+.approve.header=Approve this entry?
+
+.approve.preapprove|staleness=1
+.approve.preapprove=Also, add user [[user]] to the list of pre-approved users for this community.
+
+.approve.text|staleness=1
+.approve.text=Are you sure you want to approve this entry?
+
+.brlist.actions|staleness=1
+.brlist.actions=Actions
+
+.brlist.poster|staleness=1
+.brlist.poster=Poster
+
+.brlist.subject|staleness=1
+.brlist.subject=Subject begins
+
+.brlist.time|staleness=1
+.brlist.time=Time
+
+.brlist.view|staleness=1
+.brlist.view=View
+
+.browse.empty|staleness=1
+.browse.empty=The moderation queue is empty.
+
+.browse.header|staleness=1
+.browse.header=Moderate Community
+
+.browse.text|staleness=1
+.browse.text=Here is the moderation queue for the community [[link]]
+
+.choice.approve|staleness=1
+.choice.approve=Approve
+
+.choice.bkapprove|staleness=1
+.choice.bkapprove=#82dd88
+
+.choice.bkreject|staleness=1
+.choice.bkreject=#e08291
+
+.choice.reject|staleness=1
+.choice.reject=Reject
+
+.error.noaccess|staleness=1
+.error.noaccess=You do not moderate the community [[comm]].
+
+.error.noentry|staleness=1
+.error.noentry=Entry not found (perhaps already handled by another moderator).
+
+.error.nolist|staleness=1
+.error.nolist=You do not moderate any communities.
+
+.error.notfound|staleness=1
+.error.notfound=Community account not found.
+
+.manage|staleness=1
+.manage=Manage communities
+
+.moderate|staleness=1
+.moderate=Moderate this community
+
+.modlist.actions|staleness=1
+.modlist.actions=Actions
+
+.modlist.actmodempty|staleness=1
+.modlist.actmodempty=[Moderate]
+
+.modlist.actmoderate|staleness=1
+.modlist.actmoderate=Moderate
+
+.modlist.count|staleness=1
+.modlist.count=Queue size
+
+.modlist.header|staleness=1
+.modlist.header=Moderate Communities
+
+.modlist.title|staleness=1
+.modlist.title=Title
+
+.modlist.username|staleness=1
+.modlist.username=Username
+
+.posted.appheader|staleness=1
+.posted.appheader=Preapproved
+
+.posted.apptext|staleness=1
+.posted.apptext=Additionally, the user [[user]] has been added to the list of pre-approved users for this community.
+
+.posted.header|staleness=1
+.posted.header=Success
+
+.posted.proterror|staleness=1
+.posted.proterror=The entry has not been posted due to this protocol error: [[err]]
+
+.posted.text|staleness=1
+.posted.text=The entry has been successfully posted.
+
+.reject.button|staleness=1
+.reject.button=Yes, reject it
+
+.reject.header|staleness=1
+.reject.header=Reject this entry?
+
+.reject.reason|staleness=1
+.reject.reason=You can also explain to the poster your reasons for rejecting their entry. They will be sent to the poster by email.
+
+.reject.text|staleness=1
+.reject.text=Are you sure you want to reject this entry?
+
+.rejected.header|staleness=1
+.rejected.header=Rejected
+
+.rejected.text|staleness=1
+.rejected.text=The entry has been rejected.
+
+.title|staleness=1
+.title=Community Moderation
+

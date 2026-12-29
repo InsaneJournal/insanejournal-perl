@@ -1,0 +1,249 @@
+/* Color modes for the Dramatic, Monodramatic and Worksafe site schemes.
+ *
+ * This file is the shared structure: it repeats every color-bearing rule
+ * of dramatic.css / monodramatic.css / worksafe.css (the three share one
+ * selector layout) with the color replaced by a --cm-* token. It is only
+ * linked when a color mode is on, together with exactly one palette file
+ * (colormode-dark.css, colormode-deutan.css, colormode-protan.css) that
+ * sets the tokens for each base scheme.
+ *
+ * Every rule is prefixed with html[data-ij-scheme], which the three .look
+ * files set, so the overrides win over the base sheet and over the stc/
+ * sheets that LJ::res_includes() links after it, and never touch any
+ * other scheme. A token a palette forgets to set makes its declarations
+ * invalid, which is why t/colormode.t checks every palette is complete.
+ */
+
+html[data-ij-scheme],
+html[data-ij-scheme] body { background-color: var(--cm-bg); color: var(--cm-fg); }
+
+html[data-ij-scheme] a { color: var(--cm-link); }
+html[data-ij-scheme] a:visited { color: var(--cm-link-visited); }
+html[data-ij-scheme] a:hover { color: var(--cm-link-hover); }
+
+html[data-ij-scheme] .formitemFlag { color: var(--cm-error); }
+
+/* Hard-coded red error text (<?inerr?>, <font color=red>, inline styles):
+ * pure red is below AA even on white, unreadable on a dark background,
+ * and the very hue the red-green modes exist to avoid. */
+html[data-ij-scheme] #IJ-sitepage font[color="red" i],
+html[data-ij-scheme] #IJ-sitepage font[color="#ff0000" i],
+html[data-ij-scheme] #IJ-sitepage font[color="#f00" i],
+html[data-ij-scheme] #IJ-sitepage font[color="#cc0000" i],
+html[data-ij-scheme] #IJ-sitepage font[color="#c00" i] { color: var(--cm-error); }
+html[data-ij-scheme] #IJ-sitepage [style*="color: red" i],
+html[data-ij-scheme] #IJ-sitepage [style*="color:red" i],
+html[data-ij-scheme] #IJ-sitepage [style*="color: #f00" i],
+html[data-ij-scheme] #IJ-sitepage [style*="color:#f00" i],
+html[data-ij-scheme] #IJ-sitepage [style*="color: #c00" i],
+html[data-ij-scheme] #IJ-sitepage [style*="color:#c00" i],
+html[data-ij-scheme] #IJ-sitepage [style*="color: #ff0000" i],
+html[data-ij-scheme] #IJ-sitepage [style*="color:#ff0000" i] { color: var(--cm-error) !important; }
+
+html[data-ij-scheme] #IJ-sitepage { color: var(--cm-fg); background: var(--cm-bg); }
+
+/* HEADER */
+html[data-ij-scheme] #header-nonmenu { background: var(--cm-header-band); }
+html[data-ij-scheme] #journal-title a,
+html[data-ij-scheme] #journal-title a:visited { color: var(--cm-title-fg); }
+html[data-ij-scheme] #tweak-says,
+html[data-ij-scheme] #tweak-says a,
+html[data-ij-scheme] #tweak-says a:visited { color: var(--cm-fg); }
+html[data-ij-scheme] #IJ-sitepage-login { color: var(--cm-fg); }
+
+html[data-ij-scheme] .sidebar #IJ-sitepage-userpic { background: var(--cm-chrome-bg);
+	border-right-color: var(--cm-border-strong); }
+
+html[data-ij-scheme] #IJ-sitepage-freqlinks,
+html[data-ij-scheme] .dropdown #IJ-sitepage-freqlinks { background: var(--cm-bar-bg);
+	color: var(--cm-bar-fg);
+	border-top-color: var(--cm-border-strong);
+	border-bottom-color: var(--cm-border-strong); }
+html[data-ij-scheme] #IJ-sitepage-freqlinks a,
+html[data-ij-scheme] #IJ-sitepage-freqlinks a:visited { color: var(--cm-bar-fg); }
+html[data-ij-scheme] #IJ-sitepage-freqlinks a:hover,
+html[data-ij-scheme] #IJ-sitepage-freqlinks a:focus { background: var(--cm-bar-hover-bg);
+	color: var(--cm-bar-hover-fg); }
+
+/* BODY CONTAINERS */
+html[data-ij-scheme] .sidebar #IJ-sitepage-body { background: var(--cm-chrome-bg); }
+
+/* SITE MENU */
+html[data-ij-scheme] .sidebar #IJ-sitepage-nav { color: var(--cm-chrome-head-fg);
+	background: var(--cm-chrome-bg); }
+html[data-ij-scheme] .sidebar #IJ-sitepage-nav a,
+html[data-ij-scheme] .sidebar #IJ-sitepage-nav a:visited { color: var(--cm-chrome-fg); }
+html[data-ij-scheme] .sidebar #IJ-sitepage-nav .notlink { color: var(--cm-chrome-head-fg); }
+html[data-ij-scheme] .sidebar #IJ-sitepage-nav ul ul li:hover,
+html[data-ij-scheme] .sidebar #IJ-sitepage-nav ul ul li.sfhover,
+html[data-ij-scheme] .sidebar #IJ-sitepage-nav ul ul li:focus-within { background: var(--cm-chrome-hover-bg); }
+html[data-ij-scheme] .sidebar #IJ-sitepage-nav ul ul li:hover a,
+html[data-ij-scheme] .sidebar #IJ-sitepage-nav ul ul li.sfhover a,
+html[data-ij-scheme] .sidebar #IJ-sitepage-nav ul ul li:focus-within a { color: var(--cm-chrome-hover-fg); }
+
+html[data-ij-scheme] .dropdown #IJ-sitepage-nav { color: var(--cm-chrome-head-fg);
+	background: var(--cm-chrome-bg);
+	border-bottom: 1px solid var(--cm-chrome-bg) !important;
+	border-top-color: var(--cm-border-strong); }
+html[data-ij-scheme] .dropdown #nav a,
+html[data-ij-scheme] .dropdown #nav a:visited { color: var(--cm-chrome-fg); }
+html[data-ij-scheme] .dropdown #nav .notlink { color: var(--cm-chrome-head-fg); }
+html[data-ij-scheme] .dropdown #nav li { background: var(--cm-chrome-bg); }
+html[data-ij-scheme] .dropdown #nav li ul { border-color: var(--cm-border-strong); }
+html[data-ij-scheme] .dropdown #nav li:hover,
+html[data-ij-scheme] .dropdown #nav li.sfhover,
+html[data-ij-scheme] .dropdown #nav li:focus-within { background: var(--cm-chrome-hover-bg);
+	color: var(--cm-chrome-hover-fg); }
+html[data-ij-scheme] .dropdown #nav li:hover > .notlink,
+html[data-ij-scheme] .dropdown #nav li.sfhover > .notlink,
+html[data-ij-scheme] .dropdown #nav li li:hover a,
+html[data-ij-scheme] .dropdown #nav li li.sfhover a,
+html[data-ij-scheme] .dropdown #nav li li:focus-within a { background: var(--cm-chrome-hover-bg);
+	color: var(--cm-chrome-hover-fg); }
+
+/* PAGE CONTENT */
+html[data-ij-scheme] .sidebar #IJ-sitepage-content { background: var(--cm-bg);
+	border-left-color: var(--cm-border-strong); }
+html[data-ij-scheme] .dropdown #IJ-sitepage-content { border-top-color: var(--cm-border-strong); }
+
+html[data-ij-scheme] .ljbreadcrumbs { color: var(--cm-fg); }
+
+html[data-ij-scheme] table.IJ-AccentBox1 { background: var(--cm-surface);
+	border-color: var(--cm-border); }
+html[data-ij-scheme] table.IJ-AccentBox2 { background: var(--cm-accent-bg);
+	color: var(--cm-accent-fg);
+	border-color: var(--cm-border-strong); }
+
+html[data-ij-scheme] .table-header { background: var(--cm-th-bg); color: var(--cm-th-fg); }
+html[data-ij-scheme] .table-header a,
+html[data-ij-scheme] .table-header a:visited { color: var(--cm-th-fg); }
+
+html[data-ij-scheme] #ExtraInfo { border-color: var(--cm-accent-line); color: var(--cm-fg-muted); }
+
+/* FOOTER */
+html[data-ij-scheme] .sidebar #IJ-sitepage-footer { border-left-color: var(--cm-border-strong);
+	background: var(--cm-bg); }
+
+html[data-ij-scheme] #ad-banner { color: var(--cm-fg-muted); }
+
+/* HOME PAGE */
+html[data-ij-scheme] #mainstuff .entry { border-color: var(--cm-border-strong);
+	background: var(--cm-surface); }
+
+/* UPDATE */
+html[data-ij-scheme] #IJ-sitepage #EntryForm #SubmitBar,
+html[data-ij-scheme] #IJ-sitepage #EntryForm #Options { background-color: var(--cm-surface);
+	border-color: var(--cm-border-strong); }
+html[data-ij-scheme] #IJ-sitepage #EntryForm #infobox table { background-color: var(--cm-surface-alt);
+	border-color: var(--cm-accent-line); }
+html[data-ij-scheme] #IJ-sitepage #spellcheck-results { border-color: var(--cm-accent-line); }
+html[data-ij-scheme] #IJ-sitepage #options { border-color: var(--cm-border);
+	background-color: var(--cm-surface); }
+html[data-ij-scheme] #IJ-sitepage #submitbar { background-color: var(--cm-surface);
+	border-color: var(--cm-border); }
+
+/* SUPPORT BOARD. The status column always says the state in words; the
+ * colors are a second cue, so a palette may swap them freely. */
+html[data-ij-scheme] #IJ-sitepage .green { background-color: var(--cm-ok-bg); }
+html[data-ij-scheme] #IJ-sitepage .yellow { background-color: var(--cm-warn-bg); }
+html[data-ij-scheme] #IJ-sitepage .red { background-color: var(--cm-bad-bg); }
+html[data-ij-scheme] #IJ-sitepage .clicked { background-color: var(--cm-picked-bg); }
+
+/* Support request page and board notice boxes. Their light colors are
+ * inline styles (the plain schemes have no sheet rule to hang them on),
+ * so these need !important to win; without it the mode's light text sits
+ * on a pale yellow or gold box. */
+html[data-ij-scheme] #IJ-sitepage .support-posting-to { background-color: var(--cm-warn-bg) !important;
+	color: var(--cm-fg); border-color: var(--cm-border-strong) !important; }
+html[data-ij-scheme] #IJ-sitepage .support-private-note,
+html[data-ij-scheme] #IJ-sitepage .support-pending-note { background-color: var(--cm-warn-bg) !important;
+	color: var(--cm-fg); border-color: var(--cm-error) !important; }
+html[data-ij-scheme] #IJ-sitepage .support-faqref { background: var(--cm-accent-bg) !important;
+	color: var(--cm-accent-fg); border-color: var(--cm-border-strong) !important; }
+/* Deliverability flags next to the requester's email: dark red and dark
+ * amber are unreadable on a dark background. The flags say their state
+ * in words, so the amber one can drop its hue. */
+html[data-ij-scheme] #IJ-sitepage [style*="color:#900" i] { color: var(--cm-error) !important; }
+html[data-ij-scheme] #IJ-sitepage [style*="color:#960" i] { color: var(--cm-fg) !important; }
+
+html[data-ij-scheme] .support-requests a,
+html[data-ij-scheme] .support-requests a:visited { color: var(--cm-fg-muted); }
+html[data-ij-scheme] .support-requests .table-header a,
+html[data-ij-scheme] .support-requests .table-header a:visited { color: var(--cm-th-fg); }
+
+/* SETTINGS */
+html[data-ij-scheme] #IJ-sitepage .field_name { color: var(--cm-fg-muted);
+	background-color: var(--cm-surface-alt); }
+html[data-ij-scheme] #IJ-sitepage .field_desc { color: var(--cm-fg-muted); }
+html[data-ij-scheme] #IJ-sitepage .section_head { color: var(--cm-accent-fg);
+	background-color: var(--cm-accent-bg);
+	border-color: var(--cm-border); }
+html[data-ij-scheme] #IJ-sitepage .view_options { color: var(--cm-fg-muted); }
+html[data-ij-scheme] #IJ-sitepage table.alternating-rows th { background-color: var(--cm-surface); }
+
+/* CUSTOMIZE JOURNAL */
+html[data-ij-scheme] #IJ-sitepage #Tabs { border-bottom-color: var(--cm-accent-line); }
+html[data-ij-scheme] #IJ-sitepage #Tabs li { border-color: var(--cm-accent-line);
+	background: var(--cm-surface-alt); }
+html[data-ij-scheme] #IJ-sitepage #Tabs li a { color: var(--cm-fg); }
+html[data-ij-scheme] #IJ-sitepage #Tabs li.SelectedTab { background-color: var(--cm-accent-line);
+	color: var(--cm-on-accent-line); }
+html[data-ij-scheme] #IJ-sitepage #Tabs li.SelectedTab a { color: var(--cm-on-accent-line); }
+html[data-ij-scheme] #IJ-sitepage #CurrentTab { border-color: var(--cm-accent-line); }
+html[data-ij-scheme] #IJ-sitepage fieldset,
+html[data-ij-scheme] #IJ-sitepage #propgroupsbody { border-color: var(--cm-border); }
+
+/* EDIT USERPICS */
+html[data-ij-scheme] #IJ-sitepage #uploadBox { background-color: var(--cm-surface);
+	border-color: var(--cm-border-strong); }
+
+/* ACCOUNT TYPES TABLE */
+html[data-ij-scheme] #IJ-sitepage .category,
+html[data-ij-scheme] #IJ-sitepage .header,
+html[data-ij-scheme] #IJ-sitepage .feature,
+html[data-ij-scheme] #IJ-sitepage .feature_on,
+html[data-ij-scheme] #IJ-sitepage .free,
+html[data-ij-scheme] #IJ-sitepage .earlyadopt,
+html[data-ij-scheme] #IJ-sitepage .paid,
+html[data-ij-scheme] #IJ-sitepage .perm { border-color: var(--cm-border); }
+html[data-ij-scheme] #IJ-sitepage .feature_on,
+html[data-ij-scheme] #IJ-sitepage .free { background-color: var(--cm-surface); }
+html[data-ij-scheme] #IJ-sitepage .earlyadopt,
+html[data-ij-scheme] #IJ-sitepage .paid,
+html[data-ij-scheme] #IJ-sitepage .perm { background-color: var(--cm-surface-alt); }
+
+/* PORTAL */
+html[data-ij-scheme] #IJ-sitepage #PortalConfigMenuBar,
+html[data-ij-scheme] #IJ-sitepage .PortalBoxTitleText,
+html[data-ij-scheme] #IJ-sitepage .PortalBoxTitleText a,
+html[data-ij-scheme] #IJ-sitepage .PortalBoxTitleText a:visited { color: var(--cm-on-accent-line); }
+html[data-ij-scheme] #IJ-sitepage #AddPortalMenuButton { background-color: var(--cm-accent-line); }
+html[data-ij-scheme] #IJ-sitepage #AddPortalMenuButton a,
+html[data-ij-scheme] #IJ-sitepage #AddPortalMenuButton a:visited { color: var(--cm-on-accent-line); }
+html[data-ij-scheme] #IJ-sitepage .UpdateJournal { background: var(--cm-surface);
+	border-color: var(--cm-border); }
+html[data-ij-scheme] #IJ-sitepage .UpdateJournal table { border-color: var(--cm-border-strong); }
+html[data-ij-scheme] #IJ-sitepage .Todo p { color: var(--cm-link); }
+html[data-ij-scheme] #IJ-sitepage .Todo td a b { color: var(--cm-link) !important; }
+html[data-ij-scheme] #IJ-sitepage .PortalPatternedTitleBar { background-color: var(--cm-accent-line); }
+html[data-ij-scheme] #IJ-sitepage .PortalBoxTitleBar,
+html[data-ij-scheme] #IJ-sitepage .PortalConfigMenuBar,
+html[data-ij-scheme] #IJ-sitepage .PortalMenuItem { background-color: var(--cm-accent-line);
+	color: var(--cm-on-accent-line); }
+html[data-ij-scheme] #IJ-sitepage .PortalBoxContent a:link,
+html[data-ij-scheme] #IJ-sitepage .PortalBoxContent a:visited { color: var(--cm-link); }
+html[data-ij-scheme] #IJ-sitepage .Manage table a { border-left-color: var(--cm-accent-line); }
+html[data-ij-scheme] #IJ-sitepage .PortalRow2 { background-color: var(--cm-portal-row2); }
+html[data-ij-scheme] #IJ-sitepage .PortalRow1 { background-color: var(--cm-portal-row1); }
+html[data-ij-scheme] #IJ-sitepage .PortalRow1:hover,
+html[data-ij-scheme] #IJ-sitepage .PortalRow2:hover { background-color: var(--cm-portal-row-hover); }
+html[data-ij-scheme] #IJ-sitepage .PortalTableHeader td { background-color: var(--cm-surface) !important;
+	color: var(--cm-fg) !important; }
+
+/* Purged usernames page: the filter bar and the "last 24 hours" box have
+ * light backgrounds in their widget sheets, which leave the mode's light
+ * text unreadable. */
+html[data-ij-scheme] .appwidget-expungeusers-formbar-wrapper { background-color: var(--cm-surface);
+	color: var(--cm-fg); border: 1px solid var(--cm-border); }
+html[data-ij-scheme] .appwidget-recentlyexpunged #appwidget-recentlyexpunged-list-wrapper {
+	background-color: var(--cm-warn-bg); color: var(--cm-fg); border-color: var(--cm-border-strong); }

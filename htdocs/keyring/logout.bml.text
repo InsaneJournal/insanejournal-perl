@@ -1,0 +1,15 @@
+.title=Sign out of your keyring
+
+.head=Sign out of your keyring
+.confirm=This signs you out of your keyring. Your journal accounts stay signed in.
+.btn.logout=Sign out
+
+.done.head=Signed out
+.done.text=You have been signed out of your keyring. <a [[aopts]]>Sign in again</a>.
+.done.journals=Any journal accounts you were signed in to are still signed in.
+
+.notin.head=You are not signed in
+.notin.text=You are not signed in to a keyring. <a [[aopts]]>Sign in</a>.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.

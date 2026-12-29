@@ -1,0 +1,394 @@
+/* 
+name: Clean Cut
+designer: Li'ao Wang
+designer_url: https://aery.livejournal.com
+description: A clean layout with whites, reds and pinks. Elegant, modern and refreshing.
+layouts: one-column, two-column-left, two-column-right
+*/
+
+body {
+background-color: #FFFFFF;
+background-repeat: repeat-y;
+font-family: arial;
+font-size: 10px;
+letter-spacing: 1px;
+color: #000000;
+}
+
+body.layout-one-column, body.layout-three-column {
+background-image: url(1-center.jpg);
+background-position: top center;
+}
+
+body.layout-two-column-left {
+background-image: url(1-side.jpg);
+background-position: top left;
+}
+
+body.layout-two-column-right {
+background-image: url(1-side.jpg);
+background-position: top right;
+}
+
+a:link, a:visited, a:active {
+text-decoration: none;
+color: #E4004B;
+}
+
+a:hover {
+text-decoration: none;
+cursor: crosshair;
+background-color: #e9e9e9;
+}
+
+.layout-one-column #container {
+margin: 0 auto;
+width: 500px;
+}
+
+.layout-two-column-left #container {
+width: 800px;
+margin-left: 0px;
+position: relative;
+left: 80px;
+}
+
+.layout-two-column-right #container {
+width: 800px;
+margin-right: 0px;
+position: relative;
+right: 80px;
+}
+
+#banner {
+margin-top: 0px;
+padding-top: 50px;
+background-image: url(4.jpg);
+background-repeat: no-repeat;
+background-position: top right;
+width: 500px;
+}
+
+.layout-two-column-left #banner {
+left: 300px;
+}
+
+#banner-header {
+font-family: century gothic;
+font-size: 30px;
+text-transform: lowercase;
+background-image: url(2.jpg);
+background-repeat: no-repeat;
+background-position: bottom right;
+height: 60px;
+}
+
+#banner-header a:link, #banner-header a:active, #banner-header a:visited, #banner-header a:hover {
+color: #000000;
+background: transparent;
+}
+
+#banner-description {
+font-family: arial narrow;
+font-size: 10px;
+letter-spacing: 1px;
+color: #00BEED;
+text-transform: lowercase;
+text-align: right;
+}
+
+#pagebody {
+text-align: justify;
+padding-top: 20px;
+padding-bottom: 20px;
+}
+
+.layout-two-column-left #alpha {
+width: 250px;
+text-align: right;
+}
+
+.layout-two-column-left #beta {
+width: 500px;
+float: right;
+}
+
+.layout-two-column-right #alpha {
+width: 500px;
+}
+
+.layout-two-column-right #beta {
+width: 250px;
+float: right;
+}
+
+.date-header {
+width: 500px;
+text-align: center;
+font-family: arial narrow;
+font-size: 10px;
+text-transform: lowercase;
+background-color: #E4004B;
+color: #ffffff;
+line-height: 30px;
+-moz-border-radius: 10px 0px 10px 0px;
+margin-bottom: 30px;
+margin-top: 0px;
+}
+
+.entry {
+border: 1px solid #c8c8c8;
+-moz-border-radius: 10px 0px 10px 0px;
+padding: 0px 0px 10px 0px;
+}
+
+.entry img {
+opacity: .5; 
+filter: alpha(opacity=100);
+padding: 5px;
+border: 1px solid #e9e9e9;
+}
+
+.entry img:hover {
+opacity: 1; 
+padding: 5px;
+border: 1px solid #c8c8c8;
+filter: alpha(opacity=100);
+}
+
+.entry-header {
+background-color: #e9e9e9;
+background-image: url(3.jpg);
+background-repeat: no-repeat;
+background-position: center right;
+font-size: 10px;
+text-transform: uppercase;
+font-weight: normal;
+color: #E4004B;
+margin-top: 0px;
+-moz-border-radius: 10px 0px 0px 0px;
+line-height: 30px;
+padding-left: 10px;
+}
+.entry-header A, .entry-header A:hover, .entry-header A:visited { color:#E4004B !important; text-decoration:none !important; }	
+
+.entry-footer { 
+color: #c8c8c8; 
+font-weight: normal; 
+text-align: right; 
+padding-right: 5px; 
+margin-top: 20px; 
+} 
+
+.post-footers { 
+display: block; 
+}
+
+.entry-footer a:link, .entry-footer a:visited, .entry-footer a:active, .content-nav a:link, .content-nav a:active, .content-nav a:visited {
+color: #c8c8c8;
+text-transform: lowercase;
+border-bottom: 2px solid #c8c8c8;
+}
+
+.entry-footer a:hover, .content-nav a:hover {
+color: #000000;
+border-bottom: 2px solid #00BEED;
+background: transparent;
+}
+
+.separator {
+display: none;
+}
+
+.content-nav {
+color: #c8c8c8; 
+font-weight: normal; 
+text-align: left; 
+padding: 0px;
+margin: 0px 0px 15px 0px;
+}
+
+.trackbacks, .comments { 
+border: 1px solid #c8c8c8;
+-moz-border-radius: 10px 0px 10px 0px;
+padding: 0px 0px 10px 0px;
+} 
+
+.trackbacks-header, .comments-header, .comments-open-header { 
+background-color: #e9e9e9;
+background-repeat: no-repeat;
+background-position: center right;
+font-size: 10px;
+text-transform: uppercase;
+font-weight: normal;
+color: #E4004B;
+margin-top: 0px;
+-moz-border-radius: 10px 0px 0px 0px;
+line-height: 30px;
+padding-left: 10px;
+} 
+
+.trackbacks-header {
+background-image: url(5.jpg);
+}
+
+.comments-header {
+background-image: url(6.jpg);
+}
+
+.comments-open-header {
+-moz-border-radius: 0px;
+background-image: url(7.jpg);
+}
+
+.trackback-footer, .comment-footer { 
+text-align: right; 
+color: #c8c8c8;
+text-transform: lowercase;
+}
+
+.trackback-footer a:link, .trackback-footer a:visited, .trackback-footer a:active, .comment-footer a:link, .comment-footer a:active, .comment-footer a:visited {
+color: #c8c8c8;
+border-bottom: 2px solid #c8c8c8;
+} 
+
+.trackback-footer a:hover, .comment-footer a:hover {
+color: #000000;
+border-bottom: 2px solid #00BEED;
+background: transparent;
+}
+
+.trackback-content, .comment-content { 
+padding-left: 5px; 
+border-left: 2px solid #c8c8c8; 
+}  
+
+.trackback-content:hover, .comment-content:hover {
+border-left: 2px solid #00BEED;
+}
+
+.trackbacks-content, #trackbacks-info {
+padding-left: 5px;
+}
+
+input, textarea { 
+border: none; 
+background-color: #e9e9e9; 
+color: #E4004B; 
+font-family: arial narrow; 
+font-size: 10px; 
+letter-spacing: 1px; 
+}
+
+input:hover, texarea:hover {
+background-color: #c8c8c8;
+}
+
+.module-header {
+color: #cc0033;
+font-family: century gothic;
+text-transform: lowercase;
+font-size: 14px;
+margin-bottom: -5px;
+font-weight: bold;
+}
+
+.module-header a:link, .module-header a:active, .module-header a:visited, .module-header a:hover {
+color: #cc0033;
+background: transparent;
+}
+
+.module-content {
+color: #FFFFFF;
+background-image: url(default.jpg);
+background-repeat: no-repeat;
+text-transform: lowercase;
+}
+
+.layout-two-column-left .module-content {
+background-position: top right;
+padding-right: 65px;
+padding-bottom: 60px;
+}
+
+.layout-two-column-right .module-content {
+background-position: top left;
+padding-left: 65px;
+padding-bottom: 60px;
+}
+
+.module-content a:link, .module-content a:active, .module-content a:visited {
+color: #FFFFFF;
+}
+
+.module-content a:hover {
+background: transparent;
+}
+
+.module-content input {
+background-color: #FFFFFF;
+}
+
+.module-content input:hover {
+background-color: #e9e9e9;
+}
+
+.module-search .module-content {
+background-image: url(search.jpg);
+}
+
+.module-search .module-header {
+padding-right: 12px;
+}
+
+.module-categories .module-content {
+background-image: url(categories.jpg);
+}
+
+.module-archives .module-content {
+background-image: url(archives.jpg);
+}
+
+.module-syndicate .module-content {
+background-image: url(syndicate.jpg);
+}
+
+.module-powered .module-content {
+background-image: url(powered.jpg);
+}
+
+.module-categories ul.module-list li.module-list-item { 
+line-height: 20px; 
+margin: 0px; 
+}
+
+.module-categories ul.module-list li.module-list-item:hover { 
+background-color: #cc0033;
+}
+
+.module-categories ul.module-list li.module-list-item ul.module-list li.module-list-item { 
+margin-right: 20px; 
+line-height: auto; 
+list-style: circle;
+}
+
+.module-categories ul.module-list li.module-list-item ul.module-list li.module-list-item:hover { 
+background-color: #E4004B; 
+}
+
+.layout-two-column-right .module-categories ul.module-list li.module-list-item ul.module-list li.module-list-item {
+margin-left: 25px;
+margin-right: 0px;
+}
+
+.module-archives li.module-list-item { 
+line-height: 20px; 
+}
+
+.module-archives li.module-list-item:hover { 
+background-color: #cc0033;
+}
+
+.entry-userpic {
+display: none;
+}

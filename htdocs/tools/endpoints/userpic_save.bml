@@ -1,0 +1,93 @@
+<?_code # -*-bml-*-
+{
+    use strict;
+    use JSON;
+
+    # Save (or update) the keywords + comment for a single userpic.
+    # Returns the refreshed pic metadata so the page can re-render
+    # the row inline without a full reload.
+    #
+    # POST body:
+    #   picid     int        which userpic
+    #   keywords  string     comma-separated keyword list (replaces existing)
+    #   comment   string     short description
+    #   authas    user       (optional) target user, for community edits
+    #   lj_form_auth         CSRF token
+    #
+    # Response: { ok: 1, pic: { ...same shape as userpics_list... } }
+    #        or { ok: 0, error: "..." }
+
+    my $err = sub {
+        return LJ::json_encode({ ok => 0, error => $_[0] });
+    };
+
+    return $err->("Invalid form auth.") unless LJ::check_form_auth();
+
+    my $remote = LJ::get_remote()
+        or return $err->("You must be logged in.");
+
+    my $authas = $POST{authas} || $remote->user;
+    my $u = LJ::get_authas_user($authas)
+        or return $err->("Invalid authas user.");
+
+    my $picid = int($POST{picid} || 0);
+    return $err->("Missing picid.") unless $picid;
+
+    # Look up the userpic and confirm it belongs to $u — never trust
+    # the client to point us at a userpic from a different account.
+    my $up = LJ::Userpic->new($u, $picid)
+        or return $err->("Userpic not found.");
+    return $err->("Userpic doesn't belong to this user.")
+        unless $up->owner && $up->owner->{userid} == $u->{userid};
+
+    my $kws     = defined $POST{keywords} ? $POST{keywords} : '';
+    my $comment = defined $POST{comment}  ? $POST{comment}  : '';
+
+    my @kw_warnings;
+
+    # set_keywords throws via LJ::throw on too-many-keywords. Catch
+    # that so we still report success on the parts that did save.
+    eval { $up->set_keywords($kws); };
+    if (my $e = $@) {
+        if (ref $e && $e->isa('LJ::Error::Userpic::TooManyKeywords')) {
+            push @kw_warnings,
+                'Some keywords were dropped — exceeded the maximum of '
+                . $LJ::MAX_USERPIC_KEYWORDS . ' per userpic.';
+        } else {
+            return $err->("Failed to save keywords: $e");
+        }
+    }
+
+    # Comments only land in dversion >= 7 schemas; set_comment is a
+    # no-op on older account schemas. Soft-fail.
+    eval { $up->set_comment($comment); };
+    if (my $e = $@) {
+        return $err->("Failed to save description: $e");
+    }
+
+    # Re-load to get the canonical state after both updates.
+    LJ::Userpic->reset_singletons;
+    $up = LJ::Userpic->new($u, $picid)
+        or return $err->("Userpic vanished after save.");
+
+    # Raw values; see the comment in userpics_list.bml for why we
+    # don't strip_html here. Editor renders into input attributes,
+    # not HTML.
+    my @kws = grep { !/^pic\#\d+$/ } $up->keywords;
+
+    return LJ::json_encode({
+        ok   => 1,
+        pic  => {
+            id         => $up->id + 0,
+            url        => $up->url,
+            width      => $up->width  + 0,
+            height     => $up->height + 0,
+            state      => $up->state,
+            comment    => $up->comment // '',
+            keywords   => \@kws,
+            is_default => ($u->{defaultpicid} && $u->{defaultpicid} == $up->id) ? 1 : 0,
+        },
+        warnings => \@kw_warnings,
+    });
+}
+_code?>

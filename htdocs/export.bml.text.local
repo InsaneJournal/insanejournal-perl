@@ -1,0 +1,70 @@
+;; -*- coding: utf-8 -*-
+.btn.proceed|staleness=1
+.btn.proceed=Proceed...
+
+.description|staleness=1
+.description=This feature lets you download your entire journal to a custom format for backup purposes.
+
+.fields|staleness=1
+.fields=Fields:
+
+.format.csv|staleness=1
+.format.csv=CSV (Comma Separated Values)
+
+.format.xml|staleness=1
+.format.xml=XML
+
+.label.encoding|staleness=1
+.label.encoding=Encoding:
+
+.label.field.allowmask|staleness=1
+.label.field.allowmask=Allow Mask
+
+.label.field.currents|staleness=1
+.label.field.currents=Current Mood &amp; Music
+
+.label.field.event|staleness=1
+.label.field.event=<b>Event</b>
+
+.label.field.eventtime|staleness=1
+.label.field.eventtime=Event Time (from user's clock)
+
+.label.field.itemid|staleness=1
+.label.field.itemid=ID Number
+
+.label.field.logtime|staleness=1
+.label.field.logtime=Log Time (from system's clock)
+
+.label.field.security|staleness=1
+.label.field.security=Security Level
+
+.label.field.subject|staleness=1
+.label.field.subject=Subject
+
+.label.format|staleness=1
+.label.format=Format:
+
+.label.header|staleness=1
+.label.header=Header
+
+.label.month|staleness=1
+.label.month=Select month:
+
+.label.month.month|staleness=1
+.label.month.month=mm:
+
+.label.month.year|staleness=1
+.label.month.year=yyyy:
+
+.label.notranslation|staleness=1
+.label.notranslation=Do not translate between encodings
+
+.label.what|staleness=1
+.label.what=Export what:
+
+.title|staleness=1
+.title=Export Journal
+
+.what.entries|staleness=1
+.what.entries=Journal entries
+

@@ -1,0 +1,79 @@
+;; -*- coding: utf-8 -*-
+.addnew|staleness=1
+.addnew=Add new tags here!
+
+.button.delete|staleness=1
+.button.delete=Remove selected tag(s)
+
+.button.rename|staleness=1
+.button.rename=Rename
+
+.button.save|staleness=1
+.button.save=Save Settings
+
+.button.show|staleness=1
+.button.show=Show journal entries
+
+.confirm.delete|staleness=1
+.confirm.delete=Are you sure you want to remove the selected tags? This operation is not reversible.
+
+.error.invalidsettings|staleness=1
+.error.invalidsettings=Invalid selection for tag permission settings.
+
+.hint.create|staleness=1
+.hint.create=You can create multiple tags by separating them with commas.
+
+.hint.delete|staleness=1
+.hint.delete=Remove all references to the selected tag(s).
+
+.hint.entries|staleness=1
+.hint.entries=Display journal entries marked with the selected tag(s).
+
+.hint.rename|staleness=1
+.hint.rename=Change a tag name.
+
+.intro|staleness=1
+.intro=Use this page to review and edit tags you have defined.
+
+.label.settings|staleness=1
+.label.settings=Tag Settings
+
+.label.tags|staleness=1
+.label.tags=Tag Properties
+
+.label.yours|staleness=1
+.label.yours=Your Tags
+
+.none|staleness=1
+.none=You haven't created any tags yet.
+
+.setting.desc.add|staleness=1
+.setting.desc.add=Who can add existing tags to entries?
+
+.setting.desc.control|staleness=1
+.setting.desc.control=Who can create new tags and add/remove tags from entries?
+
+.setting.friends|staleness=1
+.setting.friends=Friends only
+
+.setting.maintainers|staleness=1
+.setting.maintainers=Only maintainers
+
+.setting.members|staleness=1
+.setting.members=Members only
+
+.setting.private|staleness=1
+.setting.private=Only you
+
+.setting.public|staleness=1
+.setting.public=Any user
+
+.sort.a|staleness=1
+.sort.a=<strong>sort</strong>: <a [[aopts]]>alphabetically</a> or by usage
+
+.sort.b|staleness=1
+.sort.b=<strong>sort</strong>: alphabetically or by <a [[aopts]]>usage</a>
+
+.title|staleness=1
+.title=Tags Management
+

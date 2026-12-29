@@ -1,0 +1,71 @@
+.title=Sign in to your keyring
+
+.head=Sign in to your keyring
+
+.intro=A keyring holds your journal accounts and lets you move between them without logging out. It is a separate account, not a journal: your journal's username and password will not sign you in here.
+
+.field.email=Email address:
+.field.password=Password:
+.field.remember=Stay signed in on this device
+.btn.login=Sign in
+
+.nokeyring=Don't have a keyring yet? <a [[aopts]]>Create one</a> &mdash; with an email address, or with [[providers]].
+.nokeyring.emailonly=Don't have a keyring yet? <a [[aopts]]>Create one</a> with an email address.
+.forgot=<a [[aopts]]>Forgot your keyring password?</a>
+.lostkeyring=Cannot sign in to your keyring at all? <a [[aopts]]>Recover it</a>. Your journals are safe either way &mdash; each one keeps its own password.
+
+.error.badcreds=That email address and password do not match a keyring. A journal's username and password do not work here; if you have not made a keyring yet, create one first.
+.error.stale=Your session expired before the form was submitted. Please try again.
+.error.throttled=Too many failed attempts from this location. Please wait a few minutes and try again.
+.error.turnstile=Please complete the challenge below and try again.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.
+
+.alreadyin.head=You are already signed in
+.alreadyin.text=You are signed in to your keyring. <a [[aopts]]>Go to your keyring</a>.
+
+.2fa.head=Enter your authentication code
+.2fa.intro=Your keyring is protected by two-factor authentication. Enter the current 6-digit code from your authenticator app.
+.2fa.field.code=Authentication code:
+.2fa.field.recovery=Use one of my recovery codes instead
+.2fa.trust=Trust this browser for 30 days (don't ask for a code here again)
+.2fa.btn=Verify
+.2fa.error.bad=That code was not right. Try the current code from your app, or use a recovery code.
+.2fa.error.toomany=Too many incorrect codes. Please sign in again from the start.
+.2fa.error.throttled=Too many attempts. Please wait a little while and try again.
+.2fa.error.expired=That sign-in step expired. Please sign in again.
+.2fa.intro.email=We emailed a 6-digit code to your keyring's email address. Enter it below. It expires in a few minutes.
+.2fa.resend=Email a new code
+.2fa.useemail=Email me a code instead
+.2fa.error.sendrate=Too many codes requested. Please wait a few minutes before asking for another.
+
+.mail.code.subject=Keyring Sign-in Code
+.mail.code.body<<
+Your [[sitename]] keyring sign-in code is:
+
+    [[code]]
+
+It expires in [[mins]] minutes.
+
+If you did not request this code, please ignore this email.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.or=Or sign in with a provider:
+.provider.signin=Sign in with [[provider]]
+.provider.or=or
+.provider.google=Google
+.provider.microsoft=Microsoft
+.provider.apple=Apple
+.passkey.signin=Sign in with a passkey
+.passkey.wait=Follow the prompt from your device...
+.passkey.failed=That did not work. Try again, or sign in another way.
+.passkey.cancelled=Cancelled.

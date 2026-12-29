@@ -1,0 +1,232 @@
+;; -*- coding: utf-8 -*-
+.addschool.example|staleness=1
+.addschool.example=Example:
+
+.addschool.input.city|staleness=1
+.addschool.input.city=City:
+
+.addschool.input.city.examples|staleness=1
+.addschool.input.city.examples=San Francisco, Portland
+
+.addschool.input.country|staleness=1
+.addschool.input.country=Country:
+
+.addschool.input.name|staleness=1
+.addschool.input.name=Name of school:
+
+.addschool.input.name.campus2|staleness=1
+.addschool.input.name.campus2=For schools with multiple locations, add the city/campus after a dash (e.g. University of Texas - Austin)
+
+.addschool.input.name.examples|staleness=1
+.addschool.input.name.examples=University of California Berkeley, Oregon State University
+
+.addschool.input.name.fullname2|staleness=1
+.addschool.input.name.fullname2=Type in the school's full name (e.g. "Harvard College" instead of just "Harvard")
+
+.addschool.input.name.noabbrev2|staleness=1
+.addschool.input.name.noabbrev2=No abbreviations. (Spell out University, North, State, High School, etc.)
+
+.addschool.input.state|staleness=1
+.addschool.input.state=State/province:
+
+.addschool.input.state.examples|staleness=1
+.addschool.input.state.examples=CA, NY, AB
+
+.addschool.input.url|staleness=1
+.addschool.input.url=URL:
+
+.addschool.input.url.optional|staleness=1
+.addschool.input.url.optional=(optional)
+
+.addschool.intro|staleness=1
+.addschool.intro=Enter your school's information. If approved, we'll add it to the Schools Directory and to the Schools list for this journal:
+
+.allcountries.header|staleness=1
+.allcountries.header=All Countries
+
+.btn.add|staleness=1
+.btn.add=Add
+
+.btn.addschool|staleness=1
+.btn.addschool=Add School
+
+.btn.chooseschool|staleness=1
+.btn.chooseschool=Choose School
+
+.btn.filter|staleness=1
+.btn.filter=Filter
+
+.city.header|staleness=1
+.city.header=City
+
+.city.select|staleness=1
+.city.select=Select a city
+
+.dontseeschool|staleness=1
+.dontseeschool=Don't see what you're looking for?
+
+.dontseeschool.add|staleness=1
+.dontseeschool.add=Add a School
+
+.error.cantfindschool|staleness=1
+.error.cantfindschool=No such school found.
+
+.error.cantgetcountries|staleness=1
+.error.cantgetcountries=Unable to get country list.
+
+.error.cantgetdata|staleness=1
+.error.cantgetdata=Unable to get necessary data.
+
+.error.cantsetattendance|staleness=1
+.error.cantsetattendance=Unable to set your attendance at [[name]].
+
+.error.cantsetattendance_limit|staleness=1
+.error.cantsetattendance_limit=Unable to set your attendance at [[name]], please try again. You may have reached the limit of schools you can attend.
+
+.error.disabled|staleness=1
+.error.disabled=The Schools Directory is currently disabled due to maintenance.
+
+.error.invalidaustate|staleness=1
+.error.invalidaustate=You must enter a valid two or three letter abbreviation for the Australian state.
+
+.error.invalidcountry|staleness=1
+.error.invalidcountry=You must enter a valid country code.
+
+.error.invalidprovince|staleness=1
+.error.invalidprovince=You must enter a valid two-letter abbreviation for the Canadian province.
+
+.error.invalidstate|staleness=1
+.error.invalidstate=You must enter a valid two-letter abbreviation for the US state.
+
+.error.invalidurl|staleness=1
+.error.invalidurl=The URL entered does not appear to be valid.
+
+.error.invalidyear|staleness=1
+.error.invalidyear=You must enter a valid year to filter your results.
+
+.error.nocities|staleness=1
+.error.nocities=No cities found.
+
+.error.nocity|staleness=1
+.error.nocity=You must enter the city this school is located in.
+
+.error.nocountries|staleness=1
+.error.nocountries=No countries found.
+
+.error.noname|staleness=1
+.error.noname=You must enter the school's full name.
+
+.error.noschools|staleness=1
+.error.noschools=No schools found.
+
+.error.nostates|staleness=1
+.error.nostates=No states or provinces found.
+
+.error.undefinedstate|staleness=1
+.error.undefinedstate=undefined state or province
+
+.error.validaustates|staleness=1
+.error.validaustates=Valid Australian state abbreviations are ACT, NSW, NT, Qld, SA, Tas, Vic, and WA.
+
+.error.validprovinces|staleness=1
+.error.validprovinces=Valid Canadian abbreviations are AB, BC, MB, NB, NL, NT, NS, NU, ON, PE, QC, SK, and YT.
+
+.findschool|staleness=1
+.findschool=Find a school in:
+
+.intro|staleness=1
+.intro=With the Schools Directory, you can:
+
+.intro.addschool|staleness=1
+.intro.addschool=Add a school to your journal or community's user info page.
+
+.intro.dontseeschool3|staleness=1
+.intro.dontseeschool3=If you don't see what you're searching for, use the Add a School link at the bottom of this page to submit it.
+
+.intro.findusers|staleness=1
+.intro.findusers=Find other users and communities associated with a school.
+
+.intro.manageschools|staleness=1
+.intro.manageschools=<a [[aopts]]>Manage</a> the schools you have attended.
+
+.matchesfound.header|staleness=1
+.matchesfound.header=Possible Matches Found
+
+.matchesfound.table.city|staleness=1
+.matchesfound.table.city=City
+
+.matchesfound.table.school|staleness=1
+.matchesfound.table.school=School
+
+.matchesfound.table.url|staleness=1
+.matchesfound.table.url=URL
+
+.matchesfound.text|staleness=1
+.matchesfound.text=We have found the following possible matches for your school in the same country and state. Please select one of the following schools or continue to add what you entered if it is in fact a new school. If your school shows up with incorrect data, please <a [[aopts]]>open a support request</a> providing as much information as you can.
+
+.school.addthisschool|staleness=1
+.school.addthisschool=Add this school for [[user]]
+
+.school.browsejournals|staleness=1
+.school.browsejournals=Browse journals associated with this school:
+
+.school.communities|staleness=1
+.school.communities=Communities
+
+.school.findanother|staleness=1
+.school.findanother=Find another school
+
+.school.header|staleness=1
+.school.header=School
+
+.school.limitbyyear|staleness=1
+.school.limitbyyear=Limit this list by year:
+
+.school.manage|staleness=1
+.school.manage=Manage your schools
+
+.school.nousers|staleness=1
+.school.nousers=There are no communities or users that list this school yet.
+
+.school.nousersforthisyear|staleness=1
+.school.nousersforthisyear=There are no communities or users that list this school in [[year]].
+
+.school.select|staleness=1
+.school.select=Select a school
+
+.school.url|staleness=1
+.school.url=(<a [[aopts]]>official website</a>)
+
+.school.users|staleness=1
+.school.users=Users
+
+.schoolcount|staleness=1
+.schoolcount=([[numschools]] [[?numschools|school|schools]])
+
+.state.header|staleness=1
+.state.header=State
+
+.state.select|staleness=1
+.state.select=Select a state
+
+.stateorprovince.header|staleness=1
+.stateorprovince.header=State or Province
+
+.submitted.header|staleness=1
+.submitted.header=School Submitted
+
+.submitted.manage|staleness=1
+.submitted.manage=Go to your Schools list
+
+.submitted.return|staleness=1
+.submitted.return=Return to the Schools Directory
+
+.submitted.text|staleness=1
+.submitted.text=Your school has been submitted for approval. If approved, your school will be added to the Schools Directory and automatically added to your <a [[aopts]]>Schools</a> list. You can check the <a [[aopts]]>Manage Schools</a> page later to add years attended.
+
+.title|staleness=1
+.title=Schools Directory
+
+.top5countries.header|staleness=1
+.top5countries.header=Top Five Countries
+

@@ -1,0 +1,152 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::Aggregate;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    # A page listing the names of every journal one person owns is the linkage
+    # this feature keeps private, so it is held to the switcher's standard:
+    # never cached, never framed -- set before anything is rendered, so every
+    # response from this address carries it, the sign-in prompt included.
+    my $r = eval { Apache2::RequestUtil->request };
+    if ($r) {
+        $r->err_headers_out->set('Content-Security-Policy' => "frame-ancestors 'none'");
+        $r->err_headers_out->set('Cache-Control' => 'private, no-store');
+        $r->err_headers_out->set('Vary' => 'Cookie');
+    }
+
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+    my $mid  = $sess->{masterid};
+
+    my $journals = LJ::MasterAccount->linked_users($mid);
+    my %by_id = map { $_->userid => $_ } @$journals;
+
+    # The per-journal filter collapses the aggregate to one account, which is
+    # the sensible way to read a page dominated by a journal with hundreds of
+    # items. Anything not on the keyring is simply "all".
+    my $only = 0;
+    if (defined $GET{user} && length $GET{user}) {
+        my ($pick) = grep { $_->user eq LJ::canonical_username($GET{user}) } @$journals;
+        $only = $pick ? $pick->userid : 0;
+    }
+
+    my $unused = $GET{unused} ? 1 : 0;
+
+    my $res = LJ::MasterAccount::Aggregate->paid_items($mid,
+        userid => $only, page => $GET{page}, unused => $unused);
+    unless ($res) {
+        $body .= "<?h1 $ML{'.error.unavailable.head'} h1?><?p $ML{'.error.unavailable.text'} p?>";
+        return;
+    }
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?p $ML{'.intro'} p?>";
+
+    unless (@$journals) {
+        $body .= "<?p " . BML::ml('.nojournals',
+            { aopts => "href='$LJ::MASTER_SITEROOT/keyring/link.bml'" }) . " p?>";
+        return;
+    }
+
+    # --- filter ----------------------------------------------------------------
+    $body .= "<form method='get' action='paiditems.bml' class='keyring-filter'>";
+    $body .= "<label for='kr-filter'>$ML{'.filter.label'}</label> ";
+    $body .= "<select name='user' id='kr-filter'>";
+    $body .= "<option value=''" . ($only ? "" : " selected='selected'") . ">$ML{'.filter.all'}</option>";
+    foreach my $u (@$journals) {
+        my $sel = ($u->userid == $only) ? " selected='selected'" : "";
+        $body .= "<option value='" . LJ::ehtml($u->user) . "'$sel>" . LJ::ehtml($u->display_name) . "</option>";
+    }
+    $body .= "</select> ";
+    $body .= "<label><input type='checkbox' name='unused' value='1'" . ($unused ? " checked='checked'" : "") . " /> $ML{'.filter.unused'}</label> ";
+    $body .= "<input type='submit' value='$ML{'.filter.btn'}' /></form>";
+
+    my $rows = $res->{rows};
+    unless (@$rows) {
+        $body .= "<?p " . ($unused ? $ML{'.none.unused'} : $only ? $ML{'.none.one'} : $ML{'.none.all'}) . " p?>";
+        return;
+    }
+
+    my $used_by = LJ::load_userids(grep { $_ } map { $_->{used_by} } @$rows);
+
+    # Where an unused item is redeemed: the same places the per-account page
+    # sends you. A used one has nowhere to go.
+    my $use_link = sub {
+        my ($it) = @_;
+        return "" if $it->{used};
+        my $url;
+        if    ($it->{kind} eq 'acct')   { $url = "$LJ::SITEROOT/paidaccounts/apply.bml?code=" . LJ::eurl($it->{code}) }
+        elsif ($it->{kind} eq 'rename') { $url = "$LJ::SITEROOT/rename/use.bml?token=" . LJ::eurl($it->{code}) }
+        elsif ($it->{kind} eq 'coupon') { $url = "$LJ::SITEROOT/pay/checkout.bml" }
+        return "" unless $url;
+        return " <a href='" . LJ::ehtml($url) . "'>$ML{'.use'}</a>";
+    };
+
+    my $status = sub {
+        my ($it) = @_;
+        return "<i>$ML{'.status.unused'}</i>" unless $it->{used};
+        if ($it->{used_by} && $used_by->{ $it->{used_by} }) {
+            return BML::ml('.status.usedby', { user => $used_by->{ $it->{used_by} }->ljuser_display });
+        }
+        if ($it->{used_rename}) {
+            my $rn = $it->{used_rename};
+            return LJ::ljuser($rn->{from}, { no_follow => 1 }) . " &rArr; "
+                 . LJ::ljuser($rn->{to},   { no_follow => 1 })
+                 . " " . BML::ml('.status.on', { date => LJ::ehtml($rn->{on}) });
+        }
+        return LJ::ehtml($it->{used_note}) if $it->{used_note};
+        return $ML{'.status.used'};
+    };
+
+    $body .= "<?p " . BML::ml('.count', { total => $res->{total} }) . " p?>";
+    $body .= "<table class='keyring-items' cellspacing='0' cellpadding='4'>";
+    $body .= "<tr><th>$ML{'.col.journal'}</th><th>$ML{'.col.delivered'}</th>"
+           . "<th>$ML{'.col.item'}</th><th>$ML{'.col.code'}</th><th>$ML{'.col.status'}</th></tr>";
+
+    foreach my $it (@$rows) {
+        my $u = $by_id{ $it->{userid} } or next;
+        my $date = substr($it->{delivered} // '', 0, 10);
+        $body .= "<tr><td>" . $u->ljuser_display
+               . ($it->{via_email} ? " <small>$ML{'.viaemail'}</small>" : "") . "</td>";
+        $body .= "<td><small>" . LJ::ehtml($date) . "</small></td>";
+        $body .= "<td>" . LJ::ehtml($it->{label}) . "</td>";
+        if ($it->{sub_codes}) {
+            $body .= "<td>" . join("<br />", map { "<tt>" . LJ::ehtml($_->{code}) . "</tt>" . $use_link->({ %$_, kind => 'rename' }) } @{ $it->{sub_codes} }) . "</td>";
+            $body .= "<td>" . join("<br />", map { "<small>" . $status->($_) . "</small>" } @{ $it->{sub_codes} }) . "</td>";
+        } else {
+            $body .= "<td><tt>" . LJ::ehtml($it->{code}) . "</tt>" . $use_link->($it) . "</td>";
+            $body .= "<td><small>" . $status->($it) . "</small></td>";
+        }
+        $body .= "</tr>";
+    }
+    $body .= "</table>";
+
+    if ($res->{pages} > 1) {
+        my $base = "paiditems.bml?" . ($only ? "user=" . LJ::eurl($by_id{$only}->user) . "&amp;" : "")
+                 . ($unused ? "unused=1&amp;" : "");
+        $body .= "<p class='keyring-pages'>";
+        $body .= "<a href='${base}page=" . ($res->{page} - 1) . "'>$ML{'.page.prev'}</a> " if $res->{page} > 1;
+        foreach my $n (LJ::MasterAccount::Aggregate->page_run($res->{page}, $res->{pages})) {
+            if (!defined $n)              { $body .= "&hellip; " }
+            elsif ($n == $res->{page})    { $body .= "<b>$n</b> " }
+            else                          { $body .= "<a href='${base}page=$n'>$n</a> " }
+        }
+        $body .= "<a href='${base}page=" . ($res->{page} + 1) . "'>$ML{'.page.next'}</a>" if $res->{page} < $res->{pages};
+        $body .= "</p>";
+    }
+
+    $body .= "<?p " . BML::ml('.back', { aopts => "href='$LJ::MASTER_SITEROOT/keyring/index.bml'" }) . " p?>";
+    return;
+}
+_code?>
+<?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

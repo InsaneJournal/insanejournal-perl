@@ -1,0 +1,65 @@
+.title=Passkeys
+
+.head=Passkeys
+.intro=A passkey lets you sign in to your keyring with your phone, computer or security key instead of a password. Nothing is typed, so there is nothing to be phished or guessed.
+
+.list.head=Your passkeys
+.list.name=Name
+.list.added=Added
+.list.lastused=Last used
+.list.uv=Checks you
+.list.uv.yes=Yes (PIN, face or fingerprint)
+.list.uv.no=Presence only
+.list.unnamed=unnamed
+.list.never=never
+.list.none=You have no passkeys yet.
+.remove.stepup.note=Removing a passkey will ask you to confirm it is you, the same as any other change to how you sign in.
+.removed.head=Passkey removed
+.removed=That passkey can no longer be used to sign in to this keyring.
+.remove.head=Remove a passkey
+.remove.intro=This removes the passkey "[[name]]" from your keyring. The device itself is not changed; it simply stops opening this keyring.
+.cancel=Cancel
+
+.add.head=Add a passkey
+.add.stepup=Confirm it is you first.
+
+.add.intro=Give it a name you will recognise later, then follow your device's prompts.
+.add.two=Add more than one if you can -- a phone and a computer, say. A single passkey is a single device, and a single device is a lost phone.
+.add.name=Name:
+.add.name.hint=e.g. my phone
+.add.noscript=Adding a passkey needs JavaScript; your browser talks to the device directly.
+.add.unsupported=This browser does not support passkeys.
+.add.waiting=Follow the prompt from your device...
+.add.failed=That did not work.
+.add.cancelled=Cancelled.
+.btn.add=Add a passkey
+.btn.continue=Continue
+.btn.remove=Remove
+
+.back=<a [[aopts]]>Back to security</a>.
+.back.list=<a [[aopts]]>Back to your passkeys</a>.
+
+.stepup.label=Confirm your keyring password:
+.stepup.code.label=Enter a code from your authenticator:
+.stepup.email.send=Email me a code
+.stepup.email.sent=A code has been emailed to you. Enter it above.
+.stepup.email.notsent=A code could not be sent just now. Please wait a moment and try again.
+
+.error.stale=That form expired. Please try again.
+.error.stepupfail=That was not correct. Please try again.
+.error.generic=Something went wrong. Please try again.
+.error.lastway=That is the only way you can sign in to this keyring, so it cannot be removed. Add another passkey, a provider, or a password first.
+.error.notfound=That passkey is not on your keyring.
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.error.needlogin.head=Please sign in
+.error.needlogin.text=<a [[aopts]]>Sign in to your keyring</a> first.
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.
+.stepup.passkey=You will be asked for your passkey when you press the button.
+.stepup.passkey.wait=Follow the prompt from your device...
+.stepup.passkey.unsupported=This browser cannot use passkeys. Use one that can, or enter a code below if you have an authenticator.
+.stepup.passkey.noscript=Confirming with a passkey needs JavaScript.
+.stepup.oidc.note=You will be sent to [[provider]] to confirm it is you, and brought back here to finish.
+.stepup.oidc.done=Confirmed with [[provider]]. Press the button to finish.
+.stepup.passkey.fail=That did not work. Press the button to try again, or enter a code below if you have an authenticator.

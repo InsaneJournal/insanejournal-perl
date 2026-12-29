@@ -1,0 +1,67 @@
+;; -*- coding: utf-8 -*-
+.btn.save|staleness=1
+.btn.save=Save Changes
+
+.error.cantaddattendance|staleness=1
+.error.cantaddattendance=Error adding school attendance record, please try again. You may have reached the limit of schools you can attend.
+
+.error.cantbeauthenticated|staleness=1
+.error.cantbeauthenticated=You could not be authenticated as the specified user.
+
+.error.cantdeleteattendance|staleness=1
+.error.cantdeleteattendance=Error deleting school attendance record, please try again.
+
+.error.cantendbeforestart|staleness=1
+.error.cantendbeforestart=Your ending year cannot be earlier than your starting year.
+
+.error.cantloadschool|staleness=1
+.error.cantloadschool=Unable to load school specified.
+
+.error.cantsetattendance|staleness=1
+.error.cantsetattendance=Unable to set your attendance at [[school]], please try again. You may have reached the limit of schools you can attend.
+
+.error.currentlyattend|staleness=1
+.error.currentlyattend=If you currently attend this school, you should leave the end date field blank or enter "[[now]]".
+
+.error.disabled|staleness=1
+.error.disabled=The Schools Directory is currently disabled due to maintenance.
+
+.error.locationdoesntmatch|staleness=1
+.error.locationdoesntmatch=Country and/or city do not match specified school.
+
+.error.needstartingyear|staleness=1
+.error.needstartingyear=You must specify a starting year if you specify an ending year.
+
+.error.toofuture|staleness=1
+.error.toofuture=You must specify a starting year in the past or present.
+
+.error.toopast|staleness=1
+.error.toopast=Did you really attend this school that long ago?
+
+.findanother|staleness=1
+.findanother=<a [[aopts]]>Find another school</a> to add.
+
+.intro|staleness=1
+.intro=Below you can edit the list of schools associated with your journal or communities. This information is public, if you provide it.
+
+.noschools|staleness=1
+.noschools=You have not listed any schools. <a [[aopts]]>Browse the school directory</a> to find and add schools.
+
+.selectjournal|staleness=1
+.selectjournal=See schools for:
+
+.table.input.delete|staleness=1
+.table.input.delete=Delete
+
+.table.name|staleness=1
+.table.name=School name
+
+.table.to|staleness=1
+.table.to=to
+
+.table.years|staleness=1
+.table.years=Years attended
+
+.title|staleness=1
+.title=Manage Schools
+

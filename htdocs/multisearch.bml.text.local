@@ -1,0 +1,49 @@
+;; -*- coding: utf-8 -*-
+.formaterror|staleness=1
+.formaterror=Format Error
+
+.noaddress.text|staleness=1
+.noaddress.text=You did not enter an email address.
+
+.noaddress.title|staleness=1
+.noaddress.title=No Address
+
+.nofaqsearch.text|staleness=1
+.nofaqsearch.text=You did not enter a term to search for in the FAQ.
+
+.nofaqsearch.title|staleness=1
+.nofaqsearch.title=No FAQ Search Term
+
+.nointerest.text|staleness=1
+.nointerest.text=You did not enter an interest.
+
+.nointerest.title|staleness=1
+.nointerest.title=No Interest
+
+.nomatch.text|staleness=1
+.nomatch.text=There were no results for the criteria you specified.
+
+.nomatch.title|staleness=1
+.nomatch.title=No Match
+
+.region.bodytext2|staleness=1
+.region.bodytext2<<
+You can search by region in one of the following formats:
+<ul>
+ <li>Country</li>
+ <li>City *</li>
+ <li>City, State *</li>
+ <li>State, Country</li>
+ <li>City, State, Country</li>
+</ul>
+Notes:
+<ul>
+ <li>* searching for only a city or a city and state defaults to assuming the country is the United States.</li>
+ <li>Country can either be the country's full name, or its two letter country code</li>
+</ul>
+If you want to do a different type of search, check out the <a [[aopts]]>directory search</a>.
+.
+
+.region.head|staleness=1
+.region.head=Search by Region
+

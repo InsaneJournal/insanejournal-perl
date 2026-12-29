@@ -1,0 +1,251 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Link;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    unless (LJ::MasterAccount->enabled) {
+        $body = "<?h1 $ML{'.error.unavailable.head'} h1?><?p $ML{'.error.unavailable.text'} p?>";
+        return;
+    }
+
+    # Deliberately reachable with no keyring session at all. The person
+    # confirming is the journal's owner, who may not hold the keyring and may
+    # never have seen it -- requiring them to sign in to it would be asking the
+    # wrong party for the wrong credential.
+    my $aaid = $GET{a} || $POST{a};
+    my $code = $GET{c} || $POST{c};
+
+    my @errors;
+
+    # --- decline: saying no to a request that has not been confirmed --------
+    #
+    # Same POST-not-GET rule as the undo below: a mail scanner fetching links
+    # must not be able to answer on the recipient's behalf, in either
+    # direction.
+    if (($GET{mode} || $POST{mode} || '') eq 'decline') {
+        my $aa = LJ::is_valid_authaction($aaid, $code);
+        unless ($aa && $aa->{action} eq 'keyringdeny') {
+            $body .= "<?h1 $ML{'.decline.bad.head'} h1?>";
+            $body .= "<?p $ML{'.decline.bad.text'} p?>";
+            return;
+        }
+        my $ju = LJ::load_userid($aa->{userid});
+
+        if (LJ::did_post()) {
+            push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+            unless (@errors) {
+                my ($ok, $why) = LJ::MasterAccount::Link->decline(
+                    aaid => $aaid, authcode => $code);
+                # Refusing once and being asked again next week is not really
+                # refusing, so the stronger answer is offered in the same act.
+                LJ::MasterAccount::Link->set_optout($ju->userid, 1)
+                    if $ok && $ju && $POST{blockfuture};
+                if ($ok) {
+                    $body .= "<?h1 $ML{'.decline.done.head'} h1?>";
+                    # 'nothing' means it had already lapsed or been answered.
+                    # The outcome they wanted is the one they have, so it is
+                    # not reported as a failure.
+                    $body .= "<?p " . BML::ml(
+                        ($why && $why eq 'nothing')
+                            ? '.decline.done.already' : '.decline.done.text',
+                        { user => LJ::ehtml($ju ? $ju->user : '') }) . " p?>";
+                    return;
+                }
+                push @errors, ($ML{".error.$why"} || $ML{'.decline.bad.text'});
+            }
+        }
+
+        $body .= "<?h1 $ML{'.decline.head'} h1?>";
+        $body .= "<?p " . join("<br />", map { "<b>$_</b>" } @errors) . " p?>" if @errors;
+        $body .= "<?p " . BML::ml('.decline.intro',
+                     { user => LJ::ehtml($ju ? $ju->user : '') }) . " p?>";
+        $body .= "<form method='post' action='linkconfirm.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(mode => 'decline', a => $aaid, c => $code);
+        $body .= "<p>" . LJ::html_check({ name => 'blockfuture', id => 'blockfuture',
+                                          value => 1, selected => 0 });
+        $body .= " <label for='blockfuture'>$ML{'.decline.block'}</label></p>";
+        $body .= "<input type='submit' value='$ML{'.decline.btn'}' />";
+        $body .= "</form>";
+        return;
+    }
+
+    # --- undo: the one-click link from the confirmation mail ----------------
+    #
+    # The GET only ever renders a confirmation; the unlink happens on POST.
+    # Mail clients and scanners fetch links in messages without being asked,
+    # and a GET that unlinked would let a virus scanner quietly undo somebody's
+    # link. The token is spent only by a POST that removes.
+    if (($GET{mode} || $POST{mode} || '') eq 'undo') {
+        my $aa = LJ::is_valid_authaction($aaid, $code);
+        unless ($aa && $aa->{action} eq 'keyringunlink') {
+            $body .= "<?h1 $ML{'.undo.bad.head'} h1?>";
+            $body .= "<?p $ML{'.undo.bad.text'} p?>";
+            return;
+        }
+        my $ju = LJ::load_userid($aa->{userid});
+
+        if (LJ::did_post()) {
+            push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+            # Only the remove button removes. This page is reached from a mail
+            # that also arrives right after someone links their own journal,
+            # and people open it and press the only button they see; so keeping
+            # is offered first and is what anything other than an explicit
+            # "remove" means -- Enter included, which presses the first button.
+            # The link stays valid, in case they change their mind.
+            if (!@errors && !$POST{remove}) {
+                $body .= "<?h1 $ML{'.undo.kept.head'} h1?>";
+                $body .= "<?p " . BML::ml('.undo.kept.text',
+                             { user => LJ::ehtml($ju ? $ju->user : '') }) . " p?>";
+                return;
+            }
+            unless (@errors) {
+                my ($ok, $why) = LJ::MasterAccount::Link->unlink_journal(
+                    u => $ju, route => 'undo', aaid => $aaid, authcode => $code,
+                    password => $POST{password});
+                if ($ok) {
+                    $body .= "<?h1 $ML{'.undo.done.head'} h1?>";
+                    $body .= "<?p " . BML::ml('.undo.done.text',
+                                 { user => LJ::ehtml($ju ? $ju->user : '') }) . " p?>";
+                    return;
+                }
+                push @errors, ($ML{".error.$why"} || $ML{'.undo.bad.text'});
+            }
+        }
+
+        $body .= "<?h1 " . BML::ml('.undo.head',
+                     { user => LJ::ehtml($ju ? $ju->user : '') }) . " h1?>";
+        $body .= "<?p " . join("<br />", map { "<b>$_</b>" } @errors) . " p?>" if @errors;
+        $body .= "<?p " . BML::ml('.undo.intro',
+                     { user => LJ::ehtml($ju ? $ju->user : '') }) . " p?>";
+        $body .= "<form method='post' action='linkconfirm.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(mode => 'undo', a => $aaid, c => $code);
+        $body .= "<p><label for='undo-password'>$ML{'.undo.field.password'}</label> " .
+                 "<input type='password' name='password' id='undo-password' size='20' " .
+                 "autocomplete='current-password' /></p>";
+        $body .= "<button type='submit' name='keep' value='1'>$ML{'.undo.btn.keep'}</button> ";
+        $body .= "<button type='submit' name='remove' value='1'>$ML{'.undo.btn.remove'}</button>";
+        $body .= "</form>";
+        return;
+    }
+
+    # --- pwundo: the link from the "your journal's password was changed" mail
+    #
+    # Same POST-not-GET rule. On POST the previous password comes back and
+    # the journal leaves the keyring, in that order, as one act.
+    if (($GET{mode} || $POST{mode} || '') eq 'pwundo') {
+        require LJ::MasterAccount::JournalPassword;
+        my $row = LJ::MasterAccount::JournalPassword->peek_undo($aaid, $code);
+        unless ($row) {
+            $body .= "<?h1 $ML{'.pwundo.bad.head'} h1?>";
+            $body .= "<?p $ML{'.pwundo.bad.text'} p?>";
+            return;
+        }
+        my $ju = LJ::load_userid($row->{userid});
+
+        if (LJ::did_post()) {
+            push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+            # As with the unlink above: only the explicit button acts, and the
+            # owner who changed the password themselves can say so and leave.
+            if (!@errors && !$POST{remove}) {
+                $body .= "<?h1 $ML{'.pwundo.kept.head'} h1?>";
+                $body .= "<?p " . BML::ml('.pwundo.kept.text',
+                             { user => LJ::ehtml($ju ? $ju->user : '') }) . " p?>";
+                return;
+            }
+            unless (@errors) {
+                my ($ok, $why) = LJ::MasterAccount::JournalPassword->undo($aaid, $code);
+                if ($ok) {
+                    $body .= "<?h1 $ML{'.pwundo.done.head'} h1?>";
+                    $body .= "<?p " . BML::ml('.pwundo.done.text',
+                                 { user => LJ::ehtml($ju ? $ju->user : '') }) . " p?>";
+                    return;
+                }
+                push @errors, $ML{'.pwundo.bad.text'};
+            }
+        }
+
+        $body .= "<?h1 " . BML::ml('.pwundo.head',
+                     { user => LJ::ehtml($ju ? $ju->user : '') }) . " h1?>";
+        $body .= "<?p " . join("<br />", map { "<b>$_</b>" } @errors) . " p?>" if @errors;
+        $body .= "<?p " . BML::ml('.pwundo.intro',
+                     { user => LJ::ehtml($ju ? $ju->user : '') }) . " p?>";
+        $body .= "<?p $ML{'.pwundo.effect'} p?>";
+        $body .= "<form method='post' action='linkconfirm.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(mode => 'pwundo', a => $aaid, c => $code);
+        $body .= "<button type='submit' name='keep' value='1'>$ML{'.pwundo.btn.keep'}</button> ";
+        $body .= "<button type='submit' name='remove' value='1'>$ML{'.pwundo.btn.remove'}</button>";
+        $body .= "</form>";
+        return;
+    }
+
+    if (LJ::did_post()) {
+        push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+
+        unless (@errors) {
+            my ($ok, $why) = LJ::MasterAccount::Link->confirm(
+                aaid => $aaid, authcode => $code);
+
+            if ($ok) {
+                my $days = int($LJ::MASTER_LINK_COOLOFF / 86400);
+                $body .= "<?h1 $ML{'.done.head'} h1?>";
+                $body .= "<?p " . BML::ml('.done.text', { user => LJ::ehtml($POST{u}) }) . " p?>";
+                $body .= "<?p " . BML::ml('.done.recovery', { days => $days }) . " p?>";
+                return;
+            }
+            push @errors, $ML{".error.$why"} || $ML{'.error.badtoken'};
+        }
+    }
+
+    my $aa = LJ::is_valid_authaction($aaid, $code);
+    unless ($aa && $aa->{action} eq 'keyringlink' && $aa->{used} ne 'Y') {
+        $body .= "<?h1 $ML{'.title'} h1?>";
+        $body .= "<?errorbar $ML{'.error.badtoken'} errorbar?>";
+        return;
+    }
+
+    my $u = LJ::load_userid($aa->{userid});
+    my $acct = LJ::MasterAccount->load($aa->{arg1} + 0);
+    my $masked = $acct ? LJ::MasterAccount::Link::mask_email($acct->{email}) : '';
+    my $days = int($LJ::MASTER_LINK_COOLOFF / 86400);
+
+    $body .= "<?h1 " . BML::ml('.head', { user => LJ::ehtml($u ? $u->user : '') }) . " h1?>";
+    $body .= "<?p " . BML::ml('.intro',
+        { user => LJ::ehtml($u ? $u->user : ''), masked => LJ::ehtml($masked) }) . " p?>";
+    $body .= "<?warningbar $ML{'.warn'} warningbar?>";
+
+    $body .= "<?h2 $ML{'.effect.head'} h2?>";
+    $body .= "<ul><li>$ML{'.effect.switch'}</li>";
+    $body .= "<li>" . BML::ml('.effect.recovery', { days => $days }) . "</li></ul>";
+
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+
+    $body .= "<form method='post' action='linkconfirm.bml'>";
+    $body .= LJ::form_auth();
+    $body .= "<input type='hidden' name='a' value='" . LJ::ehtml($aaid) . "' />";
+    $body .= "<input type='hidden' name='c' value='" . LJ::ehtml($code) . "' />";
+    $body .= "<input type='hidden' name='u' value='" . LJ::ehtml($u ? $u->user : '') . "' />";
+    # No password here: it was proven at initiation. Holding this token is
+    # the mailbox half of the same two proofs, and asking again for a
+    # credential the requester already gave would only train people to type
+    # their journal password into a page they reached from an email.
+    $body .= "<input type='submit' value='$ML{'.btn.confirm'}' />";
+    $body .= "</form>";
+
+    return;
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

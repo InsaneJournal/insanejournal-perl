@@ -1,0 +1,22 @@
+;; -*- coding: utf-8 -*-
+.defaultbody|staleness=1
+.defaultbody=No parameters given.
+
+.defaulttitle|staleness=1
+.defaulttitle=Error
+
+.error.noentry.next|staleness=1
+.error.noentry.next=There is no entry following this one.
+
+.error.noentry.prev|staleness=1
+.error.noentry.prev=There is no entry preceding this one.
+
+.error.noentrytitle|staleness=1
+.error.noentrytitle=No Entry
+
+.error.redirkey|staleness=1
+.error.redirkey=Bogus redir_key.
+
+.error.usernotfound|staleness=1
+.error.usernotfound=User not found.
+

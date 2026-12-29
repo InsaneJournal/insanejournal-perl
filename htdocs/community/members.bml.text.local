@@ -1,0 +1,103 @@
+;; -*- coding: utf-8 -*-
+.error.adding|staleness=1
+.error.adding=[[user]] has banned this community from sending them invitations.
+
+.error.alreadyadded|staleness=1
+.error.alreadyadded=[[user]] was not added because they already have access to this community.
+
+.error.alreadysent|staleness=1
+.error.alreadysent=[[user]] could not be added because they were already sent a confirmation email on <i>[[datetime]]</i>.  Please wait for them to respond.
+
+.error.invaliduser|staleness=1
+.error.invaliduser=Cannot add community or syndicated account: [[user]]
+
+.error.limit|staleness=1
+.error.limit=Unable to invite [[user]], the outstanding invitation limit for this community has been exceeded.
+
+.error.noaccess|staleness=1
+.error.noaccess=Only community maintainers are able to edit membership lists. You are not a maintainer of community [[comm]].
+
+.error.noattr|staleness=1
+.error.noattr=No attributes selected for user: [[user]]
+
+.error.nocomm|staleness=1
+.error.nocomm=Community not found.
+
+.error.notactive|staleness=1
+.error.notactive=Account is not active: <b>[[user]]</b>
+
+.error.notcomm|staleness=1
+.error.notcomm=[[user]] is not a community.
+
+.error.nouser|staleness=1
+.error.nouser=User does not exist: <b>[[user]]</b>
+
+.error.unknown|staleness=1
+.error.unknown=Error inviting [[user]].  Please make sure they're not already a member and try again.
+
+.key.admin|staleness=1
+.key.admin=<b>Maintainer</b>
+
+.key.member|staleness=1
+.key.member=<b>Member</b>
+
+.key.moderate|staleness=1
+.key.moderate=<b>Moderator</b>
+
+.key.post|staleness=1
+.key.post=<b>Posting Access</b>
+
+.key.preapprove|staleness=1
+.key.preapprove=Unmoderated
+
+.key.user|staleness=1
+.key.user=<b>User</b>
+
+.manage2|staleness=1
+.manage2=Manage communities
+
+.name|staleness=1
+.name=<b>Community name:</b> [[name]]
+
+.nextlink|staleness=1
+.nextlink=<i>(Next page...)</i>
+
+.prevlink|staleness=1
+.prevlink=<i>(Previous page...)</i>
+
+.reinvited2|staleness=1
+.reinvited2=[[user]] has been reinvited to join this community.  They will need to accept the invite from the <a [[aopts]]>Community Invitation Page</a>.
+
+.settings2|staleness=1
+.settings2=Settings
+
+.success.added|staleness=1
+.success.added=added: [[list]]
+
+.success.deleted|staleness=1
+.success.deleted=removed: [[list]]
+
+.success.header|staleness=1
+.success.header=Success
+
+.success.invited|staleness=1
+.success.invited=The following users have been successfully invited to this community with the listed privileges:
+
+.success.invited2|staleness=1
+.success.invited2=The following users have been successfully invited to this community with the listed privileges.  They will need to accept the invite from the <a [[aopts]]>Community Invitation Page</a> before they can become a member of the community.
+
+.success.message2|staleness=1
+.success.message2=The following changes have been made:
+
+.success.nochanges|staleness=1
+.success.nochanges=No changes have been made.
+
+.success.return2|staleness=1
+.success.return2=<a [[aopts]]>Return to the list</a>
+
+.title|staleness=1
+.title=Community Members
+
+.update|staleness=1
+.update=Update settings
+

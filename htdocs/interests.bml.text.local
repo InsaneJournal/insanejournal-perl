@@ -1,0 +1,216 @@
+;; -*- coding: utf-8 -*-
+.add.added.head|staleness=1
+.add.added.head=Added!
+
+.add.added.text|staleness=1
+.add.added.text=The interest has been added to your list.
+
+.add.btn.text|staleness=1
+.add.btn.text=Add [[interest]]
+
+.add.confirm.head|staleness=1
+.add.confirm.head=Confirm
+
+.add.confirm.text|staleness=1
+.add.confirm.text=To add <b>[[interest]]</b> as an interest, click the button below.
+
+.add.toomany.head|staleness=1
+.add.toomany.head=Sorry...
+
+.add.toomany.text|staleness=1
+.add.toomany.text=You already have [[maxinterests]] interests defined.
+
+.addint2|staleness=1
+.addint2=If you're also interested in this and would like to be added to this list, <a [[aopts]]>click here</a>.
+
+.btn.switch|staleness=1
+.btn.switch=Switch
+
+.communities.head|staleness=1
+.communities.head=Relevant Communities
+
+.communities.text|staleness=1
+.communities.text=The following communities are interested in <b>[[interest]]</b>.
+
+.count|staleness=1
+.count=Count
+
+.enmasse.body.other|staleness=1
+.enmasse.body.other<<
+Below are the interests of [[user]]. Check the boxes next to the interests you would like
+to add to your own, and uncheck the checkboxes next to the interests you would like to remove
+from your own. When you're done, click "Save Changes".
+.
+
+.enmasse.body.other_authas|staleness=1
+.enmasse.body.other_authas<<
+Below are the interests of [[user]]. Check the boxes next to the interests you would like
+to add to those of [[target]], and uncheck the checkboxes next to the interests you would
+like to remove. When you're done, click "Save Changes".
+.
+
+.enmasse.body.you|staleness=1
+.enmasse.body.you<<
+Uncheck the checkboxes next to the interests you would like to remove.
+When you're done, click "Save Changes".
+.
+
+.enmasse.btn|staleness=1
+.enmasse.btn=Show list
+
+.enmasse.header|staleness=1
+.enmasse.header=Add/Remove interests
+
+.enmasse.intro|staleness=1
+.enmasse.intro=Modify your interests based on those of:
+
+.error.add.mustlogin|staleness=1
+.error.add.mustlogin=You have to be logged in to add an interest this way. 
+
+.error.enmasse.noaccess|staleness=1
+.error.enmasse.noaccess=You do not appear to have access to the journal [[user]].
+
+.error.findsim_do.intnotfound|staleness=1
+.error.findsim_do.intnotfound=Interest wasn't found.
+
+.error.nointerests|staleness=1
+.error.nointerests=The selected user does not exist or has not specified any interests.
+
+.findsim.searchwait|staleness=1
+.findsim.searchwait=<b>Please note:</b> Search will take several seconds.  Be patient.
+
+.findsim_do.account.notallowed|staleness=1
+.findsim_do.account.notallowed=Sorry, your account type doesn't let you use this tool.
+
+.findsim_do.magic|staleness=1
+.findsim_do.magic=Magic<br />Index
+
+.findsim_do.magic.head|staleness=1
+.findsim_do.magic.head=Magic Index?
+
+.findsim_do.magic.text|staleness=1
+.findsim_do.magic.text=Each matching user gets computed a magic index, which is a weighting of two factors:  the raw number of like interests, and some extra points for sharing uncommon interests.
+
+.findsim_do.nomatch.head|staleness=1
+.findsim_do.nomatch.head=No Matches
+
+.findsim_do.nomatch.text|staleness=1
+.findsim_do.nomatch.text=No users are similar to [[user]].
+
+.findsim_do.notdefined|staleness=1
+.findsim_do.notdefined=User [[user]] has no defined interests.
+
+.findsim_do.similar.head|staleness=1
+.findsim_do.similar.head=Similar Users
+
+.findsim_do.similar.text|staleness=1
+.findsim_do.similar.text=The following are the most related users to [[user]]
+
+.finished.about|staleness=1
+.finished.about=When you're done, press the "Save Changes" button below:
+
+.finished.header|staleness=1
+.finished.header=Done?
+
+.finished.save_button|staleness=1
+.finished.save_button=Save Changes
+
+.interest|staleness=1
+.interest=Interest
+
+.interested.btn.find|staleness=1
+.interested.btn.find=Find
+
+.interested.in|staleness=1
+.interested.in=Find people interested in:
+
+.interests.findsim|staleness=1
+.interests.findsim=Find users with interests similar to those of:
+
+.interests.head|staleness=1
+.interests.head=Interests
+
+.interests.text|staleness=1
+.interests.text=Here are some fun things you can do with interests.
+
+.interests.viewpop|staleness=1
+.interests.viewpop=View popular interests
+
+.login.enterinfo|staleness=1
+.login.enterinfo=Enter your username and password to modify your interests.
+
+.login.proceed|staleness=1
+.login.proceed=Proceed...
+
+.matches2|staleness=1
+.matches2=[[num]] [[?num|match|matches]]:
+
+.morestuff2|staleness=1
+.morestuff2=More fun stuff can be found on the <a [[aopts]]>interests page</a>.
+
+.nointerests.text2|staleness=1
+.nointerests.text2=Don't have any interests listed? Add some by going to the <a [[aopts]]>Edit Personal Information</a> page.
+
+.popular.disabled|staleness=1
+.popular.disabled=Sorry, the popular interests feature is unavailable.
+
+.popular.head|staleness=1
+.popular.head=Popular Interests
+
+.popular.text|staleness=1
+.popular.text=The following are the most popular interests.
+
+.popular.textmode|staleness=1
+.popular.textmode=<a [[aopts]]>View as table</a>.
+
+.results.added|staleness=1
+.results.added=The interests you selected were successfully added to your interests list.
+
+.results.both|staleness=1
+.results.both=The interests you selected were successfully added to your interests list, and those you deselected were removed.
+
+.results.deleted|staleness=1
+.results.deleted=The interests you deselected were successfully removed from your interests list.
+
+.results.del_and_toomany|staleness=1
+.results.del_and_toomany<<
+The interests you deselected were successfully removed from your interests list.
+However, you selected too many interests to add. You may only have [[intcount]]
+interests in total. None of the selected interests were added to your interests list.
+You may wish to go back and try again, selecting fewer interests to add.
+.
+
+.results.goback2|staleness=1
+.results.goback2=You may wish to go back to [[user]]'s <a [[aopts]]>profile</a> which you were viewing previously.
+
+.results.header|staleness=1
+.results.header=Results
+
+.results.message2|staleness=1
+.results.message2=See your updated <a [[aopts]]>profile page</a>.
+
+.results.nothing|staleness=1
+.results.nothing=You did not make any changes.
+
+.results.toomany|staleness=1
+.results.toomany<<
+You selected too many interests to add. You may only have [[intcount]] interests
+in total. None of the selected interests were added to your interests list.
+You may wish to go back and try again, selecting fewer interests to add.
+.
+
+.title|staleness=1
+.title=Interests
+
+.toomany.body|staleness=1
+.toomany.body=There are [[intcount]] people and/or communities listing this as an interest.  A list will not be shown.
+
+.toomany.head|staleness=1
+.toomany.head=Many matches
+
+.users.head|staleness=1
+.users.head=Interested Users
+
+.users.text|staleness=1
+.users.text=The following users are interested in <b>[[interest]]</b>.
+

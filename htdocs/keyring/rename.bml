@@ -1,0 +1,113 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::Proof;
+    use LJ::MasterAccount::Rename;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    # The keyring half of taking a name one of your journals already holds.
+    # The rename page on www cannot see the keyring cookie, so it sends the
+    # browser here; this page re-establishes every condition for itself --
+    # the link from www proves nothing about who clicked it -- asks the owner
+    # to prove it is them now, and sends them back carrying a proof that can
+    # be spent on exactly this pair of journals, once.
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+    my $mid  = $sess->{masterid};
+    my $home = "$LJ::MASTER_SITEROOT/keyring/index.bml";
+
+    my $journal = LJ::canonical_username($GET{journal} || $POST{journal} || '');
+    my $name    = LJ::canonical_username($GET{name}    || $POST{name}    || '');
+
+    # Only journals on THIS keyring are found here, so this page cannot be
+    # used to learn anything about journals on anybody else's.
+    my %mine = map { $_->user => $_ } @{ LJ::MasterAccount->linked_users($mid) || [] };
+    my $u   = $mine{$journal};
+    my $tou = $mine{$name};
+    unless ($u && $tou && $u->userid != $tou->userid) {
+        $body .= "<?h1 $ML{'.head'} h1?><?p " . BML::ml('.error.notboth',
+            { aopts => "href='$home'" }) . " p?>";
+        return;
+    }
+
+    # Settled on this keyring, both of them. Checked by the same function the
+    # rename page uses, so the two cannot disagree about what qualifies.
+    my $route = LJ::MasterAccount::Rename->route($u, $name);
+    unless ($route->{masterid} && $route->{masterid} == $mid) {
+        $body .= "<?h1 $ML{'.head'} h1?>";
+        $body .= "<?p " . BML::ml('.error.notsettled',
+            { journal => $u->ljuser_display, name => $tou->ljuser_display }) . " p?>";
+        $body .= "<?p " . BML::ml('.back', { aopts => "href='$home'" }) . " p?>";
+        return;
+    }
+
+    my @errors;
+    my $step_up_ok = sub {
+        return LJ::MasterAccount->stepup_verify($mid,
+            code => LJ::trim($POST{stepup_code}), password => $POST{kpw},
+            sessid => $sess->{sessid});
+    };
+    my $stepup_sent = LJ::did_post()
+        ? LJ::MasterAccount->stepup_send_requested($mid, \%POST) : 0;
+    my $target = join(',', sort { $a <=> $b } $u->userid, $tou->userid);
+
+    if (LJ::did_post() && !$stepup_sent) {
+        push @errors, $ML{'.error.stale'}
+            unless LJ::MasterAccount->check_form_auth(
+                session => $sess, token => $POST{master_auth},
+                uri => '/keyring/rename.bml', target => $target);
+        push @errors, $ML{'.error.stepupfail'} if !@errors && !$step_up_ok->();
+        unless (@errors) {
+            # Back to the rename form with the two names already filled in.
+            # Only names ride along: the rename token is the user's paid
+            # credential and never goes into a URL or into the proof's row.
+            my $dest = "$LJ::SITEROOT/rename/use.bml?authas=" . LJ::eurl($u->user) .
+                       "&newuser=" . LJ::eurl($name);
+            my ($handle, $why) = LJ::MasterAccount::Proof->mint(
+                session => $sess,
+                action  => $LJ::MasterAccount::Rename::ACTION,
+                targets => [ $u->userid, $tou->userid ],
+                dest    => $dest,
+                stepup  => 1,
+            );
+            if ($handle) {
+                return BML::redirect("$LJ::SITEROOT/__masterproof?p=" . LJ::eurl($handle) .
+                                     "&dest=" . LJ::eurl($dest));
+            }
+            push @errors, $ML{'.error.generic'};
+        }
+    }
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+    $body .= "<?p " . BML::ml('.intro',
+        { journal => $u->ljuser_display, name => $tou->ljuser_display }) . " p?>";
+    $body .= "<ul>";
+    $body .= "<li>" . BML::ml('.effect.move', { name => $tou->ljuser_display }) . "</li>";
+    $body .= "<li>" . BML::ml('.effect.take', { journal => $u->ljuser_display,
+                                               name => LJ::ehtml($name) }) . "</li>";
+    $body .= "<li>" . BML::ml('.effect.token', { journal => $u->ljuser_display }) . "</li>";
+    $body .= "</ul>";
+
+    $body .= "<form method='post' action='rename.bml'>";
+    $body .= LJ::html_hidden(
+        master_auth => LJ::MasterAccount->form_auth(
+            session => $sess, uri => '/keyring/rename.bml', target => $target),
+        journal => $u->user, name => $name);
+    $body .= LJ::MasterAccount->stepup_field_html($mid, \%ML, $stepup_sent);
+    $body .= "<input type='submit' value='$ML{'.btn'}' /> ";
+    $body .= "<a href='$home'>$ML{'.cancel'}</a>";
+    $body .= "</form>";
+    return;
+}
+_code?>
+<?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

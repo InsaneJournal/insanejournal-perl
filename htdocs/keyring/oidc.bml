@@ -1,0 +1,273 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::OIDC;
+    use LJ::MasterAccount::Switch;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    my $home  = "$LJ::MASTER_SITEROOT/keyring/security.bml";
+    my $login = "$LJ::MASTER_SITEROOT/keyring/login.bml";
+
+    return BML::redirect($login) unless LJ::MasterAccount->enabled;
+
+    my $err = sub {
+        my $which = shift;
+        $body .= "<?h1 $ML{'.error.head'} h1?>";
+        $body .= "<?p " . ($ML{".error.$which"} || $ML{'.error.generic'}) . " p?>";
+        $body .= "<?p " . BML::ml('.error.back', { aopts => "href='$login'" }) . " p?>";
+        return;
+    };
+
+    my $r = eval { Apache2::RequestUtil->request };
+    my $cookie_hdr = $r ? $r->headers_in->{'Cookie'} : undef;
+
+    my $provider = $GET{provider} || $POST{provider} || '';
+    my $code     = $POST{code}  || $GET{code};
+    my $state    = $POST{state} || $GET{state};
+
+    # --- unlink: remove a linked provider from this keyring ------------------
+    # Behind the same step-up as the other security changes, and behind a
+    # confirmation, because removing a sign-in method is not undoable from
+    # here -- relinking means running the provider flow again.
+    if (($GET{mode} || $POST{mode} || '') eq 'unlink' && length $provider) {
+        my ($usess) = LJ::MasterAccount::Session->current();
+        return BML::redirect($login) unless $usess;
+        my $mid = $usess->{masterid};
+
+        my $step_up_ok = sub {
+            return LJ::MasterAccount->stepup_verify($mid,
+                code => LJ::trim($POST{stepup_code}), password => $POST{kpw},
+                sessid => $usess->{sessid});
+        };
+        my $stepup_sent = LJ::did_post()
+            ? LJ::MasterAccount->stepup_send_requested($mid, \%POST) : 0;
+
+        # One renderer for every way a keyring can prove itself; see
+        # LJ::MasterAccount->stepup_field_html.
+        my $step_up_field = sub {
+            return LJ::MasterAccount->stepup_field_html($mid, \%ML, $stepup_sent);
+        };
+
+        my $label = $ML{".provider.$provider"} || ucfirst($provider);
+        my @errors;
+
+        if (LJ::did_post() && !$stepup_sent) {
+            push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+            push @errors, $ML{'.error.stepupfail'}
+                if !@errors && !$step_up_ok->();
+            if (!@errors) {
+                my ($ok, $why) = LJ::MasterAccount::OIDC->unlink_identity(
+                    masterid => $mid, provider => $provider);
+                if ($ok) {
+                    $body .= "<?h1 $ML{'.unlink.done.head'} h1?>";
+                    $body .= "<?p " . BML::ml('.unlink.done.text',
+                        { provider => LJ::ehtml($label), aopts => "href='$home'" }) . " p?>";
+                    return;
+                }
+                push @errors, ($ML{".error.$why"} || $ML{'.error.generic'});
+            }
+        }
+
+        $body .= "<?h1 $ML{'.unlink.head'} h1?>";
+        $body .= "<?p " . join("<br />", map { "<b>" . $_ . "</b>" } @errors) . " p?>"
+            if @errors;
+        $body .= "<?p " . BML::ml('.unlink.intro', { provider => LJ::ehtml($label) }) . " p?>";
+        $body .= "<?p $ML{'.unlink.implication'} p?>";
+        $body .= "<form method='post' action='oidc.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(mode => 'unlink', provider => $provider);
+        $body .= $step_up_field->();
+        $body .= "<input type='submit' value='" .
+                 BML::ml('.unlink.btn', { provider => LJ::ehtml($label) }) . "' /> ";
+        $body .= "<a href='$home'>$ML{'.unlink.cancel'}</a>";
+        $body .= "</form>";
+        return;
+    }
+
+    # --- link: add a provider to this keyring --------------------------------
+    # A step-up before the round trip, as for unlinking; the callback spends it
+    # (see LJ::MasterAccount->mark_credential_add for why adding needs one).
+    if (($GET{mode} || $POST{mode} || '') eq 'link' && length $provider) {
+        my ($lsess) = LJ::MasterAccount::Session->current();
+        return BML::redirect($login) unless $lsess;
+        my $mid = $lsess->{masterid};
+        return $err->('noprovider')
+            unless grep { $_ eq $provider } LJ::MasterAccount::OIDC->providers;
+
+        my $stepup_sent = LJ::did_post()
+            ? LJ::MasterAccount->stepup_send_requested($mid, \%POST) : 0;
+        my $label = $ML{".provider.$provider"} || ucfirst($provider);
+        my @errors;
+
+        if (LJ::did_post() && !$stepup_sent) {
+            push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+            push @errors, $ML{'.error.stepupfail'}
+                if !@errors && !LJ::MasterAccount->stepup_verify($mid,
+                    code => LJ::trim($POST{stepup_code}), password => $POST{kpw},
+                    sessid => $lsess->{sessid});
+            if (!@errors) {
+                LJ::MasterAccount->mark_credential_add($mid, $lsess->{sessid});
+                return BML::redirect("$LJ::MASTER_SITEROOT/keyring/oidc.bml?provider=" .
+                                     LJ::eurl($provider) . "&ret=" . LJ::eurl($home));
+            }
+        }
+
+        $body .= "<?h1 $ML{'.link.head'} h1?>";
+        $body .= "<?p " . join("<br />", map { "<b>" . $_ . "</b>" } @errors) . " p?>"
+            if @errors;
+        $body .= "<?p " . BML::ml('.link.intro', { provider => LJ::ehtml($label) }) . " p?>";
+        $body .= "<form method='post' action='oidc.bml'>";
+        $body .= LJ::form_auth();
+        $body .= LJ::html_hidden(mode => 'link', provider => $provider);
+        $body .= LJ::MasterAccount->stepup_field_html($mid, \%ML, $stepup_sent);
+        $body .= "<input type='submit' value='" .
+                 BML::ml('.link.btn', { provider => LJ::ehtml($label) }) . "' /> ";
+        $body .= "<a href='$home'>$ML{'.unlink.cancel'}</a>";
+        $body .= "</form>";
+        return;
+    }
+
+    # --- start: no code/state yet, just a provider to begin with -------------
+    if (!$code && !$state && length $provider) {
+        # Whoever is signed in now is recorded on the flow, because the
+        # callback may not be able to see them: Apple returns the browser by
+        # cross-site POST and a SameSite=Lax cookie does not ride along.
+        my ($startsess) = LJ::MasterAccount::Session->current();
+        # reauth=1 comes from a confirm-it's-you prompt: the provider is asked
+        # for a fresh login, and the callback checks it got one.
+        my ($url, $why) = LJ::MasterAccount::OIDC->begin_flow(
+            provider => $provider, returnurl => $GET{ret}, session => $startsess,
+            reauth => ($GET{reauth} ? 1 : 0));
+        return BML::redirect($url) if $url;
+        return $err->($why || 'generic');
+    }
+
+    # --- callback: a provider is returning the browser to us -----------------
+    return $err->('badstate') unless $state;
+
+    my ($bindval, $berrr) =
+        LJ::MasterAccount::OIDC->bindval_from_header($cookie_hdr);
+    LJ::MasterAccount::OIDC->clear_cookie();   # one-shot, spend it either way
+    return $err->('badbind') if $berrr;        # duplicate binding cookie
+
+    my $res = LJ::MasterAccount::OIDC->handle_callback(
+        state => $state, code => $code, bindval => $bindval);
+    return $err->($res->{error} || 'generic') unless $res->{ok};
+
+    my $dest = LJ::MasterAccount::Switch->validate_return($res->{returnurl});
+    my ($sess) = LJ::MasterAccount::Session->current();
+
+    # No cookie, but the flow remembers who started it. That is not taken on
+    # trust: handle_callback has already matched the single-use binding cookie
+    # against this flow, so the browser here is the browser that began it --
+    # the same thing the session cookie would have told us, by the one route a
+    # cross-site POST leaves open. Without this, linking a provider and
+    # re-authenticating with one both become "sign in" for Apple alone.
+    $sess ||= LJ::MasterAccount::Session->from_flow($res->{masterid}, $res->{sessid});
+    my $existing = LJ::MasterAccount::OIDC->identity_lookup(
+        $res->{provider}, $res->{subject});
+
+    # Signed in already: this is "link this provider to my keyring". Attach it
+    # to the current keyring, or refuse if the identity is spoken for elsewhere.
+    if ($sess) {
+        if ($existing && $existing != $sess->{masterid}) {
+            return $err->('linkedother');
+        }
+
+        # A provider that ALREADY belongs to this keyring has just proven
+        # possession again, which is what stands in for a password on a keyring
+        # that has none (see stepup_method). Linking a NEW provider deliberately
+        # does not count: someone sitting at a walked-away session could
+        # otherwise attach their own account and use it to authorise the very
+        # actions the step-up exists to gate.
+        if ($existing && $existing == $sess->{masterid}) {
+            # Standing in for the password needs a login the person performed
+            # just now; say so plainly rather than sending them back to a form
+            # that will refuse.
+            # Logged either way, with whether it was fresh and whether the
+            # provider said when the person last logged in: that is how to tell
+            # whether a provider honours the fresh-login request at all.
+            my $stale = $res->{reauth} && !$res->{fresh}
+                && LJ::MasterAccount->stepup_method($sess->{masterid}) eq 'password';
+            LJ::MasterAccount::Login->log_event(
+                masterid => $sess->{masterid}, action => ($stale ? 'oidc_reauth_stale' : 'oidc_reauth'),
+                actorid => $sess->{masterid}, actortype => 'S',
+                detail => "$res->{provider} reauth=" . ($res->{reauth} ? 1 : 0) .
+                          " fresh=" . ($res->{fresh} ? 1 : 0) .
+                          " auth_time=" . (defined $res->{auth_time} ? 'yes' : 'no'));
+            return $err->('notfresh') if $stale;
+            LJ::MasterAccount->mark_provider_auth($sess->{masterid}, $sess->{sessid},
+                                                  fresh => $res->{fresh});
+        } else {
+            return $err->('stepup')
+                unless LJ::MasterAccount->consume_credential_add(
+                    $sess->{masterid}, $sess->{sessid});
+            LJ::MasterAccount::OIDC->link_identity(
+                masterid => $sess->{masterid}, provider => $res->{provider},
+                subject => $res->{subject}, email => $res->{email});
+            LJ::MasterAccount::Login->log_event(
+                masterid => $sess->{masterid}, action => 'oidc_link',
+                actorid => $sess->{masterid}, actortype => 'S',
+                detail => $res->{provider});
+        }
+
+        # Back where the user was, rather than always the 2FA page: this is
+        # also the return path for a step-up, which starts from wherever the
+        # action lives.
+        return BML::redirect($dest);
+    }
+
+    # Not signed in, identity known: sign in as that keyring -- through the same
+    # 2FA gate a password login uses, so a linked provider cannot skip it.
+    #
+    # Remembered, as though "Remember me" were ticked: there is no form on the
+    # way to tick it, and a session that lasts only as long as the browser's
+    # dies within the hour on a phone, whose browser ends sessions whenever it
+    # is put in the background. The provider itself keeps the person signed in
+    # on that device, and signing out of the keyring still ends it.
+    if ($existing) {
+        my $login_res = LJ::MasterAccount::Login->establish_oidc(
+            $existing, provider => $res->{provider}, remember => 1,
+            ip => ($r ? LJ::get_remote_ip() : undef));
+        if ($login_res->{ok}) {
+            LJ::MasterAccount::Session->set_cookie($login_res->{session});
+            return BML::redirect($dest);
+        }
+        if ($login_res->{need_2fa}) {
+            return BML::redirect("$login?stage=2fa&pending=" .
+                                 LJ::eurl($login_res->{pending}));
+        }
+        return $err->($login_res->{error} || 'generic');
+    }
+
+    # Not signed in, identity unknown: stash the verified fact and let the user
+    # decide. Linking or creating both prove control of a keyring first, so the
+    # stash grants nothing on its own.
+    LJ::MasterAccount::OIDC->stash_verified(
+        provider => $res->{provider}, subject => $res->{subject},
+        email => $res->{email}, email_verified => $res->{email_verified});
+
+    $body .= "<?h1 $ML{'.new.head'} h1?>";
+    $body .= "<?p " . BML::ml('.new.intro', { provider => LJ::ehtml($res->{provider}) }) . " p?>";
+    $body .= "<ul>";
+    $body .= "<li>" . BML::ml('.new.signin',
+                 { aopts => "href='$login'" }) . "</li>";
+    $body .= "<li>" . BML::ml('.new.create',
+                 { aopts => "href='$LJ::MASTER_SITEROOT/keyring/create.bml'" }) . "</li>";
+    $body .= "</ul>";
+    return;
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

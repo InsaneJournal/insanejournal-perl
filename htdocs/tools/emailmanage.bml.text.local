@@ -1,0 +1,58 @@
+;; -*- coding: utf-8 -*-
+.address.current.title|staleness=1
+.address.current.title=Current Address
+
+.address.old.none|staleness=1
+.address.old.none=None
+
+.address.old.text|staleness=1
+.address.old.text<<
+The following is a list of email addresses that were used with your account,
+and the time they were deactivated as the primary email address. Check the ones
+you wish to delete.
+.
+
+.address.old.title|staleness=1
+.address.old.title=Previous Addresses
+
+.address.old.locked|staleness=1
+.address.old.locked=Addresses that can't be ticked yet can be removed from [[date]], [[days]] days after your email address last changed.
+
+.delete_selected|staleness=1
+.delete_selected=Delete Selected
+
+.desc.notfirst2|staleness=1
+.desc.notfirst2<<
+To protect against someone who has taken over your account, an old address can
+only be removed once your current address has been in place for [[days]] days.
+Until then, your old addresses can still be used to get your journal back.
+The first address your account ever had can't be removed.
+.
+
+.desc.text|staleness=1
+.desc.text<<
+This page lets you remove past email addresses that were used with your account.
+By removing them, they'll no longer be able to have your password mailed to them.
+This is useful if somebody discovered your password and hijacked your journal. Simply
+have the new password mailed to your old address, change it back, and remove the
+attacker's email address.
+.
+
+.desc.title|staleness=1
+.desc.title=Description
+
+.log.deleted|staleness=1
+.log.deleted=Deleted: [[email]] @ [[time]]
+
+.log.deleted.title|staleness=1
+.log.deleted.title=Changes Saved
+
+.notvalidated.text2|staleness=1
+.notvalidated.text2=To use this tool, your current email address, [[email]] , must be validated. If you've lost the confirmation email to do this, you can <a [[aopts]]>have it re-sent</a>. After you validate your email, come back here.
+
+.notvalidated.title|staleness=1
+.notvalidated.title=Email not validated
+
+.title|staleness=1
+.title=Email Management
+

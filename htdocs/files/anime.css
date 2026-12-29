@@ -1,0 +1,100 @@
+a,a:visited {
+      color: #FFFFFF
+}
+
+a:active {
+        color: #FF0000
+}
+  
+body {
+        font-size: 14px
+}
+ 
+td {
+    background-color: #B9B9B9
+}
+
+td.head {
+        background-color: #04390B
+}
+   
+table.nav {
+        border-style: outset;
+        border-color: #666666;
+        width:100%;
+        border-width: 2px;
+        white-space: nowrap;
+        cellpadding: 2px;
+        cellspacing: 0;
+        text-align: left;
+        font-size: 12px
+}
+
+table.navhover {
+        border-style: inset;
+        border-color: #666666;
+        width:100%;
+        border-width: 2px;
+        cellpadding: 2px;
+        cellspacing: 0
+}
+
+table.nav:hover {
+        border-style: inset;
+        border-color: #666666;
+        width:100%;
+        border-width: 2px;
+        cellpadding: 2px;
+        cellspacing: 0
+}
+               
+b.nav2 {
+        color: #878787;
+        font-weight:bold
+}
+
+a.nav {
+        color: #333333;
+        text-decoration:none
+}
+a.nav:hover {
+        color: #000000;
+        text-decoration:underline;
+}
+
+a.nav2 {
+        color: #878787;
+        text-decoration:none
+}
+
+a.nav2:visited {
+        color: #878787;
+        text-decoration:none
+}
+
+a.nav2:hover {
+        color: #878787;
+        text-decoration:underline;
+        font-stretch:wider;
+        font-weight:bold
+}
+
+td.links: {
+ 	width: 115px;
+        
+
+/* UserpicSelect modal palette — see stc/ups.css. */
+:root {
+    --ups-accent:        #04390B;
+    --ups-accent-dark:   #021e06;
+    --ups-accent-fg:     #fff;
+    --ups-bg-toolbar:    #B9B9B9;
+    --ups-bg-pagination: #c8c8c8;
+    --ups-bg-status:     #d8d8d8;
+    --ups-bg-grid:       #e0e0e0;
+    --ups-bg-cell:       #d8d8d8;
+    --ups-bg-cell-hover: #c8c8c8;
+    --ups-border:        #888;
+    --ups-text:          #000;
+    --ups-text-muted:    #04390B;
+}

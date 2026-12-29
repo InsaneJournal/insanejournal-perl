@@ -1,0 +1,11 @@
+/* Just Tweak -- extra sheet to add logo and remove Tweak Says */
+
+
+#IJ-sitepage-tweak #tweak-pic { display: block;
+	float: left; 
+	height: 100px;
+	width: 101px;
+	background: url(https://www.insanejournal.com/img/tweakcopy.gif) no-repeat; }
+#IJ-sitepage-tweak #tweak-pic img { display: block; } /* to take out the transparent image */
+
+#IJ-sitepage-tweak #tweak-says {display: none; } 

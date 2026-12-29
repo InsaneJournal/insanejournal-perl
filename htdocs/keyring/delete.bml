@@ -1,0 +1,95 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::OIDC;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    my $sess = LJ::MasterAccount::Login->require_session(\$body, \%ML) or return;
+    my $mid  = $sess->{masterid};
+    my $home = "$LJ::MASTER_SITEROOT/keyring/index.bml";
+
+    # Destructive and not reversible, so it is gated like every other
+    # destructive keyring action: prove it is you, in this act.
+    my $step_up_ok = sub {
+        return LJ::MasterAccount->stepup_verify($mid,
+            code => LJ::trim($POST{stepup_code}), password => $POST{kpw},
+            sessid => $sess->{sessid});
+    };
+    my $stepup_sent = LJ::did_post()
+        ? LJ::MasterAccount->stepup_send_requested($mid, \%POST) : 0;
+
+    # One renderer for every way a keyring can prove itself; see
+    # LJ::MasterAccount->stepup_field_html.
+    my $step_up_field = sub {
+        return LJ::MasterAccount->stepup_field_html($mid, \%ML, $stepup_sent);
+    };
+
+    my @errors;
+
+    if (LJ::did_post() && !$stepup_sent) {
+        push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+        push @errors, $ML{'.error.confirm'} unless $POST{understand};
+        push @errors, $ML{'.error.stepupfail'} if !@errors && !$step_up_ok->();
+
+        unless (@errors) {
+            my ($ok, $res) = LJ::MasterAccount->delete_account($mid);
+            if ($ok) {
+                # The session is gone with everything else, so there is nothing
+                # to return to and no point offering a link into the keyring.
+                $body .= "<?h1 $ML{'.done.head'} h1?>";
+                $body .= "<?p " . BML::ml('.done.text',
+                             { count => ($res->{released} || 0) }) . " p?>";
+                $body .= "<?p $ML{'.done.journals'} p?>";
+                $body .= "<?p " . BML::ml('.done.recovery',
+                             { hours => int(($LJ::MASTER_UNLINK_HOLD || 0) / 3600) }) . " p?>";
+                return;
+            }
+            push @errors, ($ML{".error.$res"} || $ML{'.error.generic'});
+        }
+    }
+
+    my $links = LJ::MasterAccount->links($mid) || [];
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+
+    # Everything below is something the user would otherwise find out
+    # afterwards, and two of them look like faults if unexplained.
+    $body .= "<?p $ML{'.intro'} p?>";
+    $body .= "<ul>";
+    $body .= "<li>" . BML::ml('.effect.journals', { count => scalar @$links }) . "</li>";
+    $body .= "<li>$ML{'.effect.signin'}</li>";
+    $body .= "<li>" . BML::ml('.effect.recovery',
+                 { hours => int(($LJ::MASTER_UNLINK_HOLD || 0) / 3600) }) . "</li>";
+    $body .= "<li>$ML{'.effect.email'}</li>";
+    $body .= "<li>$ML{'.effect.final'}</li>";
+    $body .= "</ul>";
+
+    $body .= "<form method='post' action='delete.bml'>";
+    $body .= LJ::form_auth();
+    $body .= "<p>" . LJ::html_check({ name => 'understand', id => 'understand',
+                                      value => 1, selected => 0 });
+    $body .= " <label for='understand'>$ML{'.confirm.label'}</label></p>";
+    $body .= $step_up_field->();
+    $body .= "<input type='submit' value='$ML{'.btn.delete'}' /> ";
+    $body .= "<a href='$home'>$ML{'.cancel'}</a>";
+    $body .= "</form>";
+
+    return;
+}
+_code?>
+<?page
+head<=
+<=head
+body<=
+<?_code return $body; _code?>
+<=body
+title=><?_code return $title; _code?>
+page?>

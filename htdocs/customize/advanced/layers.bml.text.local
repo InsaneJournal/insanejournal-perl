@@ -1,0 +1,142 @@
+;; -*- coding: utf-8 -*-
+.back2|staleness=1
+.back2=Advanced Customization
+
+.back2layers|staleness=1
+.back2layers=Your Layers
+
+.btn.delete|staleness=1
+.btn.delete=Delete
+
+.btn.delete2|staleness=1
+.btn.delete2=Delete...
+
+.btn.edit|staleness=1
+.btn.edit=Edit...
+
+.btn.layoutspecific.create|staleness=1
+.btn.layoutspecific.create=Create
+
+.btn.toplevel.create|staleness=1
+.btn.toplevel.create=Create
+
+.createlayer.header|staleness=1
+.createlayer.header=Create Layer
+
+.createlayer.layoutspecific|staleness=1
+.createlayer.layoutspecific=Create layout-specific layer
+
+.createlayer.layoutspecific.label.layout|staleness=1
+.createlayer.layoutspecific.label.layout=Layout:
+
+.createlayer.layoutspecific.label.type|staleness=1
+.createlayer.layoutspecific.label.type=Type:
+
+.createlayer.layoutspecific.select.language|staleness=1
+.createlayer.layoutspecific.select.language=Language
+
+.createlayer.layoutspecific.select.theme|staleness=1
+.createlayer.layoutspecific.select.theme=Theme
+
+.createlayer.layoutspecific.select.user|staleness=1
+.createlayer.layoutspecific.select.user=User
+
+.createlayer.layoutspecific.select.userlayer|staleness=1
+.createlayer.layoutspecific.select.userlayer=[[name]] (#[[id]])
+
+.createlayer.toplevel|staleness=1
+.createlayer.toplevel=Create top-level layer
+
+.createlayer.toplevel.label.coreversion|staleness=1
+.createlayer.toplevel.label.coreversion=Core Version:
+
+.createlayer.toplevel.label.type|staleness=1
+.createlayer.toplevel.label.type=Type:
+
+.createlayer.toplevel.select.language|staleness=1
+.createlayer.toplevel.select.language=Language
+
+.createlayer.toplevel.select.layout|staleness=1
+.createlayer.toplevel.select.layout=Layout
+
+.delete.layerid|staleness=1
+.delete.layerid=#[[id]]
+
+.delete.layername|staleness=1
+.delete.layername='[[name]]'
+
+.delete.text|staleness=1
+.delete.text=Are you sure you want to delete [[type]] layer [[name]]?
+
+.delete.title|staleness=1
+.delete.title=Deleting layer [[name]]
+
+.error.badparentid|staleness=1
+.error.badparentid=No/bogus parent layer ID given (for layouts and core languages, use core parent ID; for themes and layout languages, use layout ID).
+
+.error.cantbeauthenticated|staleness=1
+.error.cantbeauthenticated=You could not be authenticated as the specified user.
+
+.error.cantcreatelayer|staleness=1
+.error.cantcreatelayer=Error creating layer.
+
+.error.cantsetuplayer|staleness=1
+.error.cantsetuplayer=Error setting up &amp; compiling layer: [[errormsg]]
+
+.error.cantuseonsystem|staleness=1
+.error.cantuseonsystem=This privilege cannot be used on the system account.
+
+.error.invalidlayertype|staleness=1
+.error.invalidlayertype=Invalid layer type.
+
+.error.layerdoesntexist|staleness=1
+.error.layerdoesntexist=The specified layer does not exist.
+
+.error.maxlayers|staleness=1
+.error.maxlayers=You have reached your maximum number of allowed layers.
+
+.error.nolayertypeselected|staleness=1
+.error.nolayertypeselected=No layer type selected.
+
+.error.notloggedin|staleness=1
+.error.notloggedin=You must be logged in to view your layers.
+
+.error.notyourlayer|staleness=1
+.error.notyourlayer=You do not own the specified layer.
+
+.error.usercantuseadvanced|staleness=1
+.error.usercantuseadvanced=The selected user's account type does not allow advanced customization.
+
+.error.youcantuseadvanced|staleness=1
+.error.youcantuseadvanced=Your account type does not allow advanced customization.
+
+.nav.yourstyles|staleness=1
+.nav.yourstyles=Your Styles
+
+.title|staleness=1
+.title=Your Layers
+
+.yourlayers.childof|staleness=1
+.yourlayers.childof=Child of <a [[aopts]]>layer [[layerid]]</a>: [[name]]
+
+.yourlayers.header|staleness=1
+.yourlayers.header=Your Layers
+
+.yourlayers.noname|staleness=1
+.yourlayers.noname=(none)
+
+.yourlayers.none|staleness=1
+.yourlayers.none=None
+
+.yourlayers.table.actions|staleness=1
+.yourlayers.table.actions=Actions
+
+.yourlayers.table.layerid|staleness=1
+.yourlayers.table.layerid=LayerID
+
+.yourlayers.table.name|staleness=1
+.yourlayers.table.name=Name
+
+.yourlayers.table.type|staleness=1
+.yourlayers.table.type=Type
+

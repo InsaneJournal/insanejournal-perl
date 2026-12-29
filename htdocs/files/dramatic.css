@@ -1,0 +1,837 @@
+/* Dramatic, by Emily Ravenwood; IE by C. Lynch
+orange: #DA7125; red: #D31609; gold: #FFD97C; lt gold: #FCE29C; lt yellow #ffffd6; almost white: #ffffe0; title orange: #FFA74F; */
+
+/* WHOLE PAGE */
+body { margin: 0;
+	padding: 0; }
+	
+#IJ-sitepage hr { width: 80%;
+	margin: 1em 10%;} /*to override any tag-level widths */
+	.ie5 #IJ-sitepage hr,
+	.ie6 #IJ-sitepage hr { width: 100%;
+	margin: 0;}
+	
+#IJ-sitepage li { font-weight: normal; } /* to override the bold specification in the Site Map */
+	
+h1 { } 
+h2 { margin: 0; 
+	padding: .5em;
+	font-size: x-large; }
+h3{ margin: 0; 
+	padding: .5em;
+	font-size: large; }
+
+a { color: #DA7125; }
+
+a:visited { color: #D31609; }
+
+a:hover { color: #000; }
+
+.formitemFlag {
+  	color: #FF0000;
+    font-weight:bold
+  }
+
+.noads {
+     font-weight: bold
+  }
+
+#IJ-sitepage { color: #000;
+	background: #fff; 
+	margin: 0;
+	padding: 0;
+	width: 100%; } /* outermost container */
+
+	.sidebar {} /* class applied to same div for sidebar formatting */
+	.dropdown {}/* class applied to same div for dropdown formatting */
+	
+#IJ-sitepage-inner {}
+
+
+/* HEADER */
+#IJ-sitepage-header1 {  }
+
+#IJ-sitepage-header2 {  }
+
+#IJ-sitepage-header3 {  }
+
+#IJ-sitepage-header4 {  }
+
+#header-content { }  /* contains tweak, userpic, login and frequently used links */
+
+#header-content H1 {} /* h1 goes around the image or text of the journal name; IE requires this and code geekery approves */
+
+#header-nonmenu { height: 111px; } /* contains tweak, userpic and login; useful for defining height since everything inside is floated */
+
+#IJ-sitepage-userpic { height: 111px;
+	text-align: center; }
+	
+	#IJ-sitepage-userpic img {  }
+	
+	.sidebar #IJ-sitepage-userpic {width: 10em;
+		background: #DA7125;
+		border-right: 1px solid #333;
+		float: left; }
+	
+	.dropdown #IJ-sitepage-userpic { width: 120px;
+		float: right; }
+
+#IJ-sitepage-tweak { width: 45%;
+	margin-top: 5px;} /* the image, title and Tweak Says */
+	
+	.sidebar #IJ-sitepage-tweak {float: right; }
+	
+	.dropdown #IJ-sitepage-tweak { float: left; } 
+
+#IJ-sitepage-tweak-inner {}
+
+	.sidebar #IJ-sitepage-tweak-inner { float: right;
+		margin-right: 5px; } /* to align things correctly in the right corner */
+		
+#tweak-pic { float: left;
+	height: 100px;
+	width: 101px;
+	background: url(https://www.insanejournal.com/img/tweakcopy.gif) no-repeat; }
+
+#journal-title { width: 250px; 
+	height: 60px;
+	background: url(https://www.insanejournal.com/img/title.gif) top left no-repeat;
+	margin-left: 102px; } 
+	
+	#journal-title h1 { text-indent: -999em;
+		margin: 0;
+		padding: 0; } /* makes text available to page readers while keeping it out of the way of the image version; for text-only schemes, take out the indent */
+
+#tweak-says {margin-left: 102px;
+	font-size: small; } 
+	
+	#tweak-says a, #tweak-says a:visited { color: #000;
+		font-weight: bold;
+		text-decoration: none; }
+	
+	#tweak-says p {margin: 0;
+		padding: 0; }
+
+#IJ-sitepage-login { font-size: small;
+	width: 30%; } 
+
+	.sidebar #IJ-sitepage-login { float: left; 
+		text-align: left; }
+	
+	.dropdown #IJ-sitepage-login { float: right;
+		text-align: right; } 
+	
+	#IJ-sitepage-login form { padding-top: 6px;
+		margin: 1px 10px; }
+		
+#IE-clear { clear: both;
+	height: 0; } /* extra clearing div to make page flow work in IE */
+
+#IJ-sitepage-freqlinks { background: #FFD97C;
+	margin: 0;
+	font-size: small;
+	position: relative;
+	border-top: 1px solid #333;
+	border-bottom: 1px solid #333;} /* frequently used links like Post, Friends, My IJ, etc. */
+
+	#IJ-sitepage-freqlinks a { color: #000;
+		padding: 0.25em .5em;
+		height: 1em;
+		text-decoration: none; }
+	
+	#IJ-sitepage-freqlinks a:hover { background: #000; 
+		color: #fff; }
+		
+	.sidebar #IJ-sitepage-freqlinks { padding: 0.25em 10px; }
+	
+	.dropdown #IJ-sitepage-freqlinks { padding: 0.25em 10px;}
+
+#freqlinks { list-style: none;
+	 margin: 0;
+	 padding: 0;} /* this is applied to the actual ul */
+
+	#freqlinks li { display: inline;
+		margin-left: 0;
+		padding-left: 0; }
+	
+#top-search { padding: 0; 
+	margin: 0; 
+	position: absolute; 
+	top: 0; 
+	right: 0;  } /* the search form in the frequently used links bar */
+	
+	#top-search form { margin: 0;
+		padding: 0; }
+		
+	/* section to vertically center search boxes; looks fine in PC Firefox and Safari as is; Mac Gecko and IE need 3px;  */
+	.mac.gecko #top-search #searchlj, 
+	.mac.gecko #top-search #searchby, 
+	.mac.gecko #top-search select, 
+	.mac.gecko #top-search #searchsub { margin-bottom: 3px;}
+	
+	.win.ie #top-search #searchlj, 
+	.win.ie #top-search #searchby, 
+	.win.ie #top-search select, 
+	.win.ie #top-search #searchsub { margin-bottom: 3px;}
+	
+
+/* BODY CONTAINERS */
+	#IJ-sitepage-body { position: relative;
+		width: 100%;} /* contains menu, content and footer; useful for styling sidebar versions */
+	
+	.sidebar #IJ-sitepage-body { background: #DA7125;
+		padding-bottom: 1px; /*to fix gap-at-bottom bug*/ } 
+	
+#IJ-sitepage-body-inner { }
+	
+#IJ-sitepage-columns { } /* contains both general menu and page content--ditto above */
+
+#IJ-sitepage-columns-inner {  }
+
+
+/* SITE MENU */
+#IJ-sitepage-nav {  } /* the menu; things applying to both sidebar and dropdown are defined here */
+
+#IJ-sitepage-nav-inner {}
+
+#nav {} /* id of the menu ul */
+
+.nav-header {} /* class of li that has items nested under it */
+
+.notlink {} /* span inside top level li that are not links */
+
+/* the version of IJ-sitepage-nav set up for sidebar*/
+	.sidebar #IJ-sitepage-nav { /*float: left;  Cannot be used because of stray clearing elements in the content */
+	width: 10em;
+	color: #222;
+	position: absolute;
+	top: 10px;
+	left: 0;
+	background: #DA7125; } /* cannot use font-size:small, that makes the margins uneven in some browsers*/
+	
+	.sidebar #IJ-sitepage-nav a { color: #ffffe0; 
+		text-decoration: none;
+		display: block; 
+		font-size: small;
+		padding: 0 2px 0 1em;}	
+	
+	.sidebar #IJ-sitepage-nav ul { list-style: none;
+		padding-left: 0;
+		margin-left: 0; }
+	
+	.sidebar #IJ-sitepage-nav li { width: 10em; }
+		
+	.sidebar #IJ-sitepage-nav ul li { padding: 2px 0;} /* to give a little vertical space */
+	
+	.sidebar #IJ-sitepage-nav ul ul li:hover,
+	.sidebar #IJ-sitepage-nav ul ul li.sfhover { background: #ffffe0; }
+	.sidebar #IJ-sitepage-nav ul ul li:hover a,
+	.sidebar #IJ-sitepage-nav ul ul li.sfhover a {color: #000; }	
+			
+	.sidebar #IJ-sitepage-nav .notlink { font-weight: bold;
+		padding-left: 5px;}
+		
+	.sidebar #IJ-sitepage-nav ul li.special { padding-left: 5px; }
+	
+/* the version of IJ-sitepage-nav set up for drop-down */
+	.dropdown #IJ-sitepage-nav { color: #ffffe0;
+		background: #DA7125;
+		width: 100%; 
+		height: 1.5em;
+		border-bottom: 1px solid #da7125 !important;
+		border-bottom: 1px solid #222;
+		border-top: 1px solid #222;
+		text-align: center; } 
+	
+	.dropdown #nav, .dropdown #nav ul { padding: 0;
+		margin: auto;
+		width: 36em;
+		list-style: none;
+		text-align: left;}
+	
+	.dropdown #nav a { display: block;
+		color: #ffffe0;
+		text-decoration: none;
+		padding: 0 .25em;
+		font-size: small; }
+	
+	.dropdown #nav .notlink { padding: 0 .25em;
+		display: block; } /* so the headers have the same padding as the links and are not overrun by the dropdowns */
+		
+	.dropdown #nav li { float: left;
+		width: 6em;
+		height: 1em;
+		background: #DA7125;
+		padding: 0.25em 0; 
+		margin: 0;}
+	
+	.dropdown #nav li ul { position: absolute;
+		width: 10em;
+		height: auto;
+		left: -999em; 
+		margin: 0;
+		border: 2px solid #222;
+		z-index: 100; }
+	
+	.dropdown #nav li li { width: 10em; }
+
+	.dropdown #nav li:hover ul, .dropdown #nav li.sfhover ul { left: auto; }
+	
+	.dropdown #nav li:hover, .dropdown #nav li.sfhover {background: #222; 
+		color: #ffffe0; }
+		
+
+
+/* PAGE CONTENT */
+
+#IJ-sitepage-content { padding: 1em; /* must have some to fix gap-at-top-and-bottom bug */} /*individual page content */
+
+	.sidebar #IJ-sitepage-content { background: #fff; /* to make body bg color only behind sidebar */
+		margin: 0 0 0 10em; /* to make sidebar background color w/out images */
+		border-left: 1px solid #333;
+	   min-height: 60em;  /*to clear the sidebar */  } 
+		
+	.dropdown #IJ-sitepage-content { clear: left;
+	border-top: 1px solid #222; } /* good to add for the dropdown menu */
+	
+#IJ-sitepage-content-inner { }
+	.ie5 #IJ-sitepage-content-inner,
+	.ie6 #IJ-sitepage-content-inner { width: 100%; }
+
+#IJ-sitepage-content li { margin-left: 3px;
+	padding-left: 0; }
+	
+#ljbreadcrumbs { font-size: small;
+	padding: 1em 0; } /* div enclosing the breadcrumbs */
+	
+
+.ljbreadcrumbs { color: #000; } /* class given to each and every inline tag within the above div, generally a and b */
+
+.IJ-sitepage-floatright { float: right;
+	margin: 0 0 2em 1em; } /* to enclose anything that needs to be floated right */
+
+table.IJ-AccentBox1 { background: #ffffd6; 
+	border: 1px solid #ccc;
+	margin: .5em; } /* Standouto: goes around dialogue boxes */
+	
+table.IJ-AccentBox2 { background: #FFD97C;
+	border: 1px solid #000;
+	padding: 5px;
+	margin: .5em;  } /* Standout: goes around 'save' buttons and so on */
+
+.table-header { background: #000;
+	color: #fff; } /* any tr that heads up a table and could do with some emphasis */
+
+	.table-header a, .table-header a:visited { color: #fff; }
+
+#ExtraInfo /* infobox that shows up in a few places like Manage */
+{
+  float: right;
+  width: 20em;
+  border: 2px solid #da7125;
+  padding-top: 0.5em;
+  padding-bottom: 0.5em;
+  padding-right: 1em;
+  padding-left: 1em;
+  color: #333;
+}
+#ExtraInfo ul {
+  padding-left: 1em;
+}
+
+
+/* CLEARING */
+
+#IJ-columns-clear { clear: both; } /* clearing element for floated designs */
+	
+
+/* FOOTER */	
+#IJ-sitepage-footer { text-align: center;
+	margin: 0;
+	padding: 0; }
+
+	.sidebar #IJ-sitepage-footer { margin-left: 10em;
+		border-left: 1px solid #333; 
+		background: #fff; /* to make body bg color only behind sidebar */
+		padding: 1px; /*must have to fix gap bug */ }
+	
+	#IJ-sitepage-footer hr { margin: .5em 10%; }
+	
+#IJ-sitepage-footer-inner {  }
+
+
+/* AD CONTAINERS */
+
+#ad-banner { text-align: center;
+	color: #999;
+	padding: 5px;
+	position: static;
+	z-index: 50; } /* banner at the top of the page */
+	
+#ad-stack { float: left; 
+	margin: 1em 2em 2em 0;} /* tall ads at the side of the page; comes inside content-inner, just after the top ad banner div*/
+
+	.win.gecko .dropdown #ad-stack,
+	.win.ie .dropdown #ad-stack { height: 100%; }
+
+
+
+/* -------------------PAGE SPECIFIC CSS--------------------------- */
+
+
+/* HOME PAGE */
+#mainstuff { clear: right;
+	text-align: left; }/* announcements entries on home page */
+
+	#mainstuff #entries {  } /* all entries */
+	
+	#mainstuff .entry { border: 1px solid #999;
+		padding: .5em;
+		background: #ffffd6;
+		margin-bottom: 2em;} /* each entry */
+	
+	#mainstuff .entrytext {} /* header and body */
+	
+	#mainstuff .entryheading {  }
+	
+	#mainstuff .entrybody { margin: 1em 0; }
+	
+	#mainstuff .talklinks {} /* comment links */
+	
+
+/* SITE MAP */
+
+#IJ-SiteMap {}
+
+#IJ-SiteMap ul { list-style: none; 
+	text-align: left;
+	margin-left: 0;
+	padding-left: 0; }
+
+#IJ-SiteMap ul li { margin: 2em 1em; }
+#IJ-SiteMap ul li ul li {margin: 3px 0; }
+
+#IJ-SiteMap li.header h2 { text-align: left; }
+
+
+	
+/* ENTRY PAGES */
+
+#IJ-sitepage #Comments { } /* encloses all comments */
+
+.talk-comment {} /* table; class of each comment */
+
+	
+/* UPDATE; from in-page style on update.bml */ 
+#IJ-sitepage #EntryForm #SubmitBar {
+     background-color: #ffffd6;
+     border: 1px outset #000;
+ }
+
+ #IJ-sitepage #EntryForm #Options {
+     background-color: #ffffd6;
+     border: 1px outset #000;
+ }
+ #IJ-sitepage #EntryForm #infobox table {
+     background-color: #ffffe0;
+     border: 2px solid #DA7125;
+ }
+
+ 
+  /*new update page, from entry.css*/
+/*   #IJ-sitepage #entry {
+    background: url(/img/entry-tab-bg.gif) repeat-x 0 bottom;
+}
+#IJ-sitepage #entry ul li a {
+    border: 1px solid #bbb;
+	border-bottom: none;
+}*/
+#IJ-sitepage #spellcheck-results {
+    border: 1px solid #DA7125;
+}
+#IJ-sitepage #options {
+    border: 1px solid #bbb;
+    background-color: #ffffd6;
+}
+#IJ-sitepage #submitbar {
+    background-color: #ffffd6;
+    border: 1px solid #aaa;    
+}
+
+	
+
+/* SUPPORT BOARD; used to be in-page on support/help */
+#IJ-sitepage .green {
+    background-color: #d0eed0;
+}
+#IJ-sitepage .yellow {
+    background-color: #eeeed0;
+}
+#IJ-sitepage .red {
+    background-color: #eed0d0;
+}
+#IJ-sitepage .clicked {
+    background-color: #d0d0ee;
+}
+
+.support-requests {} /*class added to the table */
+
+	.support-requests a, .support-requests a:visited { color: #666; }
+	
+	.support-requests .table-header a, .support-requests .table-header a:visited { color: #fff; }
+	
+
+/* SETTINGS; for edit profile, viewing options, comment settings; from lj_settings.css */
+#IJ-sitepage .field_name {
+    color: #333;
+    background-color: #ffffe0;
+}
+
+#IJ-sitepage .field_desc {
+    color: #505050;
+}
+
+.helper {
+    font-size: 0.8em;
+}
+
+#IJ-sitepage .section_head {
+    color: #000;
+    background-color: #FFD97C;
+    border: 1px solid #ccc;
+}
+
+#IJ-sitepage .view_options {
+    color: #333;
+}
+
+/* MORE SETTINGS from lj_base_app */
+#IJ-sitepage table.alternating-rows th { 
+	background-color: #ffffd6; 
+}
+
+
+/* CUSTOMIZE JOURNAL; from customize.css */
+
+#IJ-sitepage #Tabs {
+    border-bottom: 2em solid #DA7125; 
+}
+#IJ-sitepage #Tabs li {
+    font-size: 1em;
+    border: 2px solid #DA7125;
+    background: #ffffe0;
+}
+	.ie5 #IJ-sitepage #Tabs li,
+	.ie6 #IJ-sitepage #Tabs li { width: 100%; }
+	
+#IJ-sitepage #Tabs li.SelectedTab {
+    background-color: #DA7125; 
+}
+#IJ-sitepage #Tabs li.SelectedTab {
+    color: #fff; 
+}
+#IJ-sitepage #CurrentTab {
+    border: 1px solid #DA7125;
+}
+#IJ-sitepage fieldset {
+    border: 1px solid #ccc;
+}
+
+#IJ-sitepage #propgroupsbody {
+   border: 1px solid #ccc; 
+}
+
+
+
+/* EDIT USERPICS; from editpics.css */
+#IJ-sitepage #uploadBox {
+background-color: #ffffd6;
+border: 1px solid #000;
+}
+
+.win.geko #IJ-sitepage #list_userpics hr { width: 100%;
+	margin: 0;
+	padding: 0; }
+
+/* PRIVATE MESSAGES; from default.css */
+
+#message_box b.list {
+    font-size: small;
+}
+
+#message_list td.headnew {
+    font-size: small;
+}
+
+#IJ-sitepage #message_list td.headfrom {
+    font-size: small;      
+}
+
+#message_list td.headsub {
+    font-size: small;      
+}
+
+#message_list td.headdate {
+    font-weight: bold
+}      
+
+
+
+/* ACCOUNT TYPES TABLE; from in-page on accounts.bml */
+ #IJ-sitepage    .category
+    {
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+ #IJ-sitepage    .header
+    {
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+
+ #IJ-sitepage    .feature_on
+    {
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+        background-color:#ffffd6;
+    }
+
+ #IJ-sitepage    .feature
+    {
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+		font-size: small;
+    }
+
+  #IJ-sitepage   .free
+    {
+        background-color:#ffffd6;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+  #IJ-sitepage   .earlyadopt
+    {
+        background-color:#ffffe0;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+  #IJ-sitepage   .paid
+    {
+        background-color:#ffffe0;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+  #IJ-sitepage   .perm
+    {
+        background-color:#ffffe0;
+        border-bottom:1px solid #a6a6a6;
+        border-right:1px solid #a6a6a6;
+    }
+
+    .footnote
+    {
+        font-size: small;
+    }
+
+    .note a
+    {
+        font-size: x-small;
+    }
+
+
+/* FILE MANAGER; from in-page on files.bml */
+
+
+
+/* PORTAL; from portal.css */
+/* The default portal stylesheet. By Mischa Spiegelmock, 2005 featuring added sexiness by Andy Mai.                      
+This is the main global stylesheet for portal. It contains all the layout, positioning, and font attributes.          */
+
+/*---- Global -----*/
+
+#IJ-sitepage #PortalContentContainer {
+    clear: none;
+    }
+
+.LoadingText {
+    font-size: xx-large;
+	}
+	
+ 
+ 
+/*----- Configuration Menus ---*/ 
+
+#IJ-sitepage #PortalConfigMenuBar { 
+    color: #000;
+	}
+
+#IJ-sitepage #AddPortalMenuButton {
+	background: #DA7125 url(https://pics.livejournal.com/veroz/pic/00051xwq) no-repeat 4% 50%;
+	}
+	
+#IJ-sitepage #AddPortalMenuButton a, #IJ-sitepage #AddPortalMenuButton a:visited {
+    color: #000;
+    font-size: smaller;
+    }
+	 
+ 
+/*--- General Module Styling --*/
+	
+#IJ-sitepage .PortalBoxTitleText {
+	color: #000;
+	}
+
+#IJ-sitepage .PortalBoxTitleText a, #IJ-sitepage .PortalBoxTitleText a:visited, #IJ-sitepage .PortalBoxTitleText a:link, #IJ-sitepage .PortalBoxTitleText a:active {
+        color: #000;
+}
+	
+ 
+ /*----- Specific Module Stylings ----*/
+
+ /*---- Update Journal ----*/
+ 
+#IJ-sitepage  .UpdateJournal { background: #ffffd6;
+ 	border-right: 1px solid #ccc;
+	border-bottom: 1px solid #ccc;
+	border-left: 1px solid #ccc; }
+ 
+#IJ-sitepage   .UpdateBoxSubject {
+ 	width: 95%;
+	margin-left: 5px;
+	}
+ 	
+#IJ-sitepage   .UpdateBoxEvent {
+ 	width: 95%;
+	margin-left: 5px;
+ 	}
+ 
+#IJ-sitepage  .UpdateJournal table {
+	border: 1px outset #000;
+	width: 95%;
+	margin-left: 5px;
+	}
+
+	
+/*--- Account Management (Quick Links) ---*/
+
+	
+/*--- Announcements ---*/
+	
+ 
+/*-- Recent Comments --*/
+
+ .RecentCommentItem {
+    font-size: 90%;
+ 	}
+
+
+ /*--- PopWithFriends ---*/
+ 
+ 	
+ /*--- Text Message ---*/
+	
+	
+ /*----- New User --*/
+ 
+ .NewUserBlurb {
+ 	font-size: small !important;
+ 	}
+ 	
+ 	
+/*--- Manage Friends --*/
+  
+	
+/*-- Account Status --*/
+	
+
+
+/*--- Friends Page --*/
+	
+.PortalFriendsPageLinks {
+    font-size: x-small;
+	}
+	
+	
+/*-- Friends Birthdays ---*/
+	
+/* XColibur css */
+#IJ-sitepage .Todo p {
+	color: #DA7125;
+	}
+	
+#IJ-sitepage  .Todo td a b {
+ 	color: #DA7125 !important;
+ 	}
+
+#IJ-sitepage .PortalPatternedTitleBar {
+	background-color: #DA7125;
+	}
+	
+#IJ-sitepage .PortalBoxTitleBar {
+	background-color: #DA7125;
+	color: #fff;
+	}
+
+#IJ-sitepage .PortalConfigMenuBar {
+        background-color: #DA7125;
+        color: #fff;
+        }
+	
+#IJ-sitepage .PortalMenuItem {
+        background-color: #DA7125;
+       color: #fff;
+        }
+
+#IJ-sitepage .PortalBoxContent a:link, #IJ-sitepage .PortalBoxContent a:visited {
+	font-size: small;
+	color: #DA7125;
+ 	}
+ 	
+#IJ-sitepage  .Manage table a {
+	border-left: 3px solid #DA7125;
+	}
+
+#IJ-sitepage .PortalRow2 {
+	background-color: #dfecfa;
+	}
+
+#IJ-sitepage .PortalRow1 {
+	background-color: #adcada;
+	}
+
+#IJ-sitepage .PortalRow1:hover, .PortalRow2:hover {
+	background-color: #74a9dd;
+	}
+
+#IJ-sitepage .PortalTableHeader td {
+	background-color: #c5dff9 !important;
+	color: #000 !important;
+	}
+
+
+
+/* -------------------LEFTOVER BASE SETTINGS; from base.css----------------- */
+
+#IJ-sitepage .clear {
+    clear: none; /* modified from clear both to let the sidebar float*/
+}
+
+/* UserpicSelect modal palette — see stc/ups.css. */
+:root {
+    --ups-accent:        #DA7125;
+    --ups-accent-dark:   #A85515;
+    --ups-accent-fg:     #fff;
+    --ups-bg-toolbar:    #f5e8d8;
+    --ups-bg-pagination: #fbe4ce;
+    --ups-bg-status:     #fff5e8;
+    --ups-bg-grid:       #fff;
+    --ups-bg-cell:       #fff5e8;
+    --ups-bg-cell-hover: #fbe4ce;
+    --ups-border:        #e8c89d;
+    --ups-text-muted:    #A85515;
+}

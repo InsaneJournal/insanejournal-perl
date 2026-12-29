@@ -1,0 +1,48 @@
+<?h1 Welcome! h1?>
+<?p
+Welcome to the InsaneJournal Community Center. Here is where members of InsaneJournal kick back and participate in a little more in depth "interaction". InsaneJournal isn't only a safe keep for your personal journal; it's a place where people can meet and interact, share common ideas and interests, and overall just have a good time. We try to do more for our users, so here are some extra features to keep you informed and in touch.
+p?>
+
+<?h1 New? h1?>
+<?p
+Are you new to InsaneJournal, and don't know quite what to do, nevermind <I>how</I> to do it? Then you'll want to head over the <B><A HREF="/~newbies">The 'Newbies' Lounge</A></B>. Run by InsaneJournal veteran and administrator <?LJUSER squeaky LJUSER?>, The Newbie Lounge will try to answer any question you may have about joining or using InsaneJournal's services. 
+p?>
+
+<?h1 Development h1?>
+<?p
+Do you have a skill you think is beneficial to InsaneJournal, or would like to volunteer a few man-hours and lend some general knowledge? Then head on over to <?LJCOMM ij_biz LJCOMM?>, the open business forum for everything InsaneJournal. Suggestions, philosophies, general comments and feedback; if it's out there, then <?LJCOMM ij_biz LJCOMM?></B> is where you will find it. 
+p?>
+<?p
+Alternately, if you have more experience with programming languages or server side applications, the you'd want to head over to <?LJCOMM ij_dev LJCOMM?>, everything technical about InsaneJournal. By volunteering your services or making suggestions, you can help with the way InsaneJournal maintains such an excellent service.
+p?>
+<?p
+And lastly, if you're just curious about all of the little changes that make up the dynamics of InsaneJournal, <?LJCOMM changelog LJCOMM?> is your thing. Every change that's worthy of mention is logged and recorded in this journal, so check it out if you're ever curious.
+p?>
+
+<?h1 What is a Community? h1?>
+<?p
+A community in the sense of InsaneJournal is basically a journal administrated by an existing member of InsaneJournal for the purpose of gathering people who are interested in some mutual theme. This is a completely free service, and is available to all members, past, present and future. 
+p?>
+
+<?h1 So how do I...? h1?>
+<?p
+To create a community, you need to meet two requirements. One, <B><A HREF="/create.bml">become</A></B> or be a member of InsaneJournal. Second, for the community you want to create, you need a seperate account pre-made before you fill out the actual create community form. All you are doing upon creating a journal is <I>converting</I> an existing journal into a new community. <!-- See the <B><A HREF="/support/faqbrowse.bml?faqid=63">FAQ</A></B> if you need more information on how to administrate and maintain a community. -->
+
+<UL>
+<LI><B><A HREF="/community/create.bml">Create a community</A></B>
+</UL>
+p?>
+
+<?h1 Where do I find one? h1?>
+<?p
+Need a quick way to find a community? The directory now hosts communities in a seperate search list, and if you search by interest, communities will appear on the top of your search results page if they match your interest key-word. Also, the server maintains a list of all the communities that have been made, and updates this page at various times of the day, so it never runs down due to frequent search hits.
+<UL>
+<LI><B><A HREF="/community/search.bml">Search for a community</A></B>
+<!-- <LI><B><A HREF="https://insanejournal.com/directory.sbml?opt_format=com&opt_pagesize=100&opt_sort=name&page=1&s_com=1&s_indir=1">View the list of communities.</A></B> --> 
+<LI><B>Check out the <?LJCOMM community_promo LJCOMM?> page</B>
+</UL>
+p?>
+
+<?p
+Notice something you think is missing?<BR>E-mail <A HREF="mailto:squeaky@insanejournal.com">Squeaky</A>, (<?LJUSER squeaky LJUSER?>) the community director.
+p?>

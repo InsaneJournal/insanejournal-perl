@@ -1,0 +1,207 @@
+;; -*- coding: utf-8 -*-
+.bdayreminder|staleness=1
+.bdayreminder=Receive email reminders for your friends' birthdays
+
+.commentpage|staleness=1
+.commentpage=View comment pages in your own journal style
+
+.commentpage.text|staleness=1
+.commentpage.text=When you follow a comment link from your Friends page, you can view that comment page in your own journal style.
+
+.contextualhover|staleness=1
+.contextualhover=Show contextual hover menu
+
+.contextualhover.text|staleness=1
+.contextualhover.text=Contextual hover menus appear when you hover over userhead images or userpics.
+
+.finished.save_button|staleness=1
+.finished.save_button=Save Changes
+
+.fn.bdayreminder|staleness=1
+.fn.bdayreminder=Birthday reminders
+
+.fn.commentpage|staleness=1
+.fn.commentpage=Comment pages
+
+.fn.contextualhover|staleness=1
+.fn.contextualhover=Contextual Hover Menu
+
+.fn.gettingstarted|staleness=1
+.fn.gettingstarted=Getting Started Module
+
+.fn.imageplace|staleness=1
+.fn.imageplace=Image placeholders
+
+.fn.jabber|staleness=1
+.fn.jabber=Online Status
+
+.fn.language|staleness=1
+.fn.language=Language
+
+.fn.ljnews|staleness=1
+.fn.ljnews=LiveJournal news
+
+.fn.navstrip|staleness=1
+.fn.navstrip=Navigation strip
+
+.fn.scheme|staleness=1
+.fn.scheme=Scheme
+
+.fn.searchincl|staleness=1
+.fn.searchincl=Search inclusion
+
+.fn.weblogs|staleness=1
+.fn.weblogs=Weblogs.com
+
+.fn.plusone|staleness=1
+.fn.plusone=Google +1
+
+.fn.pm_from_anyone|staleness=1
+.fn.pm_from_anyone=Allow PMs from Anyone
+
+.gettingstarted|staleness=1
+.gettingstarted=Show Getting Started module
+
+.gettingstarted.text|staleness=1
+.gettingstarted.text=The Getting Started module displays on the homepage and confirmation pages until the required tasks have been completed.
+
+.gettingstarted.text.completed|staleness=1
+.gettingstarted.text.completed=Because you have completed all of the required tasks, the Getting Started module will not display.
+
+.imagelinks.size.custom|staleness=1
+.imagelinks.size.custom=Custom: use placeholders for images larger than [[width]]x[[height]]
+
+.imageplace|staleness=1
+.imageplace=Use image placeholders for
+
+.imageplace.all|staleness=1
+.imageplace.all=all images
+
+.imageplace.large|staleness=1
+.imageplace.large=large images (over 640x480)
+
+.imageplace.medium|staleness=1
+.imageplace.medium=medium images (over 320x240)
+
+.imageplace.none|staleness=1
+.imageplace.none=nothing (display all images)
+
+.imageplace.text|staleness=1
+.imageplace.text=Placeholders replace inline images with links, and are useful if you are browsing at work or over a slow connection.
+
+.intro|staleness=1
+.intro=Customize your viewing, notification and additional privacy options.
+
+.jabber|staleness=1
+.jabber=Show [[jabbertitle]] online status to:
+
+.jabber.text|staleness=1
+.jabber.text=Your online status may be visible to others when logged in with any Jabber IM client using your [[jabbertitle]] username.
+
+.jabber.title|staleness=1
+.jabber.title=Jabber
+
+.language|staleness=1
+.language=Select your language:
+
+.ljnews|staleness=1
+.ljnews=Receive email copies of LiveJournal news and updates.
+
+.navstrip|staleness=1
+.navstrip=The navigation strip is a small toolbar that can show at the top of your journal/community, as well as when you're browsing other journals and communities. It provides:
+
+.navstrip.choose|staleness=1
+.navstrip.choose=Choose the navigation strip color you prefer:
+
+.navstrip.choose.dark|staleness=1
+.navstrip.choose.dark=Dark gray
+
+.navstrip.choose.light|staleness=1
+.navstrip.choose.light=Light gray
+
+.navstrip.customcolors|staleness=1
+.navstrip.customcolors=To use custom colors on your journal style, enable the "Navigation strip colors" option under the <a [[aopts]]>Custom Options</a> tab within the "Journal Display" area.
+
+.navstrip.list1|staleness=1
+.navstrip.list1=Quick links to your own journal, the update page, and your Friends page
+
+.navstrip.list2|staleness=1
+.navstrip.list2=Options appropriate to the page you are looking at, i.e. filters for your Friends page
+
+.navstrip.list3|staleness=1
+.navstrip.list3=Community management options and more
+
+.navstrip.options|staleness=1
+.navstrip.options=Navigation strip display options:
+
+.navstrip.options.see|staleness=1
+.navstrip.options.see=Always see the navigation strip when you view any journal or community
+
+.navstrip.options.show|staleness=1
+.navstrip.options.show=Always show the navigation strip to anyone who views your journal or community
+
+.searchincl|staleness=1
+.searchincl=Minimize your journal's inclusion in search engine results
+
+.searchincl.text|staleness=1
+.searchincl.text=We can instruct search engines not to include your journal entries in their search results. Not all search engines recognize this request; if you do not want a journal entry to show up in search results, then make sure it is posted private or Friends-only.
+
+.section.notify|staleness=1
+.section.notify=LJ notifications
+
+.section.privacy|staleness=1
+.section.privacy=Additional privacy options
+
+.section.viewing|staleness=1
+.section.viewing=Viewing Options
+
+.security.visibility.everybody|staleness=1
+.security.visibility.everybody=Everybody
+
+.security.visibility.friends|staleness=1
+.security.visibility.friends=Friends only
+
+.security.visibility.nobody|staleness=1
+.security.visibility.nobody=Nobody
+
+.success.header|staleness=1
+.success.header=Success!
+
+.success.next|staleness=1
+.success.next=What would you like to do next?
+
+.success.next.customize|staleness=1
+.success.next.customize=Customize your journal
+
+.success.next.friends|staleness=1
+.success.next.friends=Read your Friends page
+
+.success.next.home|staleness=1
+.success.next.home=Return to the home page
+
+.success.next.viewing|staleness=1
+.success.next.viewing=Change your viewing options
+
+.success.text|staleness=1
+.success.text=Your viewing options have been updated.
+
+.title|staleness=1
+.title=Viewing Options
+
+.weblogscom|staleness=1
+.weblogscom=Notify Weblogs.com when I post new public entries
+
+.weblogscom.text|staleness=1
+.weblogscom.text=Weblogs.com, a VeriSign service, is a ping server that automatically notifies subscribers when new content is posted to a website or a blog, allowing many more people to be aware of updates to your journal.
+
+.plusone|staleness=1
+.plusone=Hide Google Plus One button
+
+.plusone.text|staleness=1
+.plusone.text=Google +1 is a feature that allows your friends to reccomend your jouranl on google. More info can be found at https://www.google.com/+1/button/
+
+.pm_from_anyone|staleness=1
+.pm_from_anyone=Allow PMs from Anyone
+
+.pm_from_anyone.text|staleness=1
+.pm_from_anyone.text=This feature will add a button to your profile that will let you recieve a PM from any user

@@ -1,0 +1,54 @@
+;; -*- coding: utf-8 -*-
+.about.header|staleness=1
+.about.header=Creating and Using Custom Styles
+
+.about3|staleness=1
+.about3<<
+<p>This page gives you links to where you can create, edit, and delete
+customized S1 styles. If you're using the S2 style system, go to
+<a [[aopts1]]>the customize journal page</a>.</p>
+
+<p>Advanced users can read more about the style system in
+<a [[aopts2]]>the style documentation page</a> and in
+<a [[aopts3]]>the developer area</a>.</p>
+.
+
+.nav.browse|staleness=1
+.nav.browse=Style Browser
+
+.nav.browse.about|staleness=1
+.nav.browse.about=The style browser lets you browse through public styles created by other users.
+
+.nav.create|staleness=1
+.nav.create=Create a new style
+
+.nav.create.about|staleness=1
+.nav.create.about=Create a new style from scratch, or base your style on an existing public style.
+
+.nav.edit|staleness=1
+.nav.edit=Edit or Delete an existing style
+
+.nav.edit.about|staleness=1
+.nav.edit.about<<
+You may only edit styles &ldquo;owned&rdquo; by your account. In order to customize
+a system style, you must first create a new style based on that system style.
+.
+
+.nav.embedding|staleness=1
+.nav.embedding=Embed your journal in your website
+
+.nav.embedding.about|staleness=1
+.nav.embedding.about=There are many different ways to embed your journal into your own website.
+
+.nav.header|staleness=1
+.nav.header=Quick Links
+
+.nav.modify|staleness=1
+.nav.modify=Modify your account
+
+.nav.modify.about|staleness=1
+.nav.modify.about=Change your account's default style &mdash; either one of the system provided styles, or one you have created yourself.
+
+.title|staleness=1
+.title=Custom Styles
+

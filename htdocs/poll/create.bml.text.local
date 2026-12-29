@@ -1,0 +1,112 @@
+;; -*- coding: utf-8 -*-
+.button.editpoll|staleness=1
+.button.editpoll=Edit Poll
+
+.button.insert|staleness=1
+.button.insert=Insert
+
+.button.postpoll|staleness=1
+.button.postpoll=Post Poll
+
+.button.preview|staleness=1
+.button.preview=Preview Poll
+
+.button.seecode|staleness=1
+.button.seecode=See Code
+
+.button.startover|staleness=1
+.button.startover=Start Over
+
+.elements.limitreached|staleness=1
+.elements.limitreached=Element limit reached
+
+.error.accttype2|staleness=1
+.error.accttype2=Your account type does not permit you to use the poll creation feature.
+
+.error.allitemsblank|staleness=1
+.error.allitemsblank=All items cannot be blank.
+
+.error.notext|staleness=1
+.error.notext=You need text explaining your question
+
+.error.parsing|staleness=1
+.error.parsing=Error parsing poll:
+
+.error.pqmaxlengthinvalid|staleness=1
+.error.pqmaxlengthinvalid=Maxlength attribute on lj-pq text tags must be an integer from [[min]] to [[max]].
+
+.error.pqsizeinvalid|staleness=1
+.error.pqsizeinvalid=Size attribute on lj-pq text tags must be an integer from [[min]] to [[max]].
+
+.error.scalemaxlessmin|staleness=1
+.error.scalemaxlessmin=Scale 'from' value must be less than 'to' value.
+
+.error.scalemininvalid|staleness=1
+.error.scalemininvalid=Scale increment must be at least [[min]].
+
+.error.scaletoobig|staleness=1
+.error.scaletoobig=Limit of [[max]] selections (to-from)/by > 20
+
+.error.texttoolong|staleness=1
+.error.texttoolong=The text of your option is too long and has been truncated.
+
+.haserrors|staleness=1
+.haserrors=You have one or more errors with your poll.  Please scroll down for more details.
+
+.insertquestion|staleness=1
+.insertquestion=Insert question here:
+
+.options|staleness=1
+.options=Options:
+
+.options.limitreached|staleness=1
+.options.limitreached=Option limit reached
+
+.pollname|staleness=1
+.pollname=Poll Name: <i>(opt.)</i>
+
+.preview.desc|staleness=1
+.preview.desc=Below is a preview of your poll.  This is exactly how it will look once it is placed on your journal.  Use the buttons below to go back and make changes or post this poll to your journal.
+
+.preview.options|staleness=1
+.preview.options=Options
+
+.properties|staleness=1
+.properties=Poll Properties
+
+.question|staleness=1
+.question=Question:
+
+.questionnum|staleness=1
+.questionnum=Question #[[num]]
+
+.questions|staleness=1
+.questions=Poll Questions
+
+.seecode.desc|staleness=1
+.seecode.desc=Below is the code for your poll. Use the  buttons below to go back and make changes or post this poll to your journal.
+
+.title|staleness=1
+.title=Poll Creator
+
+.type.check|staleness=1
+.type.check=Check Boxes
+
+.type.drop|staleness=1
+.type.drop=Drop-down box
+
+.type.radio|staleness=1
+.type.radio=Radio Buttons
+
+.type.scale|staleness=1
+.type.scale=Scale
+
+.type.text|staleness=1
+.type.text=Text entry
+
+.whoview|staleness=1
+.whoview=Who can view this poll?
+
+.whovote|staleness=1
+.whovote=Who can vote in this poll?
+

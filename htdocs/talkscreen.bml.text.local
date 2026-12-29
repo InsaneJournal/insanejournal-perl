@@ -1,0 +1,82 @@
+;; -*- coding: utf-8 -*-
+.error.login|staleness=1
+.error.login=You must be logged in to work with screened comments.
+
+.error.privs.freeze|staleness=1
+.error.privs.freeze=You do not have permission to freeze this thread.
+
+.error.privs.screen|staleness=1
+.error.privs.screen=You do not have permission to screen this comment.
+
+.error.privs.unfreeze|staleness=1
+.error.privs.unfreeze=You do not have permission to unfreeze this thread.
+
+.error.privs.unscreen|staleness=1
+.error.privs.unscreen=You do not have permission to unscreen this comment.
+
+.freeze.doit|staleness=1
+.freeze.doit=Yes, freeze this thread
+
+.freeze.sure.body|staleness=1
+.freeze.sure.body=Are you sure you want to freeze this thread?  No further responses will be allowed to it or any of the comments underneath it.
+
+.freeze.sure.title|staleness=1
+.freeze.sure.title=Freeze this thread?
+
+.frozen.body|staleness=1
+.frozen.body=The thread has been frozen.
+
+.frozen.title|staleness=1
+.frozen.title=Success
+
+.link|staleness=1
+.link=Go back to <a [[aopts]]>the post</a>.
+
+.screen.doit|staleness=1
+.screen.doit=Yes, screen this comment
+
+.screen.sure.body|staleness=1
+.screen.sure.body=Are you sure you want to screen this comment?
+
+.screen.sure.title|staleness=1
+.screen.sure.title=Screen this comment?
+
+.screened.body|staleness=1
+.screened.body=The comment has been screened.
+
+.screened.title|staleness=1
+.screened.title=Success
+
+.title2|staleness=1
+.title2=Change Comment Status
+
+.unfreeze.doit|staleness=1
+.unfreeze.doit=Yes, unfreeze this thread
+
+.unfreeze.sure.body|staleness=1
+.unfreeze.sure.body=Are you sure you want to unfreeze this thread?
+
+.unfreeze.sure.title|staleness=1
+.unfreeze.sure.title=Unfreeze this thread?
+
+.unfrozen.body|staleness=1
+.unfrozen.body=The thread has been unfrozen.
+
+.unfrozen.title|staleness=1
+.unfrozen.title=Success
+
+.unscreen.doit|staleness=1
+.unscreen.doit=Yes, unscreen this comment
+
+.unscreen.sure.body|staleness=1
+.unscreen.sure.body=Are you sure you want to unscreen this comment?
+
+.unscreen.sure.title|staleness=1
+.unscreen.sure.title=Unscreen this comment?
+
+.unscreened.body|staleness=1
+.unscreened.body=The comment has been unscreened.
+
+.unscreened.title|staleness=1
+.unscreened.title=Success
+

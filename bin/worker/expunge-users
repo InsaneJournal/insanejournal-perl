@@ -1,0 +1,391 @@
+#!/usr/bin/perl
+
+package LJ::Worker::ExpungeUsers;
+
+use strict;
+use lib "$ENV{LJHOME}/cgi-bin";
+
+use base 'LJ::Worker::Manual';
+
+use IO::Socket::INET ();
+use IO::Select ();
+
+my $lock_name           = "worker_expunge_user_query";
+
+my $sleep_when_idle          = 10;
+my $sleep_for_lock           =  3;
+my $sleep_after_failure_base = 30;   # initial back-off after move-server failure
+my $sleep_after_failure_max  = 300;  # cap: don't wait longer than 5 minutes
+
+my $connect_timeout     =  5;   # seconds — used to be the system default
+                                # (~127s) which made the worker look stuck
+                                # for two minutes per failed connect attempt
+my $read_timeout        = 15;   # seconds — bound any single command/response
+
+my $target_queue_depth  =  100; # try to keep queue depth near this number
+my $enqueue_pct         =  0.3; # percentage of target queue depth at which we should enqueue more jobs
+
+my $cache_sock;           # [ $sock, connected_at ]
+my $consecutive_failures = 0;  # exponential back-off counter
+
+die "No \$LJ::MOVE_SERVER defined\n"
+    unless $LJ::MOVE_SERVER;
+
+# Print to stderr unconditionally — cond_debug only fires under
+# --verbose, but error paths in this worker were swallowing problems
+# silently (worker would die in get_server_sock, harness would
+# restart it, and the operator would only see "starting work" /
+# "connecting move server" looping forever with no clue why). All
+# fatal-path messages route through warn_msg so they always land
+# in the container's stderr → CloudWatch.
+sub debug {
+    LJ::Worker::Manual->cond_debug(@_);
+}
+sub warn_msg {
+    my $msg = shift;
+    chomp $msg;
+    warn "[expunge-users] $msg\n";
+}
+
+sub work {
+    my $class = shift;
+    my @uids = @_;
+
+    # eval the body so a transient move-server problem (connect
+    # refused, RST mid-conversation, broken pipe on send) doesn't
+    # die the worker and force a process restart from the supervisor.
+    # Restart-on-die hides the underlying problem because the cycle
+    # of "starting work" / "connecting move server" / die / restart
+    # produces a log loop that looks like progress but isn't.
+    my $rv = eval {
+        debug("starting work");
+
+        # is the job server free enough that we should enqueue more jobs?
+        my $in_queue = outstanding_job_ct();
+        unless (defined $in_queue) {
+            $consecutive_failures++;
+            warn_msg("move server unreachable; skipping this pass (consecutive failures: $consecutive_failures)");
+            return 0;
+        }
+        # Move server is reachable — reset back-off counter.
+        $consecutive_failures = 0;
+
+        my $enqueue_at = $target_queue_depth * $enqueue_pct;
+        debug("in_queue: $in_queue, enqueue_at: $enqueue_at, target_depth: $target_queue_depth");
+        return 0 unless $in_queue < $enqueue_at;
+
+        my $lock = get_lock();
+        debug("got lock: $lock_name");
+
+        # inside the lock, re-check
+        $in_queue = outstanding_job_ct();
+        return 0 unless defined $in_queue && $in_queue < $enqueue_at;
+
+        my @users = load_expungable_users(@uids);
+        debug("got users: " . scalar @users);
+        return 0 unless @users;
+
+        my $reg_rv = register_expunge_jobs(@users);
+        debug("releasing lock: $lock_name");
+
+        return $reg_rv ? 1 : 0;
+    };
+
+    if ($@) {
+        warn_msg("work() died: $@");
+        $consecutive_failures++;
+        return 0;
+    }
+
+    if ($rv) {
+        # Successful pass — reset back-off so the next idle uses the short sleep.
+        $consecutive_failures = 0;
+    }
+    return $rv;
+}
+
+sub on_idle {
+    my ($class) = @_;
+    my $sleep_for;
+    if ($consecutive_failures > 0) {
+        # Exponential back-off: 30s → 60s → 120s → 240s → 300s (cap).
+        # 2^(n-1) * base, floored at base, capped at max.
+        $sleep_for = $sleep_after_failure_base * (2 ** ($consecutive_failures - 1));
+        $sleep_for = $sleep_after_failure_max if $sleep_for > $sleep_after_failure_max;
+    } else {
+        $sleep_for = $sleep_when_idle;
+    }
+    debug("sleeping while idle for ${sleep_for}s (consecutive_failures=$consecutive_failures)");
+
+    # 1-second tick loop so SIGTERM (ECS task replacement) doesn't get
+    # buried under a 5-minute backoff. should_quit reflects Manual.pm's
+    # SIGTERM handler; Manual::run exits on the next loop iteration.
+    my $remaining = $sleep_for;
+    while ($remaining > 0) {
+        last if $class->should_quit;
+        sleep 1;
+        $remaining--;
+    }
+    return;
+}
+
+################################################################################
+# Utility Functions
+#
+
+sub get_lock {
+    my $lock = undef;
+    while (! $lock) { 
+        debug("trying lock: $lock_name");
+        $lock = LJ::locker()->trylock($lock_name);
+        last if $lock;
+        sleep $sleep_for_lock;
+    }
+
+    return $lock;
+}
+
+sub load_expungable_users {
+    my @uids = @_;
+
+    my $dbr = LJ::get_db_reader()
+        or die "unable to contact global db reader";
+
+    unless (@uids) {
+        # Use the SAME deletion-age threshold that LJ::User::can_expunge
+        # checks in Perl, otherwise a user deleted 14-29 days ago will
+        # be SELECTed every pass, fail can_expunge in the filter
+        # below, and silently fall out — and because we LIMIT 100 with
+        # no ORDER BY, a backlog of >100 users in that not-yet-old-enough
+        # band consumes every fetch and prevents truly-expungeable users
+        # (≥30 days) from ever being seen.
+        #
+        # ORDER BY statusvisdate ASC so the oldest pending deletions
+        # drain first — deterministic, fair, and means progress is
+        # visible from one pass to the next.
+        my $days_before_expunge = LJ::conf_test($LJ::DAYS_BEFORE_EXPUNGE) || 30;
+        debug("querying users deleted >= $days_before_expunge days ago");
+        # statusvisdate > 0 filters out MySQL zero-dates
+        # ('0000-00-00 00:00:00'). Those rows compare as < NOW() and
+        # so historically slipped into the result set every pass; the
+        # downstream can_expunge call would then explode in
+        # Time::Local::timegm with "Month '-1' out of range" before
+        # mysqldate_to_time learned to reject them.
+        my $sth = $dbr->prepare(
+            "SELECT userid FROM user "
+          . "WHERE clusterid > 0 "
+          . "  AND statusvis = 'D' "
+          . "  AND statusvisdate > 0 "
+          . "  AND statusvisdate < NOW() - INTERVAL ? DAY "
+          . "ORDER BY statusvisdate ASC "
+          . "LIMIT ?"
+        );
+        $sth->execute($days_before_expunge, $target_queue_depth);
+        die "Error selecting users for expunge: " . $dbr->errstr if $dbr->err;
+
+        while (my $uid = $sth->fetchrow_array) {
+            push @uids, $uid;
+        }
+    }
+
+    # load users for move
+    my $us = LJ::load_userids(@uids);
+    die "Unable to load user objects" unless $us;
+
+    # filter out users that we can't expunge
+    @uids = grep { $us->{$_} && $us->{$_}->can_expunge } @uids;
+
+    return map { $us->{$_} } @uids;
+}
+
+sub get_server_sock {
+
+    if ($cache_sock) {
+        my ($sock, $at) = @$cache_sock;
+        if (time() < $at + 60 && _sock_is_alive($sock)) {
+            return $sock;
+        }
+        # cached socket aged out or remote already closed it
+        eval { $sock->close };
+        undef $cache_sock;
+    }
+
+    # Explicit Timeout — without this, a silently-dropping security
+    # group / firewall makes the connect block for ~127s (Linux
+    # default) and the worker LOOKS hung between debug lines. With
+    # the timeout we fail fast, log, and idle.
+    debug("connecting move server: $LJ::MOVE_SERVER (timeout ${connect_timeout}s)");
+    my $sock = IO::Socket::INET->new(
+        PeerAddr => $LJ::MOVE_SERVER,
+        Proto    => 'tcp',
+        Timeout  => $connect_timeout,
+    );
+    unless ($sock) {
+        warn_msg("connect to move server $LJ::MOVE_SERVER failed: $!");
+        return undef;
+    }
+    debug("connected to move server");
+
+    $cache_sock = [ $sock, time() ];
+    return $sock;
+}
+
+# Cheap liveness check: peek with MSG_PEEK + MSG_DONTWAIT for one byte.
+# If the remote closed the connection the recv returns 0 (EOF) and we
+# treat the cached sock as dead. If there's nothing to read but the
+# socket's still open, recv returns undef with EAGAIN — we assume
+# alive. Avoids the "send-then-find-out" surprise where the kernel
+# accepts the send but the peer has already RST'd.
+sub _sock_is_alive {
+    my $sock = shift or return 0;
+    return 0 unless $sock->opened;
+    my $buf = '';
+    my $r = $sock->recv($buf, 1, MSG_PEEK() | MSG_DONTWAIT());
+    if (defined $r && length($buf) == 0) {
+        # EOF — peer closed
+        return 0;
+    }
+    # undef with EAGAIN/EWOULDBLOCK = healthy idle sock; defined with
+    # data = healthy with stale data (we'll consume it on next read).
+    return 1;
+}
+
+sub MSG_PEEK     { 0x02 }
+sub MSG_DONTWAIT { 0x40 }
+
+# Read until we see /^END/ as a complete line, or the peer EOFs.
+#
+# Bug we hit before this rewrite: IO::Select-based timeout combined
+# with <$sock> / readline. Both moveuclusterd responses ("OK …\r\n
+# …\r\nEND\r\n") fit comfortably in a single kernel read. Perl's
+# stdio layer drained the whole thing into its internal buffer on
+# the first read; by the time we'd consumed line 1 with `<>` and
+# re-armed IO::Select, the kernel-side FD was empty (everything
+# was sitting in Perl's user-space buffer). can_read therefore
+# timed out even though we had the rest of the response in hand —
+# producing the bogus "move server unreachable" warning the user
+# observed.
+#
+# Cure: drop stdio. sysread directly into our own scalar, split
+# lines ourselves, and re-arm IO::Select only when the manual
+# buffer doesn't already contain a complete line.
+sub _read_response {
+    my ($sock, $line_cb) = @_;
+    my $sel = IO::Select->new($sock);
+    my $buf   = '';   # raw sysread buffer (may contain partial line at end)
+    my $bytes = '';   # full response captured for caller
+    while (1) {
+        # Drain any complete lines already in $buf before blocking.
+        while ($buf =~ s/^([^\n]*)\n//) {
+            my $line = $1;
+            $line =~ s/\r$//;
+            $bytes .= "$line\n";
+            $line_cb->($line) if $line_cb;
+            return $bytes if $line =~ /^END/;
+        }
+        my @ready = $sel->can_read($read_timeout);
+        unless (@ready) {
+            warn_msg("read from move server timed out after ${read_timeout}s");
+            return undef;
+        }
+        my $got = sysread($sock, $buf, 4096, length $buf);
+        unless (defined $got) {
+            warn_msg("sysread from move server failed: $!");
+            return undef;
+        }
+        return $bytes if $got == 0; # EOF without END (treat as terminator)
+    }
+}
+
+sub register_expunge_jobs {
+    my @users = @_;
+
+    my $sock = get_server_sock();
+    return 0 unless $sock;
+
+    my $before_ct = outstanding_job_ct();
+    return 0 unless defined $before_ct;
+
+    my @jobs = (); # "uid:src_cid:dest_cid opt1=1 opt2=1", ...
+    foreach my $u (@users) {
+        push @jobs, join(" ", join(":", $u->id, $u->clusterid, "0"), "delete=1", "expungedel=1");
+    }
+    debug("expunging users: " . join(",", map { $_->{user} } @users));
+
+    my $job_cmd = "add_jobs " . join(", ", @jobs);
+    unless ($sock->send("$job_cmd\r\n")) {
+        warn_msg("send(add_jobs) failed: $!");
+        _drop_cache_sock();
+        return 0;
+    }
+    my $resp = _read_response($sock);
+    unless (defined $resp) {
+        _drop_cache_sock();
+        return 0;
+    }
+
+    my $after_ct = outstanding_job_ct();
+    return 0 unless defined $after_ct;
+
+    # if the delta between before_ct and after_ct is at least n% of
+    # what we tried to insert, then we know new non-dup jobs went in,
+    # so let's return 1 to signal that there are non-dups being worked on
+    my $delta              = $after_ct - $before_ct;
+    my $required_delta_pct = 1 - $enqueue_pct;
+    my $required_delta     = $target_queue_depth * $required_delta_pct;
+
+    debug("registered expunge jobs: want_pct=$required_delta_pct, delta=$delta, want_delta=$required_delta");
+
+    return $delta > $required_delta ? 1 : 0;
+}
+
+# Returns the queue depth from the move server, or undef if the
+# move server is unreachable / unresponsive. Callers must treat
+# undef as "unknown — skip this pass".
+sub outstanding_job_ct {
+    my $sock = get_server_sock();
+    return undef unless $sock;
+
+    unless ($sock->send("list_jobs\r\n")) {
+        warn_msg("send(list_jobs) failed: $!");
+        _drop_cache_sock();
+        return undef;
+    }
+
+    my $in_queue;
+    my $resp = _read_response($sock, sub {
+        my $line = shift;
+        $in_queue = $1 if $line =~ /(\d+) queued jobs/;
+    });
+
+    unless (defined $resp) {
+        _drop_cache_sock();
+        return undef;
+    }
+    # If the move server returned without an N-queued-jobs line
+    # (older or malformed protocol), we don't know — treat as
+    # unknown. Default to 0 would falsely make us enqueue forever.
+    unless (defined $in_queue) {
+        warn_msg("move server response had no 'queued jobs' line");
+        return undef;
+    }
+    return $in_queue + 0;
+}
+
+sub _drop_cache_sock {
+    return unless $cache_sock;
+    my ($sock) = @{$cache_sock};
+    eval { $sock->close };
+    undef $cache_sock;
+}
+
+################################################################################
+
+# in this mode, it's just debug... don't write to db.
+if (@ARGV) {
+    my $user = shift;
+    my $u = LJ::load_user($user);
+    __PACKAGE__->work($u->{userid});
+} else {
+    __PACKAGE__->run();
+}

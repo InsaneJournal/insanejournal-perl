@@ -1,0 +1,217 @@
+<?_code
+{
+#line 3
+    use strict;
+    use vars qw(%GET);
+
+    my $u = LJ::get_remote();
+    return "You must be logged in to view this tool." unless $u;
+    return "You don't have 'siteadmin' priv." unless LJ::check_priv($u, "siteadmin", "memcacheview");
+
+    my $prev_hits = LJ::MemCache::get([$u->{'userid'}, "mcrate:$u->{'userid'}"]);
+
+    my $mode = $GET{'host'} ? "host" : "overview";
+    my $target_host = $GET{'host'} || '';
+
+    my $fmt_uptime = sub {
+        my $secs = shift;
+        my $str = '';
+        foreach my $pair ([86400,"d"],[3600,"h"],[60,"m"]) {
+            if ($secs >= $pair->[0]) {
+                my $v = int($secs / $pair->[0]);
+                $str .= "${v}$pair->[1] ";
+                $secs -= $v * $pair->[0];
+            }
+        }
+        return $str || "${secs}s";
+    };
+
+    my $fmt_bytes = sub {
+        my $b = shift || 0;
+        return sprintf("%.2fG", $b / (1024**3)) if $b >= 1024**3;
+        return sprintf("%.1fM", $b / (1024**2)) if $b >= 1024**2;
+        return sprintf("%.1fK", $b / 1024)      if $b >= 1024;
+        return "${b}B";
+    };
+
+    my $fmt_num = sub {
+        my $n = shift || 0;
+        1 while $n =~ s/(\d)(\d{3})(?=\b)/$1,$2/;
+        return $n;
+    };
+
+    my %now_hits;
+    %now_hits = %$prev_hits if $prev_hits;
+
+    my $ret = '';
+
+    if ($mode eq "overview") {
+        $ret .= "<h1>Memcache Overview</h1>\n";
+        $ret .= "<table border='1' cellpadding='6'>\n";
+        $ret .= "<tr>"
+              . "<th>Host</th>"
+              . "<th>Status</th>"
+              . "<th>Hit Rate (lifetime)</th>"
+              . "<th>Hit Rate (interval)</th>"
+              . "<th>Memory Used / Max</th>"
+              . "<th>Items</th>"
+              . "<th>Evictions</th>"
+              . "<th>Connections</th>"
+              . "<th>Uptime</th>"
+              . "<th>Version</th>"
+              . "</tr>\n";
+    } else {
+        $ret .= "<p>[<a href='memcache.bml'>&larr; Overview</a>]</p>\n";
+        $ret .= "<h1>$target_host</h1>\n";
+    }
+
+    foreach my $entry (@LJ::MEMCACHE_SERVERS) {
+        my $host = ref $entry ? $entry->[0] : $entry;
+        next if $mode eq "host" && $host ne $target_host;
+
+        LJ::MemCache::forget_dead_hosts();
+        my $sock = Cache::Memcached::sock_to_host($host);
+
+        my %stat;
+        if ($sock) {
+            foreach my $cmd ("", "slabs") {
+                my $realcmd = "stats" . ($cmd ? " $cmd" : "");
+                foreach (LJ::MemCache::run_command($sock, "$realcmd\r\n")) {
+                    last if $_ eq "END\r\n";
+                    if (/^STAT (\S+) (\S+)/) {
+                        $stat{$cmd}{$1} = $2;
+                    }
+                }
+            }
+        }
+
+        my $is_up   = $sock ? 1 : 0;
+        my $hits    = $stat{''}{'get_hits'}        || 0;
+        my $misses  = $stat{''}{'get_misses'}      || 0;
+        my $total   = $hits + $misses;
+        my $bytes   = $stat{''}{'bytes'}           || 0;
+        my $maxbytes = $stat{''}{'limit_maxbytes'} || 1;
+
+        my $lifetime_rate = $total
+            ? sprintf("%.2f%%", $hits / $total * 100)
+            : "n/a";
+
+        $now_hits{$host} = [$hits, $misses];
+        my $interval_rate = 'n/a';
+        if ($prev_hits && $prev_hits->{$host}) {
+            my $ph = $prev_hits->{$host};
+            my $dh = $hits   - $ph->[0];
+            my $dm = $misses - $ph->[1];
+            my $dt = $dh + $dm;
+            $interval_rate = $dt > 0
+                ? sprintf("%.2f%% / %s req", $dh / $dt * 100, $fmt_num->($dt))
+                : "no new requests";
+        }
+
+        my $mem_str  = $fmt_bytes->($bytes) . " / " . $fmt_bytes->($maxbytes);
+        my $mem_pct  = sprintf("%.1f%%", $bytes / $maxbytes * 100);
+
+        if ($mode eq "overview") {
+            $ret .= "<tr>";
+            $ret .= "<td><a href='memcache.bml?host=" . LJ::eurl($host) . "'>$host</a></td>";
+            $ret .= $is_up
+                ? "<td style='color:green;font-weight:bold'>up</td>"
+                : "<td style='color:red;font-weight:bold'>DOWN</td>";
+            $ret .= "<td>$lifetime_rate</td>";
+            $ret .= "<td>$interval_rate</td>";
+            $ret .= "<td>$mem_str ($mem_pct)</td>";
+            $ret .= "<td align='right'>" . $fmt_num->($stat{''}{'curr_items'}) . "</td>";
+            $ret .= "<td align='right'>" . $fmt_num->($stat{''}{'evictions'})  . "</td>";
+            $ret .= "<td align='right'>" . ($stat{''}{'curr_connections'} || 0) . "</td>";
+            $ret .= "<td>" . ($is_up ? $fmt_uptime->($stat{''}{'uptime'}) : '-') . "</td>";
+            $ret .= "<td>" . ($stat{''}{'version'} || '-') . "</td>";
+            $ret .= "</tr>\n";
+        }
+
+        if ($mode eq "host" && $host eq $target_host) {
+            if (!$is_up) {
+                $ret .= "<p style='color:red'><strong>Host is down or unreachable.</strong></p>\n";
+                next;
+            }
+
+            # Key metrics
+            $ret .= "<h2>Key Stats</h2>\n";
+            $ret .= "<table border='1' cellpadding='5'>\n";
+
+            my @rows = (
+                ["Version",              $stat{''}{'version'}],
+                ["Uptime",               $fmt_uptime->($stat{''}{'uptime'})],
+                ["---"],
+                ["Current items",        $fmt_num->($stat{''}{'curr_items'})],
+                ["Total items stored",   $fmt_num->($stat{''}{'total_items'})],
+                ["Memory used / max",    "$mem_str ($mem_pct)"],
+                ["---"],
+                ["Get hits",             $fmt_num->($hits)],
+                ["Get misses",           $fmt_num->($misses)],
+                ["Hit rate (lifetime)",  $lifetime_rate],
+                ["Hit rate (interval)",  $interval_rate],
+                ["---"],
+                ["Evictions",            $fmt_num->($stat{''}{'evictions'})],
+                ["Reclaimed",            $fmt_num->($stat{''}{'reclaimed'})],
+                ["---"],
+                ["cmd_get",              $fmt_num->($stat{''}{'cmd_get'})],
+                ["cmd_set",              $fmt_num->($stat{''}{'cmd_set'})],
+                ["cmd_delete",           $fmt_num->($stat{''}{'cmd_delete'})],
+                ["---"],
+                ["Curr connections",     $stat{''}{'curr_connections'}],
+                ["Total connections",    $fmt_num->($stat{''}{'total_connections'})],
+                ["---"],
+                ["Bytes read",           $fmt_bytes->($stat{''}{'bytes_read'})],
+                ["Bytes written",        $fmt_bytes->($stat{''}{'bytes_written'})],
+            );
+
+            foreach my $row (@rows) {
+                if ($row->[0] eq "---") {
+                    $ret .= "<tr><td colspan='2' style='border:0;padding:2px'></td></tr>\n";
+                } else {
+                    $ret .= "<tr><th align='left' style='white-space:nowrap'>$row->[0]</th>"
+                          . "<td>$row->[1]</td></tr>\n";
+                }
+            }
+            $ret .= "</table>\n";
+
+            # Slab summary
+            my %slabs_by_class;
+            foreach my $key (keys %{$stat{'slabs'}}) {
+                next unless $key =~ /^(\d+):(.+)$/;
+                $slabs_by_class{$1}{$2} = $stat{'slabs'}{$key};
+            }
+
+            if (%slabs_by_class) {
+                $ret .= "<h2>Slab Classes</h2>\n";
+                my $active   = $stat{'slabs'}{'active_slabs'}  || 0;
+                my $malloced = $fmt_bytes->($stat{'slabs'}{'total_malloced'} || 0);
+                $ret .= "<p>Active slabs: $active &mdash; Total malloced: $malloced</p>\n";
+                $ret .= "<table border='1' cellpadding='5'>\n";
+                $ret .= "<tr><th>Class</th><th>Chunk Size</th><th>Used Chunks</th>"
+                      . "<th>Total Chunks</th><th>Fill %</th><th>Pages</th></tr>\n";
+                foreach my $cls (sort { $a <=> $b } keys %slabs_by_class) {
+                    my $s     = $slabs_by_class{$cls};
+                    my $used  = $s->{'used_chunks'}  || 0;
+                    my $total = $s->{'total_chunks'}  || 1;
+                    my $fill  = sprintf("%.1f%%", $used / $total * 100);
+                    $ret .= "<tr><td>$cls</td>"
+                          . "<td>" . $fmt_bytes->($s->{'chunk_size'}) . "</td>"
+                          . "<td align='right'>$used</td>"
+                          . "<td align='right'>$s->{'total_chunks'}</td>"
+                          . "<td>$fill</td>"
+                          . "<td align='right'>$s->{'total_pages'}</td>"
+                          . "</tr>\n";
+                }
+                $ret .= "</table>\n";
+            }
+        }
+    }
+
+    LJ::MemCache::set([$u->{'userid'}, "mcrate:$u->{'userid'}"], \%now_hits) if $u;
+
+    $ret .= "</table>\n" if $mode eq "overview";
+
+    return $ret;
+}
+_code?>

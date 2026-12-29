@@ -1,0 +1,439 @@
+/* >>> file start: stc/sixhtml/themes/lilia/theme-purplecrush.css */
+ #banner a,#banner a:visited{
+  color:#fff
+}
+body,h1,h2,h3,h4,h5,h6{
+  font-family:'trebuchet ms',helvetica,arial,sans-serif
+}
+body{
+  font-size:12px
+}
+a{
+  color:#9cf;
+  text-decoration:underline
+}
+a:visited{
+  color:#c9f
+}
+a:hover{
+  color:#9C0
+}
+#banner a{
+  text-decoration:none
+}
+#banner a:hover{
+  color:#f9f
+}
+.module-content a{
+  color:#96c;
+  font-weight:700
+}
+.module-content a:visited{
+  color:#bcaace
+}
+.module-content a:hover{
+  color:#9c0
+}
+.archive-header,.comments-header,.comments-open-header,.module-header,.trackbacks-header{
+  p\osition:relative;
+  width:100%;
+  w\idth:auto;
+  margin:0 0 1px;
+  padding:5px 5px 5px 25px;
+  color:#fff;
+  background:url(theme-purplecrush/colitem-header-bg.gif?v=1) 0 50% #A479E7;
+  font-size:14px;
+  font-weight:700;
+  line-height:1
+}
+.archive-open-header a,.archive-open-header a:visited,.comments-header a,.comments-header a:visited,.comments-open-header a,.comments-open-header a:visited,.module-header a,.module-header a:visited,.trackbacks-header a,.trackbacks-header a:visited{
+  color:#fff;
+  font-weight:700
+}
+.archive-header a:hover,.comments-header a:hover,.comments-open-header a:hover,.module-header a:hover,.trackbacks-header a:hover{
+  color:#fff
+}
+body{
+  min-width:780px;
+  color:#666;
+  background:#C784E8
+}
+#container{
+  width:780px;
+  background:url(theme-purplecrush/container-bg.gif?v=1) repeat-y
+}
+#container-inner{
+  margin:0 10px;
+  border-bottom:1px solid #af4ab9;
+  background:url(theme-purplecrush/column-right-bg.gif?v=1) -500px 0 repeat-y
+}
+#banner{
+  width:760px;
+  border-bottom:1px solid #ac4ab9;
+  background:url(theme-purplecrush/banner-bg.gif?v=1) #81359a
+}
+#banner-inner{
+  padding:20px
+}
+.banner-user{
+  width:70px;
+  margin-top:4px;
+  font-size:10px
+}
+.banner-user-photo{
+  border:3px solid #fff
+}
+#banner-header{
+  margin:0;
+  color:#FFF;
+  font-size:30px;
+  font-weight:700;
+  line-height:1
+}
+#banner-description{
+  margin:1px 0;
+  color:#fff;
+  background:0 0;
+  font-size:12px;
+  line-height:1.125
+}
+#alpha{
+  margin:20px 0 20px 20px;
+  width:260px
+}
+#beta{
+  margin:20px 0 0 40px;
+  width:420px
+}
+#delta,#gamma{
+  width:202px
+}
+.date-header{
+  margin:0;
+  color:#06f;
+  font-size:14px;
+  text-transform:uppercase
+}
+.entry-header{
+  margin:10px 0;
+  padding:0 0 0 20px;
+  color:#93C;
+  background:url(theme-purplecrush/entry-header-bg.gif?v=1) no-repeat #fff;
+  font-size:18px;
+  font-weight:700
+}
+.entry-content{
+  margin:0
+}
+.entry-footer{
+  margin:0 0 20px;
+  border-top:1px solid #ccf;
+  padding-top:2px;
+  color:#666;
+  font-weight:400
+}
+.entry{
+  margin-bottom:20px
+}
+.content-nav{
+  padding-top:0
+}
+.module-calendar .module-content{
+  margin:5px 0 15px
+}
+.module-calendar .module-content table,.module-mmt-calendar .module-content table{
+  font-size:11px
+}
+.module-mmt-calendar .module-header a,.module-mmt-calendar .module-header a:visited{
+  color:#93c
+}
+.module-mmt-calendar .module-header a:hover{
+  color:#069
+}
+.module-powered{
+  margin:20px 0
+}
+.module-powered .module-content{
+  margin:0;
+  padding:10px;
+  border:1px solid #96c;
+  color:#96c;
+  background:url(theme-purplecrush/powered-bg.gif?v=1) #ecdffa
+}
+.module-powered a,.module-powered a:visited{
+  color:#90c
+}
+.module-powered a:hover{
+  color:#9c0
+}
+.module-photo{
+  background:0 0
+}
+.module-photo img{
+  border:1px solid #dce1e4
+}
+.module-list-item{
+  margin:5px 0;
+  padding-left:12px;
+  background:url(theme-purplecrush/li-bg.gif?v=1) 0 .5em no-repeat
+}
+.typelist-thumbnailed .module-list{
+  margin:0
+}
+.typelist-thumbnailed .module-list-item{
+  margin:0 0 1px;
+  padding:0;
+  border:1px solid #d9dee1;
+  background:url(theme-purplecrush/typelist-thumbnailed-bg.gif?v=1) #ecdffa
+}
+.typelist-thumbnail{
+  background:#fff
+}
+.module-featured-photo img{
+  width:414px
+}
+.module-recent-photos .module-content{
+  margin:6px 0 0
+}
+.module-recent-photos .module-list{
+  margin:0
+}
+.module-recent-photos .module-list-item{
+  width:64px;
+  margin:0 6px 6px 0;
+  padding:0;
+  background:0 0
+}
+.module-recent-photos .module-list-item a{
+  border:1px solid #39c;
+  padding:1px;
+  background:#fff
+}
+.module-recent-photos .module-list-item a:hover{
+  border-color:#f93
+}
+.layout-calendar #beta{
+  overflow:visible
+}
+.module-mmt-calendar{
+  width:420px
+}
+.module-mmt-calendar .module-header{
+  margin:0;
+  border:0;
+  padding:0;
+  color:#937cb6;
+  background:0 0;
+  font-size:14px;
+  font-weight:400;
+  text-align:right;
+  text-transform:uppercase
+}
+.module-mmt-calendar td,.module-mmt-calendar th{
+  border-right:1px solid #eee;
+  padding:2px;
+  text-align:right;
+  font-weight:400
+}
+.module-mmt-calendar table{
+  margin-top:5px;
+  border-right:1px solid #eee;
+  color:#fff;
+  background:#cbb8e9
+}
+.module-mmt-calendar th{
+  background:#a78dce
+}
+.module-mmt-calendar td{
+  border-bottom:1px solid #eee;
+  background:url(theme-purplecrush/calendar-td-bg.gif?v=1) #ecdffa
+}
+.module-mmt-calendar .weekday-7,td.day-14,td.day-21,td.day-28,td.day-35,td.day-42,td.day-7{
+  border-right:none
+}
+.day-photo a{
+  border:1px solid #96c;
+  padding:1px;
+  background:#fff
+}
+.day-photo a:hover{
+  border-color:#0cf
+}
+.layout-moblog1 #container-inner{
+  background-position:-220px 0
+}
+.layout-moblog1 #pagebody{
+  background:url(theme-purplecrush/column-left-bg.gif?v=1) -580px 0 repeat-y
+}
+.layout-moblog1 #alpha{
+  width:200px
+}
+.layout-moblog1 #beta{
+  width:320px;
+  margin:20px 0 20px 20px
+}
+.layout-moblog1 #gamma{
+  width:160px;
+  margin:20px 0 20px 40px
+}
+.layout-moblog1 .entry{
+  margin-bottom:40px
+}
+.layout-moblog1 .module-recent-photos .module-content{
+  margin:6px 0 0 12px
+}
+.layout-moblog1 .module-powered .module-content{
+  margin-right:20px
+}
+.layout-moblog2 #container-inner{
+  background-position:-350px 0
+}
+.layout-moblog2 #pagebody{
+  background:url(theme-purplecrush/column-left-bg.gif?v=1) -690px 0 repeat-y
+}
+.layout-moblog2 #pagebody-inner{
+  background:url(theme-purplecrush/column-right-bg.gif?v=1) -160px 0 repeat-y
+}
+.layout-moblog2 #alpha{
+  width:70px
+}
+.layout-moblog2 #beta{
+  width:300px;
+  margin:0 0 0 40px
+}
+.layout-moblog2 #gamma{
+  width:170px;
+  margin:0 0 0 40px
+}
+.layout-moblog2 #delta{
+  float:left;
+  width:100px;
+  margin:0 0 0 20px
+}
+.layout-moblog2 .comments-header,.layout-moblog2 .comments-open-header,.layout-moblog2 .module-header,.layout-moblog2 .trackbacks-header{
+  margin:20px 0 1px
+}
+.layout-moblog2 .date-header{
+  margin-top:20px
+}
+.layout-moblog2 .module-photo .module-content,.layout-moblog2 .module-recent-photos .module-list{
+  margin:0
+}
+.layout-moblog2 .content-nav{
+  padding-top:20px
+}
+.layout-moblog2 .module-photo img{
+  width:80px;
+  height:auto
+}
+.layout-moblog2 .module-recent-photos .module-content{
+  margin:0;
+  padding:0;
+  background:0 0
+}
+.layout-moblog2 .module-recent-photos .module-list-item{
+  margin:0 0 5px
+}
+.layout-moblog2 .module-powered .module-content{
+  margin-right:20px
+}
+.layout-timeline #container-inner{
+  background-position:-420px 0
+}
+.layout-timeline #alpha{
+  width:338px
+}
+.layout-timeline #beta{
+  width:362px
+}
+.layout-timeline #delta,.layout-timeline #gamma{
+  width:170px
+}
+.layout-timeline .module-recent-photos .module-content{
+  padding:0 0 10px
+}
+.layout-timeline .module-recent-photos .module-list{
+  margin:7px 7px 0 0
+}
+.layout-one-column body{
+  min-width:620px;
+  color:#ccc;
+  background:url(theme-purplecrush/body-bg.gif?v=1) repeat-x #343f4a
+}
+.layout-one-column #container{
+  width:620px;
+  background:url(theme-purplecrush/one-column-container-bg.gif?v=1) repeat-y
+}
+.layout-one-column #banner{
+  width:600px;
+  background:url(theme-purplecrush/banner-bg.gif?v=1) #81359a
+}
+.layout-one-column #container-inner{
+  margin:0 10px;
+  border-bottom:1px solid #5b626a;
+  background:0 0
+}
+.layout-one-column #alpha{
+  width:560px
+}
+.layout-two-column-left #container-inner{
+  background:0 0
+}
+.layout-two-column-left #pagebody{
+  background:url(theme-purplecrush/column-left-bg.gif?v=1) -580px 0 repeat-y
+}
+.layout-two-column-left #alpha{
+  width:200px
+}
+.layout-two-column-left #beta{
+  width:500px;
+  margin:20px 0 0 20px
+}
+.layout-two-column-left .module-powered .module-content{
+  margin-right:20px
+}
+.layout-two-column-right #pagebody{
+  background:url(theme-purplecrush/column-right-bg.gif?v=1) -260px 0 repeat-y
+}
+.layout-two-column-right #container-inner{
+  background:0 0
+}
+.layout-two-column-right #alpha{
+  width:500px
+}
+.layout-two-column-right #beta{
+  width:200px;
+  margin:20px 0 0 40px
+}
+.layout-two-column-right .module-powered .module-content{
+  margin-right:20px
+}
+.layout-three-column #container-inner{
+  background-position:-260px 0
+}
+.layout-three-column #pagebody{
+  background:url(theme-purplecrush/column-left-bg.gif?v=1) -580px 0 repeat-y
+}
+.layout-three-column #alpha{
+  width:200px
+}
+.layout-three-column #beta{
+  width:280px;
+  margin:20px 0 20px 20px
+}
+.layout-three-column #gamma{
+  width:200px;
+  margin:20px 0 20px 40px
+}
+.layout-three-column .module-powered .module-content{
+  margin-right:20px
+}
+.entry-header A,.entry-header A:hover,.entry-header A:visited{
+  color:#93C;
+  text-decoration:none
+}
+.appwidget-journalpromo{
+  margin-bottom:40px
+}
+/* <<< file end: stc/sixhtml/themes/lilia/theme-purplecrush.css */
+/*# map link was there [theme-purplecrush.css.map] */

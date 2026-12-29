@@ -1,0 +1,51 @@
+;; -*- coding: utf-8 -*-
+.btn.status|staleness=1
+.btn.status|notes=Submit button for form
+.btn.status=Change Status
+
+.error.db|staleness=1
+.error.db=There has been a database error processing your request.
+
+.error.invalid|staleness=1
+.error.invalid=Invalid status type
+
+.error.nochange.expunged|staleness=1
+.error.nochange.expunged=This account has been purged from the system.
+
+.error.nochange.suspend|staleness=1
+.error.nochange.suspend|notes=You can't change a journal to be unsuspended. This message is for users who attempt to do so.
+.error.nochange.suspend=Cannot change journal status from suspended.
+
+.header.success|staleness=1
+.header.success=Success
+
+.journalstatus.about|staleness=1
+.journalstatus.about=If you want to delete or undelete your journal, this is where you do it.  Once you delete your journal you have 30 days to undelete it, just in case you change your mind.  After 30 days, the journal will be permanently deleted and there will be no way to recover it.
+
+.journalstatus.head|staleness=1
+.journalstatus.head=Journal Activation Status
+
+.journalstatus.select.activated|staleness=1
+.journalstatus.select.activated=Activated
+
+.journalstatus.select.deleted|staleness=1
+.journalstatus.select.deleted=Deleted
+
+.journalstatus.select.head|staleness=1
+.journalstatus.select.head=Status:
+
+.journalstatus.select.suspended|staleness=1
+.journalstatus.select.suspended=Suspended
+
+.message.deleted|staleness=1
+.message.deleted=If you wish to undelete this journal, you can return to this page at any time in the next 30 days to undelete it.
+
+.message.nochange|staleness=1
+.message.nochange=Your journal status has been left as <b>[[statusvis]]</b>.
+
+.message.success|staleness=1
+.message.success=Your journal status has been successfully changed to <b>[[statusvis]]</b>.
+
+.title|staleness=1
+.title=Account Status
+

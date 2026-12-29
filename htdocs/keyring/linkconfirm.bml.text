@@ -1,0 +1,261 @@
+.title=Confirm this journal
+
+.head=Add [[user]] to a keyring?
+.intro=Someone signed in to the keyring <strong>[[masked]]</strong> has asked to add <strong>[[user]]</strong> to it. They already had this journal's password to get this far. Confirming below finishes it.
+.warn=If you did not expect this, do not confirm. Close this page and change your journal's password -- whoever asked knows the current one.
+
+.effect.head=What changes if you confirm
+.effect.switch=You will be able to switch to this journal from that keyring without logging in again.
+.effect.recovery=After [[days]] days, this journal will stop offering "email me a password reset". Until then, nothing changes, and the link can be undone from the email we sent you.
+
+
+.btn.confirm=Confirm
+
+.error.badtoken=That confirmation link is not valid. It may have already been used.
+.error.used=That confirmation link has already been used.
+.error.gone=This request is no longer waiting for confirmation.
+.error.already=This journal is already on that keyring.
+.error.recentemail=This journal's email address was changed recently, so it cannot be added to a keyring yet. Please try again in a couple of weeks.
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+
+.done.head=Added to the keyring
+.done.text=<strong>[[user]]</strong> is now on that keyring.
+.done.recovery=The journal's email addresses have been told it was added. That message is only for anyone who did not expect this; if it was you, there is nothing to do with it. Email password recovery for this journal stays available for the next [[days]] days, and after that the keyring is how this journal is reached.
+
+.undo.head=Keep "[[user]]" on this keyring?
+.undo.intro="[[user]]" is on a keyring. If you meant it to be, keep it and you are done. If you did not, enter the journal's password and remove it: the journal itself is not changed, with the same password and the same entries.
+.undo.field.password=Journal password (needed to remove it):
+.undo.btn.keep=Yes, keep it
+.undo.btn.remove=No, remove it
+.undo.kept.head=Nothing changed
+.undo.kept.text="[[user]]" stays on the keyring. There is nothing else to do.
+.undo.done.head=Removed
+.undo.done.text="[[user]]" is no longer on that keyring. Email password recovery for it works as it did before.
+.undo.bad.head=That link is no longer valid
+.undo.bad.text=It may already have been used, or the journal may have been removed from the keyring another way. Nothing has changed.
+.error.badtoken=That link is no longer valid. It may already have been used.
+.error.notlinked=That journal is not on a keyring. Nothing to remove.
+.error.badpassword=That password is not right. Nothing has changed. If you no longer know it, you can still reset it by email from the lost-password page for the next few days, then come back to this link.
+
+.decline.head=Refuse this request
+.decline.intro=This refuses the request to add "[[user]]" to a keyring. The journal is not changed, and it stays free to be added to a keyring later if you ever want that.
+.decline.block=Also stop anyone asking to add this journal to a keyring in future. You can undo this later with the journal's own password, on the "Remove a journal from a keyring" page.
+.decline.btn=No, refuse it
+.decline.done.head=Refused
+.decline.done.text=The request for "[[user]]" has been refused and the journal is free again.
+.decline.done.already=There was nothing left to refuse -- the request had already lapsed or been answered. Nothing is pending for "[[user]]".
+.decline.bad.head=That link is no longer valid
+.decline.bad.text=It may already have been used, or the request may have lapsed on its own. Nothing is pending.
+
+.mail.link_start.subject=Add Journal to Keyring
+.mail.link_start.body<<
+A request has been made to add your [[sitename]] journal "[[user]]" to the keyring [[masked]].
+
+To confirm the request, follow this link:
+
+    [[confirm]]
+
+To refuse it, follow this link:
+
+    [[decline]]
+
+If you do nothing, the request expires within a day and your journal is not changed.
+
+If you did not make this request, change your journal's password at [[siteroot]]/changepassword.bml
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.link_confirm.subject=Journal Added to Keyring
+.mail.link_confirm.body<<
+Your [[sitename]] journal "[[user]]" has been added to a keyring.
+
+If you did this, there is nothing more to do.
+
+If you did not do this, follow this link to remove it from the keyring. You will need the journal's password:
+
+    [[undo]]
+
+This link expires in [[days]] days.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.link_instant.subject=Journal Added to Keyring
+.mail.link_instant.body<<
+Your [[sitename]] journal "[[user]]" has been added to the keyring registered to this email address.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.recovery_linked.subject=Lost Password
+.mail.recovery_linked.body<<
+A request has been made to reset the password for your [[sitename]] journal "[[user]]".
+
+This journal is on a keyring, so its password cannot be reset by email. To change it, sign in to the keyring:
+
+    [[keyring]]
+
+To remove the journal from the keyring using the journal's password:
+
+    [[disown]]
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.recovery_hold.subject=Lost Password
+.mail.recovery_hold.body<<
+A request has been made to reset the password for your [[sitename]] journal "[[user]]".
+
+This journal was recently removed from a keyring. Password reset by email is not available for [[hours]] hours after that. Please try again later.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.unlink.subject=Journal Removed from Keyring
+.mail.unlink.body<<
+Your [[sitename]] journal "[[user]]" has been removed from a keyring.
+
+Password reset by email for this journal is available again in [[hours]] hours.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.pwundo.head=Keep the new password for "[[user]]"?
+.pwundo.intro=The keyring holding "[[user]]" changed its password. Undoing this puts the previous password back and removes the journal from that keyring, so the keyring cannot change it again.
+.pwundo.effect=Anyone signed in to the journal under the new password is signed out. Email password recovery for the journal comes back after about a day.
+.pwundo.btn.keep=Yes, keep the new password
+.pwundo.btn.remove=No, put the old password back and remove it from the keyring
+.pwundo.kept.head=Nothing changed
+.pwundo.kept.text="[[user]]" keeps its new password and stays on the keyring. There is nothing else to do.
+.pwundo.done.head=Undone
+.pwundo.done.text="[[user]]" has its previous password back and is no longer on that keyring.
+.pwundo.bad.head=That link is no longer valid
+.pwundo.bad.text=It may already have been used, or its seven days may have passed. Nothing has changed.
+
+.mail.journal_password_change.subject=Change of Password
+.mail.journal_password_change.body<<
+The password for your [[sitename]] journal "[[user]]" has been changed from its keyring.
+
+If you did this, there is nothing more to do.
+
+If you did not do this, follow this link to restore the previous password and remove the journal from the keyring:
+
+    [[undo]]
+
+This link expires in [[days]] days.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.support_unlink.subject=Journal Removed from Keyring
+.mail.support_unlink.body<<
+The journal "[[user]]" has been removed from your [[sitename]] keyring by support.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.support_delete.subject=Keyring Deleted
+.mail.support_delete.body<<
+Your [[sitename]] keyring has been deleted by support. It held no journals.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.recovery_release_owner.subject=Keyring Recovery Requested
+.mail.recovery_release_owner.body<<
+You have asked to recover your [[sitename]] keyring by releasing its journals.
+
+This link completes it:
+
+    [[confirm]]
+
+Every journal will come off the keyring and the keyring will be deleted. The journals themselves are not changed: same passwords, same entries. Each one goes back to ordinary email password recovery shortly afterwards, and each is told what happened.
+
+If you did not ask for this, stop it here:
+
+    [[cancel]]
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.recovery_keep_owner.subject=Keyring Recovery Requested
+.mail.recovery_keep_owner.body<<
+You have asked to take back your [[sitename]] keyring.
+
+This link completes it:
+
+    [[confirm]]
+
+You will need your recovery phrase if you set one, a code if you use two-factor, and the passwords of some of the journals on the keyring.
+
+Afterwards, every journal on the keyring is told that it changed hands and is sent a link that takes it off. Until that offer runs out you will not be able to change any of their passwords from the keyring.
+
+If you did not ask for this, stop it here:
+
+    [[cancel]]
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.recovery_released.subject=Journal Removed from Keyring
+.mail.recovery_released.body<<
+Your [[sitename]] journal "[[user]]" is no longer on a keyring. The keyring it was on has been recovered by its owner, and recovering it released every journal on it.
+
+Your journal is not otherwise changed. Its own password still works, and email password recovery for it starts working again in [[hours]] hours.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.recovery_detach.subject=Keyring Recovered
+.mail.recovery_detach.body<<
+The keyring your [[sitename]] journal "[[user]]" is on has been recovered, and now has a new password.
+
+Your journal has not been changed and its own password still works. If you would rather it were not on that keyring, this link takes it off:
+
+    [[undo]]
+
+The link works for [[days]] days. For that same period the keyring cannot change your journal's password, so there is no hurry to decide.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.

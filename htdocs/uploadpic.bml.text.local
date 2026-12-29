@@ -1,0 +1,153 @@
+;; -*- coding: utf-8 -*-
+.btn.proceed|staleness=1
+.btn.proceed=Proceed
+
+.btn.save|staleness=1
+.btn.save=Save Settings
+
+.curpics|staleness=1
+.curpics=Current Pictures
+
+.curpics.desc2|staleness=1
+.curpics.desc2=Here are the pictures you've uploaded in the past. You can assign keywords to them so you can use them by keyword later, select which one to use as your default, or delete old ones. To upload a new one, use the form at the top of the page.
+
+.error.badurl|staleness=1
+.error.badurl=The address for the picture to be uploaded does not look correct.  It should start with <b>https://</b>
+
+.error.filetoolarge|staleness=1
+.error.filetoolarge=Image uploaded is too large.  File size cannot exceed [[maxsize]].
+
+.error.giffiletoolarge|staleness=1
+.error.giffiletoolarge=The GIF image you uploaded is too large.  GIF file size cannot exceed [[maxsize]].
+
+.error.imagetoolarge|staleness=1
+.error.imagetoolarge=The dimensions of your image ([[imagesize]]) exceed maximum size.  Your picture can only be 100x100 pixels large.  Use a image/photo editing program to reduce the image to thumbnail-size.
+
+.error.invalidimage|staleness=1
+.error.invalidimage=Invalid image file.
+
+.error.keywords|staleness=1
+.error.keywords=You used the keyword "[[ekw]]" for multiple pictures.  One was randomly chosen, but likely not the one you wanted.  You may want to go back and fix that.
+
+.error.nomediauploads.delete|staleness=1
+.error.nomediauploads.delete=Unable to delete userpics at this time.  Media modification is currently disabled for the site.
+
+.error.toomanykeywords|staleness=1
+.error.toomanykeywords=The [[?numwords|keyword|keywords]] "[[words]]" [[?numwords|has|have]] not been saved as [[?numwords|its|their]] user picture icon already has [[max]] keywords.
+
+.error.toomanypics4|staleness=1
+.error.toomanypics4=You are already at your limit of [[num]] [[?num|userpic|userpics]]. You cannot upload this userpic until you delete <a [[aopts]]>one of your existing ones</a>.
+
+.error.toomanypics_standout|staleness=1
+.error.toomanypics_standout=You are at your limit of [[num]] [[?num|userpic|userpics]]. You cannot upload any more userpics until you delete one of your existing ones.
+
+.error.unsupportedtype|staleness=1
+.error.unsupportedtype=Files of type [[filetype]] are not supported.  You can only upload GIF, PNG or JPG files.  Nearly all image/photo programs can do this conversion for you.
+
+.error.urlerror|staleness=1
+.error.urlerror=An error ocurred while trying to fetch your image.
+
+.fromfile|staleness=1
+.fromfile=From <u>F</u>ile:
+
+.fromfile.key|staleness=1
+.fromfile.key|notes=Enter here a <b>lower-case</b> version of the letter you underlined in ".fromfile". This is the shortcut key for the fromfile option.
+.fromfile.key=f
+
+.fromurl|staleness=1
+.fromurl=From U<u>R</u>L:
+
+.fromurl.key|staleness=1
+.fromurl.key|notes=Enter here a <b>lower-case</b> version of the letter you underlined in ".fromurl". This is the shortcut key for the fromurl option.
+.fromurl.key=r
+
+.imagesize.by|staleness=1
+.imagesize.by|notes=This character is inserted between two numbers to indicate "by" when specifying image dimensions, for example "100x100".
+.imagesize.by=x
+
+.kilobytes|staleness=1
+.kilobytes=KB
+
+.label.comment|staleness=1
+.label.comment=Comment:
+
+.label.comment.desc|staleness=1
+.label.comment.desc=Optional description of this picture for your friends.
+
+.label.default|staleness=1
+.label.default=Default
+
+.label.delete|staleness=1
+.label.delete=Delete
+
+.label.formats.desc|staleness=1
+.label.formats.desc=Acceptable formats are GIF, JPG and PNG.
+
+.label.keywords|staleness=1
+.label.keywords=Keywords:
+
+.label.keywords.desc|staleness=1
+.label.keywords.desc=Comma-separated list of terms you'll use to select this picture.
+
+.makedefault|staleness=1
+.makedefault=Make this your <u>d</u>efault picture
+
+.makedefault.key|staleness=1
+.makedefault.key|notes=Enter here a <b>lower-case</b> version of the letter you underlined in ".makedefault". This is the shortcut key for the makedefault option.
+.makedefault.key=d
+
+.nodefault|staleness=1
+.nodefault=No Default Picture
+
+.noneupload2|staleness=1
+.noneupload2=You have no pictures uploaded.  Please upload one using the form above.
+
+.nopics|staleness=1
+.nopics=No Pictures
+
+.piclimitstatus|staleness=1
+.piclimitstatus=Currently uploaded: [[current]] out of [[max]]. 
+
+.restriction.fileformat|staleness=1
+.restriction.fileformat=File format must be either PNG, GIF or JPG
+
+.restriction.filesize|staleness=1
+.restriction.filesize=File size must be less than 40k
+
+.restriction.imagesize2|staleness=1
+.restriction.imagesize2=If dimensions are larger than 100x100 pixels, you will be taken to the Create Userpic page
+
+.restriction.keywords|staleness=1
+.restriction.keywords=Picture will be unusable if keywords are not supplied
+
+.restriction.keywords.faq|staleness=1
+.restriction.keywords.faq=Picture will be unusable if <a [[aopts]]>keywords</a> are not supplied
+
+.title|staleness=1
+.title=Edit User Pictures
+
+.title2|staleness=1
+.title2|notes=This is the new page title.  .title is used by multisearch.bml.
+.title2=Edit Userpics
+
+.uploaddesc|staleness=1
+.uploaddesc=Use the form below to upload a new picture.
+
+.uploaddesc.fb|staleness=1
+.uploaddesc.fb=Upload a thumbnail of an image hosted on your <a [[aopts]]>[[sitename]]</a> account as a new user picture.
+
+.uploaddesc.userpicfactory|staleness=1
+.uploaddesc.userpicfactory=Upload a JPG image of any size and we'll send you to the Userpic Factory where you can easily crop and resize it.
+
+.uploadheader|staleness=1
+.uploadheader=Upload a New Picture
+
+.uploadheader.fb|staleness=1
+.uploadheader.fb=Upload a New Picture From ScrapBook
+
+.warning.keywords|staleness=1
+.warning.keywords=One or more of your pictures do not have keywords defined and thus cannot currently be used
+
+.warning.keywords.faq|staleness=1
+.warning.keywords.faq=One or more of your pictures do not have <a [[aopts]]>keywords</a> defined and thus cannot currently be used
+

@@ -1,0 +1,124 @@
+;; -*- coding: utf-8 -*-
+.back2|staleness=1
+.back2=Advanced Customization
+
+.back2styles|staleness=1
+.back2styles=Your Styles
+
+.btn.change|staleness=1
+.btn.change=Change
+
+.btn.create|staleness=1
+.btn.create=Create
+
+.btn.delete|staleness=1
+.btn.delete=Delete
+
+.btn.edit|staleness=1
+.btn.edit=Edit
+
+.btn.savechanges|staleness=1
+.btn.savechanges=Save Changes
+
+.btn.use|staleness=1
+.btn.use=Use
+
+.createstyle.header|staleness=1
+.createstyle.header=Create Style
+
+.createstyle.label.name|staleness=1
+.createstyle.label.name=Name:
+
+.delete.confirm|staleness=1
+.delete.confirm=Are you sure you want to delete style #[[id]]?
+
+.editstyle.title|staleness=1
+.editstyle.title=Edit Style
+
+.error.cantbeauthenticated|staleness=1
+.error.cantbeauthenticated=You could not be authenticated as the specified user.
+
+.error.cantcreatestyle|staleness=1
+.error.cantcreatestyle=Style not created: Database error
+
+.error.invalidlayertype|staleness=1
+.error.invalidlayertype=Invalid layer type: [[name]] is not a [[type]] layer
+
+.error.layerhierarchymismatch|staleness=1
+.error.layerhierarchymismatch=Layer hierarchy mismatch: [[layername]] is not a child [[type]] layer of [[parentname]]
+
+.error.layernotfound|staleness=1
+.error.layernotfound=Layer not found: [[layer]]
+
+.error.layernotpublic|staleness=1
+.error.layernotpublic=Layer not public: [[layer]]
+
+.error.maxstyles|staleness=1
+.error.maxstyles=You have reached your maximum number of styles.
+
+.error.notloggedin|staleness=1
+.error.notloggedin=You must be logged in to view your styles.
+
+.error.notyourstyle|staleness=1
+.error.notyourstyle=You do not own this style.
+
+.error.stylenotfound|staleness=1
+.error.stylenotfound=Style not found.
+
+.error.usercantuseadvanced|staleness=1
+.error.usercantuseadvanced=The selected user's account type does not allow advanced customization.
+
+.error.youcantuseadvanced|staleness=1
+.error.youcantuseadvanced=Your account type does not allow advanced customization.
+
+.layerid|staleness=1
+.layerid=#[[id]]
+
+.nav.yourlayers|staleness=1
+.nav.yourlayers=Your Layers
+
+.stylelayers.header|staleness=1
+.stylelayers.header=Style Layers
+
+.stylelayers.label.corelanguage|staleness=1
+.stylelayers.label.corelanguage=Language (i18nc):
+
+.stylelayers.label.coreversion|staleness=1
+.stylelayers.label.coreversion=Core Version:
+
+.stylelayers.label.language|staleness=1
+.stylelayers.label.language=Language (i18n):
+
+.stylelayers.label.layerid|staleness=1
+.stylelayers.label.layerid=Layerid:
+
+.stylelayers.label.layout|staleness=1
+.stylelayers.label.layout=Layout:
+
+.stylelayers.label.theme|staleness=1
+.stylelayers.label.theme=Theme:
+
+.stylelayers.label.user|staleness=1
+.stylelayers.label.user=User:
+
+.stylelayers.select.layout.other|staleness=1
+.stylelayers.select.layout.other=Other ...
+
+.stylelayers.select.layout.user|staleness=1
+.stylelayers.select.layout.user=[[layername]] (#[[id]])
+
+.styleoptions.header|staleness=1
+.styleoptions.header=Style Options
+
+.title|staleness=1
+.title=Your Styles
+
+.yourstyles.header|staleness=1
+.yourstyles.header=Your Styles
+
+.yourstyles.layername|staleness=1
+.yourstyles.layername=[[name]] (<a [[aopts]]>#[[id]]</a>)
+
+.yourstyles.none|staleness=1
+.yourstyles.none=none
+

@@ -1,0 +1,25 @@
+;; -*- coding: utf-8 -*-
+.error.notconfigured|staleness=1
+.error.notconfigured=This site is not configured with PGP support.
+
+.error.nousername|staleness=1
+.error.nousername=No username specified.
+
+.info.desc|staleness=1
+.info.desc=Don't know what a public key is?  Read more about <a [[aoptspgp]]>PGP</a> and <a [[aoptsgpg]]>GPG</a>.
+
+.info.head|staleness=1
+.info.head=Information
+
+.info.upload|staleness=1
+.info.upload=Want to upload your key?  Click <a [[aopts]]>here</a>.
+
+.label|staleness=1
+.label=Public key for [[user]]:
+
+.nokey|staleness=1
+.nokey=[[user]] has not uploaded a public key yet.
+
+.title|staleness=1
+.title=View Public Key
+

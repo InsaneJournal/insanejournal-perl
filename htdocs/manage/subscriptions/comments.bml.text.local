@@ -1,0 +1,4 @@
+;; -*- coding: utf-8 -*-
+.error.threads|staleness=1
+.error.threads=Your account level doesn't allow watching threads, but you can still watch the entire entry by clicking below.
+

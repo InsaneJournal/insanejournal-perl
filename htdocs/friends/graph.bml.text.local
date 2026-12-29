@@ -1,0 +1,13 @@
+;; -*- coding: utf-8 -*-
+.error.unknownuser.header|staleness=1
+.error.unknownuser.header=Unknown user
+
+.error.unknownuser.text|staleness=1
+.error.unknownuser.text=No user with that username. Sorry.
+
+.reloadnote|staleness=1
+.reloadnote=If the image doesn't load, press reload.
+
+.user|staleness=1
+.user=User: [[user]] (<a [[aopts]]>user info</a>)
+

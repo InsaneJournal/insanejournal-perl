@@ -1,0 +1,393 @@
+#
+# Welcome to the anime.look scheme
+#
+# by ....
+#        Jason Vervlied
+#        squeaky@insanejournal.com
+#
+############################################
+
+##################### little stuff ######################
+_parent=>global.look
+
+H1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#F9933E" SIZE=+2><B>%%DATA%%</B></FONT>
+H1/FOLLOW_CHOICES=>{D}<FONT FACE="Arial,Helvetica" COLOR="#F9933E"><B>%%DATA%%</B></FONT>
+HEAD1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#F9933E"><B>%%DATA%%</B></FONT>
+
+H2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#F9933E" SIZE=-1><B>%%DATA%%</B></FONT>
+HEAD2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#F9933E" SIZE=-1><B>%%DATA%%</B></FONT>
+
+BH=>{D}<P ALIGN=CENTER><FONT FACE="Arial,Helvetica" COLOR="#FE7300" SIZE=-1><B>%%DATA%%</B></FONT>
+
+HR=><P ALIGN="CENTER"><FONT COLOR=#FE7300>*</FONT></P>
+
+NEWLINE=>{D}<BR>
+
+STANDOUTO<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT><TABLE ALIGN=CENTER CELLPADDING=8 BORDER=1 BGCOLOR=#FFFFFF BORDERCOLORLIGHT=#BBBBBB BORDERCOLORDARK=#777777><TR><TD VALIGN=CENTER>
+%%DATA%%
+</TD></TR></TABLE></CENTER>
+<=STANDOUTO
+
+STANDOUT<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT>
+<table cellspacing=0 cellpadding=0 border=0 bgcolor="#FEC46D">
+ <tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr><tr>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td valign=top>
+%%DATA%%
+
+  </td>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+ </tr><tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr>
+</table>
+</FONT>
+</CENTER>
+<=STANDOUT
+
+EMCOLOR=>{S}#FEC46D
+HOTCOLOR=>{S}#ff0000
+EMCOLORLITE=>{S}#ffdfb2
+screenedbarcolor=>{S}#d0d0d0
+
+#####################################
+##########Main Page##################
+#####################################
+
+
+PAGE<=
+{F}<!DOCTYPE html>
+<HTML>
+<meta http-equiv="Content-Language" content="en-us">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<head>
+  <?LOAD_PAGE_INFO?>
+  <?schemecss honeycomb.css schemecss?>
+  <link href="<?siteroot?>/stc/default.css" rel="stylesheet" type="text/css">
+  <style type=text/css>
+  <!--
+%%css%%
+  -->
+  </style>
+<?_code
+    use strict;
+    LJ::need_res("stc/lj_base-app.css");
+
+    my $crumb_up;
+    if(LJ::get_active_crumb() ne '')
+    {
+        my $parentcrumb = LJ::get_parent_crumb();
+        $crumb_up = "<link rel='up' title='$parentcrumb->[0]' href='$parentcrumb->[1]' />";
+    }
+    return $crumb_up;
+_code?>
+<TITLE>%%title%%</TITLE>
+<?_code LJ::res_includes() _code?>
+%%head%%
+
+<script language="JavaScript1.2" src="<?siteroot?>/files/menu.js"></script>
+
+<script language="JavaScript1.2">
+<!--
+
+function loadMenus() {
+<?_code
+    my $remote = LJ::get_remote();
+    my $remuser;
+    my $ret;
+    if ($remote->{'user'}){
+    $remuser =$remote->{'user'};
+    }
+
+    if ($remuser) {
+        $ret .= "    window.MyJournal = new Menu(\"My Journal\");\n";
+        $ret .= "    MyJournal.addMenuItem(\"$ML{'link.update'}\", \"this.window.location='/update.bml'\");\n";
+        $ret .= "    MyJournal.addMenuItem(\"$ML{'link.richupdate'}\", \"this.window.location='/update.bml?rich=1'\");\n";
+        $ret .= "    MyJournal.addMenuItem(\"$ML{'link.recent'}\", \"this.window.location='/users/$remuser'\");\n";
+        $ret .= "    MyJournal.addMenuItem(\"$ML{'link.calendar'}\", \"this.window.location='/users/$remuser/calendar'\");\n";
+        $ret .= "    MyJournal.addMenuItem(\"$ML{'link.friends'}\", \"this.window.location='/users/$remuser/friends'\");\n";
+        $ret .= "    MyJournal.addMenuItem(\"$ML{'link.memories'}\", \"this.window.location='/memories.bml?user=$remuser'\");\n";
+        $ret .= "    MyJournal.menuItemBgColor = \"#FEC46D\";\n";
+        $ret .= "    MyJournal.menuHiliteBgColor = \"#442B00\";\n";
+        $ret .= "    MyJournal.fontSize = 14;\n";
+        $ret .= "    MyJournal.menuItemBorder = 0;\n\n";
+
+        $ret .= "    window.MyAccount = new Menu(\"My Account\");\n";
+        $ret .= "    MyAccount.addMenuItem(\"$ML{'link.userinfo'}\", \"this.window.location='/userinfo.bml?user=$remuser'\");\n";
+        $ret .= "    MyAccount.addMenuItem(\"$ML{'link.privatemessages'}\", \"this.window.location='/privatemessages.bml'\");\n";
+        $ret .= "    MyAccount.addMenuItem(\"$ML{'link.logout'}\", \"this.window.location='/logout.bml'\");\n";
+        $ret .= "    MyAccount.menuItemBgColor = \"#FEC46D\";\n";
+        $ret .= "    MyAccount.menuHiliteBgColor = \"#442B00\";\n";
+        $ret .= "    MyAccount.fontSize = 14;\n";
+        $ret .= "    MyAccount.menuItemBorder = 0;\n\n";
+
+        $ret .= "    window.Customize = new Menu(\"Customize\");\n";
+        $ret .= "    Customize.addMenuItem(\"$ML{'link.modify'}\", \"this.window.location='/modify.bml'\");\n";
+        $ret .= "    Customize.addMenuItem(\"$ML{'link.style'}\", \"this.window.location='/createstyle.bml'\");\n";
+        $ret .= "    Customize.addMenuItem(\"$ML{'link.editstyle'}\", \"this.window.location='/editstyle.bml'\");\n";
+        $ret .= "    Customize.addMenuItem(\"$ML{'link.s2'}\", \"this.window.location='/customize/'\");\n";
+        $ret .= "    Customize.addMenuItem(\"$ML{'link.s2.links'}\", \"this.window.location='/manage/links.bml'\");\n";
+        $ret .= "    Customize.menuItemBgColor = \"#FEC46D\";\n";
+        $ret .= "    Customize.menuHiliteBgColor = \"#442B00\";\n";
+        $ret .= "    Customize.fontSize = 14;\n";
+        $ret .= "    Customize.menuItemBorder = 0;\n\n";
+
+        $ret .= "    window.MySettings = new Menu(\"My Settings\");\n";
+        $ret .= "    MySettings.addMenuItem(\"$ML{'link.editinfo'}\", \"this.window.location='/manage/profile/'\");\n";
+        $ret .= "    MySettings.addMenuItem(Customize);\n";
+        $ret .= "    MySettings.addMenuItem(\"$ML{'link.editfriends'}\", \"this.window.location='/friends/'\");\n";
+        $ret .= "    MySettings.addMenuItem(\"$ML{'link.oldentries'}\", \"this.window.location='/editjournal.bml'\");\n";
+        $ret .= "    MySettings.addMenuItem(\"$ML{'link.emailpost'}\", \"this.window.location='/manage/emailpost.bml'\");\n";
+        $ret .= "    MySettings.addMenuItem(\"$ML{'link.pictures'}\", \"this.window.location='/editpics.bml'\");\n";
+        $ret .= "    MySettings.addMenuItem(\"$ML{'link.journalstatus'}\", \"this.window.location='/accountstatus.bml'\");\n";
+        $ret .= "    MySettings.addMenuItem(\"$ML{'link.password'}\", \"this.window.location='https://www.insanejournal.com/changepassword.bml'\");\n";
+        $ret .= "    MySettings.addMenuItem(\"$ML{'link.siteopts'}\", \"this.window.location='/manage/siteopts.bml'\");\n";
+        $ret .= "    MySettings.menuItemBgColor = \"#FEC46D\";\n";
+        $ret .= "    MySettings.menuHiliteBgColor = \"#442B00\";\n";
+        $ret .= "    MySettings.fontSize = 14;\n";
+        $ret .= "    MySettings.menuItemBorder = 0;\n\n";
+
+        return $ret;
+    }
+ _code?>
+
+    window.Asylum = new Menu("Aslums");
+    Asylum.addMenuItem("<?_ml link.communities _ml?>", "this.window.location='/asylum/'");
+    Asylum.addMenuItem("<?_ml link.createcomm _ml?>", "this.window.location='/asylum/create.bml'");
+    Asylum.addMenuItem("<?_ml link.managecomm _ml?>", "this.window.location='/asylum/manage.bml'");
+    Asylum.addMenuItem("<?_ml link.syn _ml?>", "this.window.location='/syn/'");
+    Asylum.menuItemBgColor = "#FEC46D";
+    Asylum.menuHiliteBgColor = "#442B00";
+    Asylum.fontSize = 14;
+    Asylum.menuItemBorder = 0;
+
+    window.Support = new Menu("Need Meds?");
+    Support.addMenuItem("<?_ml link.support _ml?>", "this.window.location='/support/'");
+    Support.addMenuItem("<?_ml link.faq _ml?>", "this.window.location='/support/faq.bml'");
+    Support.addMenuItem("<?_ml link.lostpassword _ml?>", "this.window.location='/lostinfo.bml'");
+    Support.menuItemBgColor = "#FEC46D";
+    Support.menuHiliteBgColor = "#442B00";
+    Support.fontSize = 14;
+    Support.menuItemBorder = 0;
+
+    window.Search = new Menu("Search");
+    Search.addMenuItem("<?_ml link.dirlocation _ml?>", "this.window.location='/directory.bml'");
+    Search.addMenuItem("<?_ml link.dirinterest _ml?>", "this.window.location='/interests.bml'");
+    Search.addMenuItem("<?_ml link.random _ml?>", "this.window.location='/random.bml'");
+    Search.menuItemBgColor = "#FEC46D";
+    Search.menuHiliteBgColor = "#442B00";
+    Search.fontSize = 14;
+    Search.menuItemBorder = 0;
+
+        Search.writeMenus();
+
+}
+// -->
+</script>
+</head>
+
+<body %%bodyopts%%>
+<?_code LJ::MasterAccount->strip_frame_html(LJ::MasterAccount::current_url()) _code?>
+
+<?_code LJ::notify_pm() _code?>
+
+<table border=0 class=banner>
+ <tr>
+  <td width=306 height=128>
+   <img border="0" src="<?imgprefix?>/etteluap/honeycomb_new/ijlogo.gif" align="left" width="306" height="128" usemap="#logo_map" ismap="ismap" />
+   <map name='logo_map' id='logo_map'>
+    <area shape='rectangle' alt='write' coords='148,18,185,37' href='<?siteroot?>/update.bml?mode=full&rich=1' />
+    <area shape='rectangle' alt='read'  coords='188,35,218,47' href='<?siteroot?>/directorysearch.bml' />
+    <area shape='rectangle' alt='share' coords='217,46,256,57'  href='<?siteroot?>/create.bml' />
+   </map>
+  </td>
+  <td valign=top>
+   <table width=100% height=128 border=0>
+    <tr>
+     <td valign=center>
+       <?_code
+        my $remote = LJ::get_remote();
+        my $remuser;
+        if ($remote->{'user'}){
+         $remuser = $remote->{'user'};
+        }
+        my $uri = BML::get_uri();
+        if ($remuser) {
+         $ret .= '<p style="font-size:15px"><?_ml loggedin _ml?></b>&nbsp;';
+         $ret .= LJ::ljuser($remuser);
+         $ret .= '</p>';
+        } else {
+         $ret .= "<form action=\"$LJ::SITEROOT/login.bml\" method='post'>";
+         $ret .= "<input type='hidden' name='mode' value='login'>";
+         $ret .= "<?_ml Username _ml?>:&nbsp;<input type=\"text\" name=\"user\" size=\"15\" class=\"login\"><br><?_ml Password _ml?>:&nbsp;<input type=\"password\" name=\"password\" size=\"10\" class=\"login\">&nbsp;&nbsp;<input type=image src=\"$LJ::IMGPREFIX/insane/login_but.gif\" width=\"48\" height=\"15\" border=\"0\" align=\"center\">";
+         $ret .= '</form>';
+        }
+        return $ret;
+       _code?>
+      </td>
+      <td width=100px>
+      &nbsp;
+      </td>
+      <td valign=center>
+       <form action="/multisearch.bml">
+        <?_ml honeycomb.searchij _ml?>:
+        <?_code
+         my $ret;
+         my ($cur, $val) = ("user", "");
+         my ($uri, $args) = (BML::get_uri(), BML::get_query_string());
+         if ($uri eq '/interests.bml' && $args =~ /int=(.+?)(&|$)/) {
+          $cur = "int";
+          $val = LJ::durl($1);
+         }
+         if ($FORM{'s_loc'}) {
+          $cur = "region";
+         }
+
+         my $hval = LJ::ehtml($val);
+         $ret .= "<input id='searchlj' type='text' name='q' size='15' class='login' value='$hval'> ";
+         $ret .= "<br>";
+         $ret .= BML::ml("honeycomb.searchby");
+         $ret .= ":&nbsp;\n";
+         $ret .= '<select style="FONT-SIZE: 10px; FONT-FAMILY: verdana, arial, helvetica" name=type>';
+         foreach my $it (
+          ["user", BML::ml("Username")],
+          ["email", BML::ml("Email")],
+          ["region", BML::ml("honeycomb.search.region")],
+          ["int", BML::ml("honeycomb.search.int")],
+          ["aolim", BML::ml("honeycomb.search.aolim")],
+          ["icq", BML::ml("honeycomb.search.icq")],
+          ["yahoo", BML::ml("honeycomb.search.yahoo")],
+          ["msn", BML::ml("honeycomb.search.msn")],
+          ["jabber", BML::ml("honeycomb.search.jabber")],
+         ) {
+          next if ($it->[0] eq "region" && $LJ::DISABLED{'directory'});
+          my $sel = $cur eq $it->[0] ? " SELECTED" : "";
+          $ret .= "<option value=$it->[0]$sel>$it->[1]";
+         }
+         return BML::noparse($ret);
+        _code?>
+        </select>
+        <img src="<?imgprefix?>/dot.gif" width="1" height="5">
+        <input type=submit value="<?_ml btn.search _ml?>" class="login">
+       </form>
+      </td>
+     </tr>
+    </table>
+  </td>
+</table>
+<table width=100%>
+ <tr>
+   <td>
+     <?breadcrumbs?>
+   </td>
+ </tr>
+</table>
+<table width=95% align=center>
+ <tr>
+  <td valign=top style="width:125px;min-width:120px;max-width:120px;white-space:nowrap">
+        <?_code
+         my $remote = LJ::get_remote();
+         my $remuser;
+         my $ret;
+         if ($remote->{'user'}){
+          $remuser =$remote->{'user'};
+         }
+
+         if ($remuser) {
+          $ret .= '<table class=nav>';
+          $ret .= "<tr>\n";
+          $ret .= "<td class=head>\n";
+          $ret .= "<a href=\"javascript:window.showMenu(window.MyJournal);\" onMouseOver=\"window.status='My Journal'; return true;\" onMouseOut=\"window.status=''; return true;\" class=nav2><b class=nav2>My Journal</b>";
+          $ret .= "</td>\n";
+          $ret .= "</tr>\n";
+          $ret .= "</table><br>\n";
+          $ret .= '<table class=nav>';
+          $ret .= "<tr>\n";
+          $ret .= "<td class=head>\n";
+          $ret .= "<a href=\"javascript:window.showMenu(window.MyAccount);\" onMouseOver=\"window.status='My Account'; return true;\" onMouseOut=\"window.status=''; return true;\" class=nav2><b class=nav2>My Account</b>";
+          $ret .= "</td>\n";
+          $ret .= "</tr>\n";
+          $ret .= "</table><br>\n";
+          $ret .= '<table class=nav>';
+          $ret .= "<tr>\n";
+          $ret .= "<td class=head>\n";
+          $ret .= "<a href=\"javascript:window.showMenu(window.MySettings);\" onMouseOver=\"window.status='My Settings'; return true;\" onMouseOut=\"window.status=''; return true;\" class=nav2><b class=nav2>My Settings</b>";
+          $ret .= "</td>\n";
+          $ret .= "</tr>\n";
+          $ret .= "</table><br>\n";
+         } else {
+          $ret .= "<table class=nav>\n";
+          $ret .= "<tr><td class=head>\n";
+          $ret .= "<a href='$LJ::SITEROOT/create.bml' class=nav2><b class=nav2><?_ml link.create _ml?></b></a>";
+          $ret .= "</td></tr>\n";
+          $ret .= "</table><br>\n";
+          $ret .= "<table class=nav>\n";
+          $ret .= "<tr><td class=head>\n";
+          $ret .= "<a href='$LJ::SITEROOT/login.bml' class=nav2><b class=nav2><?_ml link.login _ml?></b></a>";
+          $ret .= "</td></tr>\n";
+          $ret .= "</table><br>\n";
+         }
+
+         # Outside the branch above, so it is offered signed in or not.
+         if (my $kr = LJ::MasterAccount->nav_link_html(class => "nav2")) {
+          $ret .= "<table class=nav>\n<tr><td class=head>\n";
+          $ret .= $kr;
+          $ret .= "</td></tr>\n</table><br>\n";
+         }
+         return $ret;
+        _code?>
+        <table class=nav>
+        <tr>
+            <td class=head>
+              <a href="javascript:window.showMenu(window.Asylum);" onMouseOver="window.status='Asylums'; return true;" onMouseOut="window.status=''; return true;" class=nav2><b class=nav2><b class=nav2><?_ml link.communities _ml?></b></a>
+            </td>
+          </tr>
+        </table>
+        <br>
+        <table class=nav>
+          <tr>
+           <td class=head>
+             <a href="javascript:window.showMenu(window.Search);" onMouseOver="window.status='Find Users'; return true;" onMouseOut="window.status=''; return true;" class=nav2><b class=nav2>Find Users</b></a>
+           </td>
+          </tr>
+        </table>
+        <br>
+        <table class=nav>
+         <tr>
+           <td class=head>
+            <a href="javascript:window.showMenu(window.Support);" onMouseOver="window.status='Support'; return true;" onMouseOut="window.status=''; return true;" class=nav2><b class=nav2><?_ml needhelp _ml?></b></a>
+          </td>
+         </tr>
+        </table>
+    <br>
+  </td>
+  <td valign=top>
+   %%BODY%%
+  </td>
+ </tr>
+ </table>
+</table>
+ <center>
+   <p>Please read our <a href='$LJ::SITEROOT/legal/coppa.bml'>COPPA</a>, <a href='$LJ::SITEROOT/legal/tos.bml'>TOS</a>, and <a href='$LJ::SITEROOT/legal/privacy.bml'>Privacy Policies</a></p>
+</center>
+<SCRIPT LANGUAGE="JavaScript1.2"><!--
+  loadMenus();
+//-->
+</SCRIPT>
+
+</body>
+
+</html>
+<=PAGE

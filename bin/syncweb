@@ -1,0 +1,11 @@
+#!/bin/sh
+#
+# Note: this used to be the script, but then I just
+# made it an ljmaint tool, so it gets locking for free.
+#
+# Note 2: full path because without it, cron won't find
+# it without modifying its path, which we could do, but
+# this is easier.
+
+/home/lj/bin/ljmaint.pl syncweb \;
+

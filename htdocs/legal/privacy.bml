@@ -1,0 +1,155 @@
+<?page
+title=>Privacy Policy
+body<=
+<?_code
+    LJ::set_active_crumb('privacy');
+_code?>
+<?h1 Our promise to you... h1?>
+<?p
+We collect the information described below to operate and improve the
+service, to keep it secure, and to prevent and investigate abuse.  We will
+not sell your information or give it to others, except as described in this
+policy or as required by law.  Further, we will not send you junk mail
+either.  The only things we email you will be things you explicitly ask for
+(like a password reminder), mailing lists that you sign up for, or
+notifications about your account status.
+p?>
+<?h1 All the information we gather... h1?>
+<?p
+The following is a table that summarizes all the information we collect
+from users and how we use it:
+p?>
+<P>
+<TABLE WIDTH=100% BORDER=0 CELLPADDING=5 CELLSPACING=1>
+<TR BGCOLOR=<?emcolor?>><TD><B>Information</B></TD><TD><B>How we use it...</B></TD></TR>
+
+<!-------------------------------->
+<TR VALIGN=TOP><TD><B>
+Email Address
+</B></TD><TD>
+Your email address is collected to have an address to send you
+lost password notifications.  Also, collecting email addresses
+serves as a way to limit abuse of the system, in that we only 
+allows accounts to remain active when the email address has
+been verified.<P>
+
+Your email address is only displayed publicly on your user info page
+if you have selected the "Show my contact information" checkbox in
+your user profile.<P>
+
+We only send you mail once when you create your account, to verify 
+your address, and then only when you request lost user account
+information be sent to you.  Also, we may send you "InsaneJournal
+news" if you select that option in your user profile.<P>
+
+Your email address is never given away or sold to third-parties.
+One exception is that if you explicitly check the "Send me special
+promotions" check box in your user profile, we can then authorize
+a third-party to email you.  However, we've never done this, nor
+do we plan to.  It was mainly included as an option to ascertain how
+many users would be interested in it.
+</TD></TR>
+<!----------------------------->
+<!-------------------------------->
+<TR VALIGN=TOP><TD><B>
+Name/Handle
+</B></TD><TD>
+When creating a journal, we ask that you provide your name or handle to be listed
+at the top of your journal.  This does not have to be your real name if you'd prefer.
+</TD></TR>
+<!----------------------------->
+<!-------------------------------->
+<TR VALIGN=TOP><TD><B>
+Birthday
+</B></TD><TD>
+We ask for your birthday at account creation time, we do this to verify that you are over 13 years of age and for our own statistical purposes.
+</TD></TR>
+<!----------------------------->
+<!-------------------------------->
+<TR VALIGN=TOP><TD><B>
+Gender
+</B></TD><TD>
+We optionally ask for your gender (male or female), for our own statistical purposes.  The default is <TT>(Unspecified)</TT> and you may leave it like that if you'd like.  This is not displayed publicly, although be aware people can often guess your sex from your username, name, and/or journal entries.
+</TD></TR>
+<!----------------------------->
+<!-------------------------------->
+<TR VALIGN=TOP><TD><B>
+Webpage
+</B></TD><TD>
+You can optionally enter your website's URL.  If you list it, it will show up your
+public user information page so others may visit your website.
+</TD></TR>
+<!----------------------------->
+<!-------------------------------->
+<TR VALIGN=TOP><TD><B>
+AOL IM, ICQ
+</B></TD><TD>
+If you check the "Show my contact information" checkbox and you also provide your AOL Instant Messanger screenname and/or your ICQ UIN, they will be displayed publicly on your user information page so that others will be able to more easily contact you.
+</TD></TR>
+<!----------------------------->
+<!-------------------------------->
+<TR VALIGN=TOP><TD><B>
+City, State, Zip, Country
+</B></TD><TD>
+All this information is optional.  If you provide it, and also choose to be listed in the
+user directory, then this information is used to determine what region to show your
+link under.
+</TD></TR>
+<!----------------------------->
+<!-------------------------------->
+<TR VALIGN=TOP><TD><B>
+Your picture
+</B></TD><TD>
+You do not have to upload a picture.  However, you can choose to upload
+a picture of yourself, your cat, a drawing, whatever.  Whatever you do upload
+will be used to represent yourself in various parts of the site, along with
+your name and username.
+</TD></TR>
+<!----------------------------->
+</TABLE>
+
+<?h1 IP addresses, cookies, and logs h1?>
+<?p
+In addition to the profile information above, our servers automatically
+record technical information about visits to the site &mdash; including your
+IP address, browser and device information, and the pages you request
+&mdash; whether or not you are logged in.  This is standard for web services
+and is used to operate the site, diagnose problems, and keep the service
+secure.
+p?>
+<?p
+<b>Cookies.</b>  We use cookies to keep you logged in and to remember your
+preferences.  We also set a browser-identifier cookie that lets us recognize
+a browser across requests.  These cookies are used to provide the service
+and to detect and prevent abuse, such as spam, harassment, and evasion of
+account bans.
+p?>
+<?p
+<b>Comments.</b>  When you post a comment, the owner of the journal can
+choose whether the commenter's IP address is recorded, using the comment
+settings on their journal.  Where that setting records IP addresses for
+logged-out (anonymous) comments, we also record the browser-identifier
+cookie described above for those comments.  We use this information only to
+investigate and respond to abuse &mdash; for example, to connect harassing
+comments left while logged out to the account responsible &mdash; and to
+enforce our Terms of Service.
+p?>
+<?p
+<b>How we use and share this information.</b>  We use IP addresses, cookies,
+and logs to operate and secure the service, to prevent and investigate
+abuse, and to enforce our Terms of Service.  We keep this information for as
+long as it is needed for those purposes.  We do not sell it, and we do not
+give it to third parties except as required by law or to respond to illegal
+activity, as described in our <a href="/legal/tos.bml">Terms of Service</a>.
+p?>
+
+<?h1 Anything else? h1?>
+<?p
+Are we forgetting anything?  Do you have any other questions we can answer for you
+and place on this page so others don't have the same questions?  Contact us
+<a href="/support/submit.bml">here</a>.
+p?>
+
+
+<=body
+page?>

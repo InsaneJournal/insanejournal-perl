@@ -1,0 +1,156 @@
+        <?_code
+         my $remote = LJ::get_remote();
+         my $remuser;
+         my $ret;
+         if ($remote->{'user'}){
+          $remuser =$remote->{'user'};
+         }
+         if ($remuser) {
+          $ret .= '<table class=nav>';
+          $ret .= "<tr>\n";
+          $ret .= "<td class=head>\n";
+          $ret .= "<b class=nav2><?_ml greeting _ml?> <?ljuser ";
+          $ret .= $remuser;
+          $ret .= " ljuser?></b>\n";
+          $ret .= "</td>\n";
+          $ret .= "</tr>\n";
+          $ret .= "<tr>\n";
+          $ret .= "<td>\n";
+          $ret .= "&nbsp;&nbsp;&nbsp;-&nbsp;<a href='$LJ::SITEROOT/users/";
+          $ret .= $remuser;
+          $ret .= "' class=nav><?_ml link.recent _ml?></a>";
+          $ret .= "<br>&nbsp;&nbsp;&nbsp;-&nbsp;<a href='$LJ::SITEROOT/users/";
+          $ret .= $remuser;
+          $ret .= "/calendar' class=nav><?_ml link.calendar _ml?></a>";
+          $ret .= "<br>&nbsp;&nbsp;&nbsp;-&nbsp;<a href='$LJ::SITEROOT/users/";
+          $ret .= $remuser;
+          $ret .= "/friends' class=nav><?_ml link.friends _ml?></a>";
+          $ret .= "<br>&nbsp;-&nbsp;<a href='$LJ::SITEROOT/userinfo.bml?user=";
+          $ret .= $remuser;
+          $ret .= "' class=nav><?_ml link.userinfo _ml?></a>";
+          $ret .= "<br>&nbsp;-&nbsp;<a href='$LJ::SITEROOT/memories.bml?user=";
+          $ret .= $remuser;
+          $ret .= "' class=nav><?_ml link.memories _ml?></a>";
+          $ret .= "<br>&nbsp;-&nbsp;<a href='$LJ::SITEROOT/logout.bml' class=nav>";
+          $ret .= "<?_ml link.logout _ml?></a>";
+          $ret .= "</td>\n";
+          $ret .= "</tr>\n";
+          $ret .= "</table><br>\n";
+         } else {
+          $ret .= "<table class=nav style='font-size: 16px'>\n";
+          $ret .= "<tr><td class=head>\n";
+          $ret .= "<a href='$LJ::SITEROOT/login.bml' class=nav2><b class=nav2><?_ml link.login _ml?></b></a>";
+          $ret .= "</td></tr>\n";
+          $ret .= "</table><br>\n";
+         }
+         return $ret;
+        _code?>
+        <table class=nav>
+        <tr>
+        <td class=head>
+        <b><a href=<?siteroot?>/index.bml class=nav2><b class=nav2><?_ml link.home _ml?></b></a>
+        </td>
+        <tr>
+        <td>
+        &nbsp;-&nbsp;<a href=<?siteroot?>/create.bml class=nav><?_ml link.create _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/update.bml?mode=full class=nav><?_ml link.update _ml?></a>
+        <br>&nbsp;&nbsp;-&nbsp;<a href=<?siteroot?>/update.bml?mode=full&rich=1 class=nav><?_ml link.richupdate _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/privatemessages.bml class=nav><?_ml link.privatemessages _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/asylum/ class=nav><?_ml link.communities _ml?></a>
+        <br>&nbsp;&nbsp;&nbsp;-&nbsp;<a href=<?siteroot?>/asylum/create.bml class=nav><?_ml link.createcomm _ml?></a>
+        <br>&nbsp;&nbsp;&nbsp;-&nbsp;<a href=<?siteroot?>/asylum/manage.bml class=nav><?_ml link.managecomm _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/syn/ class=nav><?_ml link.syn _ml?></a>
+        </td>
+        </tr>
+        </table>
+       <br />
+        <table class=nav>
+         <tr>
+          <td class=head>
+           <b class=nav2>Customize your Journal</b>
+          </td>
+         </tr>
+         <tr>
+          <td>   
+        &nbsp;-&nbsp;<a href=<?siteroot?>/modify.bml class=nav><?_ml link.modify _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/createstyle.bml class=nav><?_ml link.style _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/editstyle.bml class=nav><?_ml link.editstyle _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/customize/ class=nav><?_ml link.s2 _ml?></a>
+        <br>&nbsp;&nbsp;-&nbsp;<a href=<?siteroot?>/manage/links.bml class=nav><?_ml link.s2.links _ml?></a>
+          </tr>
+         </td>
+        </table>
+        <br>
+        <table class=nav style="font-size: 16px">
+         <tr>
+          <td class=head>   
+           <a href=<?siteroot?>/paidaccounts/ class=nav2><b class=nav2><?_ml link.paidaccounts _ml?></b></a>
+          </td>
+         </tr>
+        </table>
+        <br>
+        <table class=nav>
+          <tr>
+           <td class=head> 
+             <b class=nav2>Find Users</b>
+           </td>
+          </tr>
+          <tr>
+           <td>
+            &nbsp;-&nbsp;<a href=<?siteroot?>/directory.bml class=nav><?_ml link.dirlocation _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=<?siteroot?>/interests.bml class=nav><?_ml link.dirinterest _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=<?siteroot?>/random.bml class=nav><?_ml link.random _ml?></a>
+          </td>
+         </tr>
+        </table>
+        <br><table class=nav>
+         <tr>
+          <td class=head>   
+           <b class=nav2><?_ml editjournal _ml?></b>
+          </td>  
+         </tr>
+         <tr>
+          <td>
+           &nbsp;-&nbsp;<a href=<?siteroot?>/editinfo.bml class=nav><?_ml link.editinfo _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/friends/index.bml class=nav><?_ml link.editfriends _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/editjournal.bml class=nav><?_ml link.oldentries _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/manage/emailpost.bml class=nav><?_ml link.emailpost _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/editpics.bml class=nav><?_ml link.pictures _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/accountstatus.bml class=nav><?_ml link.journalstatus _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/changepassword.bml class=nav><?_ml link.password _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=<?siteroot?>/manage/siteopts.bml class=nav><?_ml link.siteopts _ml?></a>
+          </td>
+         </tr>
+        </table>
+        <br><table class=nav>
+         <tr>
+          <td class=head>
+            <b class=nav2><?_ml needhelp _ml?></b>
+          </td>
+         </tr>
+         <tr>
+          <td>
+            &nbsp;-&nbsp;<a href=<?siteroot?>/lostinfo.bml class=nav><?_ml link.lostpassword _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=<?siteroot?>/support/faq.bml class=nav><?_ml link.faq _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=<?siteroot?>/support/ class=nav><?_ml link.support _ml?></a>
+          </td>
+         </tr>
+        </table>
+        <table class=nav>
+         <tr>
+          <br /><td class=head>
+            <a href=<?siteroot?>/developer/ class=nav2><b class=nav2><?_ml link.developer _ml?></b></a>
+          </td>
+         </tr>
+         <tr>
+          <td>
+            &nbsp;-&nbsp;<a href=<?siteroot?>/developer/styles.bml class=nav><?_ml link.stylesystem _ml?></a>
+            <br>&nbsp&nbsp;-&nbsp;<a href=<?siteroot?>/developer/views.bml class=nav><?_ml link.viewtypes _ml?></a>
+            <br>&nbsp&nbsp;-&nbsp;<a href=<?siteroot?>/developer/varlist.bml class=nav><?_ml link.variablelist _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=<?siteroot?>/developer/embedding.bml class=nav><?_ml link.embedding _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=<?siteroot?>/developer/protocol.bml class=nav><?_ml link.protocol _ml?></a>
+            <br>&nbsp&nbsp;-&nbsp;<a href=<?siteroot?>/developer/modelist.bml class=nav><?_ml link.modelist _ml?></a>
+
+         </td>
+        </tr>
+       </table>

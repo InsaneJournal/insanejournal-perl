@@ -1,0 +1,4 @@
+;; -*- coding: utf-8 -*-
+.error.notloggedin|staleness=1
+.error.notloggedin=You must <a [[aopts]]>login</a> to use the directory.
+

@@ -1,0 +1,67 @@
+;; -*- coding: utf-8 -*-
+.anonuser|staleness=1
+.anonuser=<i>(Anonymous)</i>
+
+.button.more|staleness=1
+.button.more=More Options...
+
+.button.post|staleness=1
+.button.post=Post Comment
+
+.confirm.action|staleness=1
+.confirm.action=Are you sure you wish to delete the selected comments?
+
+.deletedpost|staleness=1
+.deletedpost=<b>(Deleted post)</b>
+
+.deleteduser|staleness=1
+.deleteduser=<i>(Deleted user: [[username]])</i>
+
+.fromip|staleness=1
+.fromip=(from [[ip]])
+
+.noreplies|staleness=1
+.noreplies=No replies
+
+.nosubject|staleness=1
+.nosubject=(no subject)
+
+.posted|staleness=1
+.posted=Comment Posted Successfully
+
+.qr.spellcheck|staleness=1
+.qr.spellcheck=Check spelling and preview
+
+.replysuspended|staleness=1
+.replysuspended=<b>(Reply from suspended user)</b>
+
+.screenedpost|staleness=1
+.screenedpost=<b>(Screened Post)</b>
+
+.select|staleness=1
+.select=Select
+
+.subjectdeleted|staleness=1
+.subjectdeleted=[deleted]
+
+.talkmulti.delete|staleness=1
+.talkmulti.delete=Delete
+
+.talkmulti.deletespam|staleness=1
+.talkmulti.deletespam=Delete as Spam
+
+.talkmulti.des|staleness=1
+.talkmulti.des=<b>Mass action</b> on selected comments:
+
+.talkmulti.screen|staleness=1
+.talkmulti.screen=Screen
+
+.talkmulti.submit|staleness=1
+.talkmulti.submit=Perform Action
+
+.talkmulti.unscreen|staleness=1
+.talkmulti.unscreen=Unscreen
+
+.title|staleness=1
+.title=Read Comments
+

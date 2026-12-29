@@ -1,0 +1,44 @@
+;; -*- coding: utf-8 -*-
+.comm.success|staleness=1
+.comm.success=Success
+
+.comm.text|staleness=1
+.comm.text<<
+You have been added to [[comm]].
+Click <a [[aopts]]>here</a> to add the community to your friends list.
+.
+
+.commjoin.text|staleness=1
+.commjoin.text<<
+You have approved the membership request of [[user]] in [[comm]].
+Click <a [[aopts]]>here</a> to visit the member list for this community to set
+other options for this user.
+.
+
+.error.actionperformed|staleness=1
+.error.actionperformed=This action has already been performed
+
+.error.approving|staleness=1
+.error.approving=There was an error approving this request to join.
+
+.error.internerr.invalidaction|staleness=1
+.error.internerr.invalidaction=Internal error: invalid action
+
+.error.invalidargument|staleness=1
+.error.invalidargument=Invalid argument given
+
+.error.unknownactiontype|staleness=1
+.error.unknownactiontype=Unknown action type
+
+.shared.success|staleness=1
+.shared.success=Success
+
+.shared.text|staleness=1
+.shared.text<<
+You have been given posting access to [[shared]].
+Click <a [[aopts]]>here</a> to add the shared journal to your friends list.
+.
+
+.title|staleness=1
+.title=Action Approval
+

@@ -1,0 +1,52 @@
+<?_code
+{
+    use strict;
+    use vars qw(%GET %POST);
+
+    my $remote = LJ::get_remote();
+    return "You must first <a href=\"$LJ::SITEROOT/login.bml?ret=1\">log in</a>."
+        unless $remote;
+
+    return "You don't have access to use this tool."
+        unless LJ::remote_has_priv($remote, "moneyenter");
+
+    my $ret = "<h2>Set Disk Quota</h2>";
+    $ret .= "<p><b>Note:</b> this page is a hack so that we have control over users' disk quota while the disk quota bonus ";
+    $ret .= "feature is disabled site-wide.  This page should die when diskquota purchase is enabled.</p>";
+
+    unless (LJ::did_post()) {
+        $ret .= "<form method='post' action='set_quota.bml''>";
+        $ret .= LJ::form_auth();
+        $ret .= "<tt>User:</tt> " . LJ::html_text({ 'name' => 'user', 'size' => 15, 'maxlength' => 15 }) . " ";
+        $ret .= "<tt>Size:</tt> " . LJ::html_text({ 'name' => 'size', 'size' => 3,  'maxlength' => 4  }) . " mb";
+        $ret .= "<p>" . LJ::html_submit('Set Quota') . "</p>";
+        $ret .= "</form>";
+        return $ret;
+    }
+
+    # load user
+    my $user = LJ::canonical_username($POST{'user'});
+    my $u = LJ::load_user($user, "force");
+    return "Invalid user: '$user'" unless $u;
+
+    # save chanes
+    if (LJ::did_post()) {
+        return "<b>Invalid form submission.</b>" unless LJ::check_form_auth();
+        return "too big" if $POST{size} > 10_000;
+
+        # note that the expiration date of these rows is $LJ::EndOfTime so that we can
+        # find/purge/whatever them later
+
+        my $dbh = LJ::get_db_writer();
+        my $curr_size = $dbh->selectrow_array
+            ("SELECT size FROM paidexp WHERE userid=? AND item='diskquota' AND expdate=FROM_UNIXTIME(?)",
+             undef, $u->{userid}, $LJ::EndOfTime);
+
+        $dbh->do("REPLACE INTO paidexp SET userid=?, item='diskquota', size=?, daysleft=0, expdate=FROM_UNIXTIME(?)",
+                 undef, $u->{userid}, $POST{size}, $LJ::EndOfTime);
+
+        return "<?h1 Success! h1?><?p Disk quota changed for " . LJ::ljuser($u) . ": $curr_size => $POST{size}. p?>";
+    }
+}
+_code?>
+

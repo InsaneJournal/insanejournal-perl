@@ -1,0 +1,151 @@
+;; -*- coding: utf-8 -*-
+.bindip.label|staleness=1
+.bindip.label=Bind to IP address:
+
+.bindip.no|staleness=1
+.bindip.no=No (works with all ISPs)
+
+.bindip.yes|staleness=1
+.bindip.yes=Yes (safer)
+
+.error.notuser|staleness=1
+.error.notuser=Username not found.  Would you like to <a [[aopts]]>create an account</a> using this username?
+
+.expire.btn.neverexpire|staleness=1
+.expire.btn.neverexpire=Change expiration mode to NEVER
+
+.expire.btn.sessiononly|staleness=1
+.expire.btn.sessiononly=Change expiration mode to SESSION ONLY
+
+.expire.neverexpire.text|staleness=1
+.expire.neverexpire.text=Your login will <b>never expire</b>, so if you're at a public internet terminal, a school, library, or other place where people may be using this computer shortly, make sure you log out when you're done!  Or, change your login mode to expire when you close your browser:
+
+.expire.sessiononly.text|staleness=1
+.expire.sessiononly.text=Your login will expire after you close your browser.  If this is your own computer and you're the only user, you may want to set your login expiration such that it never expires:
+
+.links.head|staleness=1
+.links.head=Links
+
+.links.text|staleness=1
+.links.text=In the future this page will have all sorts of links and relevant information, but for now here are a few places you may want to go:
+
+.loggedin.head2|staleness=1
+.loggedin.head2=Welcome back to [[sitename]]!
+
+.loggedin.suggest1|staleness=1
+.loggedin.suggest1=Did you know you can now easily add a photo?
+
+.loggedin.suggest2|staleness=1
+.loggedin.suggest2=See the latest updates to your friends' journals.
+
+.loggedin.suggest4|staleness=1
+.loggedin.suggest4=Customize your [[siteabbrev]] experience.
+
+.loggedin.suggesthead1|staleness=1
+.loggedin.suggesthead1=Update your Journal
+
+.loggedin.suggesthead2|staleness=1
+.loggedin.suggesthead2=Read your friends page
+
+.loggedin.suggesthead3|staleness=1
+.loggedin.suggesthead3=My [[siteabbrev]]
+
+.loggedin.text2|staleness=1
+.loggedin.text2=You're logged in as [[username]]. Go have fun. Here are some suggestions...
+
+.login.autologin|staleness=1
+.login.autologin=Log in automatically on this computer
+
+.login.bindcookie|staleness=1
+.login.bindcookie=Bind cookie to IP address
+
+.login.bindcookie.learnmore|staleness=1
+.login.bindcookie.learnmore=Learn more about this option
+
+.login.btn.changeopts|staleness=1
+.login.btn.changeopts=Change Options
+
+.login.btn.create|staleness=1
+.login.btn.create=Create an Account
+
+.login.btn.login|staleness=1
+.login.btn.login=Login...
+
+.login.btn.save|staleness=1
+.login.btn.save=Save
+
+.login.changelog|staleness=1
+.login.changelog=Change log-in options
+
+.login.expiration|staleness=1
+.login.expiration=Expiration:
+
+.login.forget2|staleness=1
+.login.forget2=Forgot password?
+
+.login.head|staleness=1
+.login.head=Login
+
+.login.never|staleness=1
+.login.never=Never
+
+.login.openid|staleness=1
+.login.openid=Login with Open ID
+
+.login.optionssaved|staleness=1
+.login.optionssaved=Login options saved.
+
+.login.otheropts|staleness=1
+.login.otheropts=Other Options:
+
+.login.password|staleness=1
+.login.password=Password:
+
+.login.remember|staleness=1
+.login.remember=Remember me
+
+.login.secure|staleness=1
+.login.secure=Secure
+
+.login.standard|staleness=1
+.login.standard=Standard
+
+.login.text6|staleness=1
+.login.text6=Log in to your [[sitename]] account to:
+
+.login.text7|staleness=1
+.login.text7=Signing up for a [[sitename]] account is free.
+
+.login.title|staleness=1
+.login.title=Log in
+
+.login.username|staleness=1
+.login.username=Username:
+
+.login.welcome|staleness=1
+.login.welcome=Log in to [[sitename]]
+
+.login.whenbrowsercloses|staleness=1
+.login.whenbrowsercloses=When browser closes
+
+.logout.btn|staleness=1
+.logout.btn=Log Out
+
+.logout.btn1|staleness=1
+.logout.btn1=Log out
+
+.logout.loggedout|staleness=1
+.logout.loggedout=You are logged out.
+
+.whylogin.benefit10|staleness=1
+.whylogin.benefit10=Add journals and communities to your Friends page.
+
+.whylogin.benefit11|staleness=1
+.whylogin.benefit11=Access feature not visible to logged-out users.
+
+.whylogin.benefit8|staleness=1
+.whylogin.benefit8=Read Friends-only entries.
+
+.whylogin.benefit9|staleness=1
+.whylogin.benefit9=Leave comments in journals and communities.
+

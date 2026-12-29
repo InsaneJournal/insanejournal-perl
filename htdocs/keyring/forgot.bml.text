@@ -1,0 +1,50 @@
+.title=Forgot your keyring password
+
+.head=Forgot your keyring password?
+.intro=Enter your keyring's email address. If it has a password, we will email a link to set a new one. If it signs in through Google, Microsoft or Apple instead, the email will say so.
+.field.email=Keyring email address:
+.btn=Email me a link
+.recover=Cannot get into that email address either? <a [[aopts]]>Recover your keyring</a> instead.
+
+.sent.head=Check your email
+.sent.text=If <strong>[[email]]</strong> is the address of a keyring, we have emailed it. The link works for an hour.
+.sent.next=<a [[aopts]]>Back to sign in</a>.
+
+.error.stale=That form expired. Please try again.
+.error.noemail=Enter your keyring's email address.
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+
+.mail.subject=Reset your keyring password
+.mail.body<<
+Someone asked to reset the password of the keyring at [[sitename]] that uses this email address.
+
+To set a new password, follow this link within [[minutes]] minutes:
+
+    [[reset]]
+
+Setting a new password signs out every browser signed in to the keyring. If you use an authenticator app or emailed codes, you will still need them to sign in.
+
+If you did not ask for this, ignore this email. Your password has not changed.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.
+
+.mail.nopw.subject=Signing in to your keyring
+.mail.nopw.body<<
+Someone asked to reset the password of the keyring at [[sitename]] that uses this email address.
+
+That keyring has no password. It signs in with: [[providers]]
+
+To sign in, go to [[signin]] and choose that option.
+
+If you did not ask for this, ignore this email.
+
+Regards,
+[[sitename]] Team
+
+[[siteroot]]
+.

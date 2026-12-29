@@ -1,0 +1,49 @@
+;; -*- coding: utf-8 -*-
+.back2|staleness=1
+.back2=Mood Themes
+
+.btn.switch|staleness=1
+.btn.switch=Switch
+
+.btn.view|staleness=1
+.btn.view=View
+
+.error.cantviewtheme|staleness=1
+.error.cantviewtheme=You only have permission to view public mood themes or user themes with an ownerid parameter.
+
+.moodname|staleness=1
+.moodname=[[name]] (#[[id]])
+
+.moodname.fromparent|staleness=1
+.moodname.fromparent=(from parent)
+
+.moodname.nopicfortheme|staleness=1
+.moodname.nopicfortheme=(no pic for theme #[[id]])
+
+.moods.header|staleness=1
+.moods.header=Moods
+
+.moods.howtochange|staleness=1
+.moods.howtochange=To change the icons in your journal, go to the <a [[aopts]]>modify journal page</a> and select your preferred icon set.
+
+.moods.intro|staleness=1
+.moods.intro=The following are server-supported moods on [[sitename]]. You can always enter your own, but these are the ones that can have pictures associated with them and can be searched on, etc. You're encouraged to use these if possible.
+
+.moodtheme.byauthor|staleness=1
+.moodtheme.byauthor=by [[author]]
+
+.nav.viewall|staleness=1
+.nav.viewall=View All
+
+.specialthemes.header|staleness=1
+.specialthemes.header=Special Mood Themes
+
+.title|staleness=1
+.title=[[sitename]] Moods
+
+.view.table|staleness=1
+.view.table=View this theme in a table layout.
+
+.view.tree|staleness=1
+.view.tree=View this theme in a hierarchal tree layout.
+

@@ -1,0 +1,40 @@
+.title=Recovery phrase
+
+.head=Recovery phrase
+.intro=A recovery phrase is six words. If you ever lose every way of signing in to this keyring, support will ask you for it to confirm the keyring is yours. It is not a way to sign in.
+.has=A phrase is set. Getting a new one replaces it; the old one stops working.
+.none=No phrase is set yet.
+
+.btn.set=Show me a recovery phrase
+.btn.reissue=Give me a new recovery phrase
+.cancel=Cancel
+
+.done.head=Your recovery phrase
+.done.intro=This is your recovery phrase. It is shown once.
+.done.keep=Write it down and keep it somewhere safe. It cannot be looked up later, only replaced.
+
+.error.generic=That did not work. Please try again.
+.error.stale=That form expired. Please try again.
+.error.stepupfail=That was not correct. Please try again.
+
+.stepup.label=Confirm your keyring password:
+.stepup.code.label=Enter a code from your authenticator:
+.stepup.email.send=Email me a code
+.stepup.email.sent=A code has been emailed to you. Enter it above.
+.stepup.email.notsent=A code could not be sent just now. Please wait a moment and try again.
+.stepup.passkey=You will be asked for your passkey when you press the button.
+.stepup.passkey.wait=Follow the prompt from your device...
+.stepup.passkey.unsupported=This browser cannot use passkeys. Use one that can, or enter a code below if you have an authenticator.
+.stepup.passkey.noscript=Confirming with a passkey needs JavaScript.
+.stepup.passkey.fail=That did not work. Press the button to try again, or enter a code below if you have an authenticator.
+.stepup.oidc.note=You will be sent to [[provider]] to confirm it is you, and brought back here to finish.
+.stepup.oidc.done=Confirmed with [[provider]]. Press the button to finish.
+
+.back=<a [[aopts]]>Back to security</a>.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.error.needlogin.head=Please sign in
+.error.needlogin.text=<a [[aopts]]>Sign in to your keyring</a> first.
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.

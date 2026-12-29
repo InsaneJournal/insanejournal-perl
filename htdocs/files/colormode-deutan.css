@@ -1,0 +1,145 @@
+/* Red-green color mode tuned for deuteranopia (missing or weak green
+ * cones, the most common color vision deficiency). Green, yellow-green,
+ * orange and red collapse into one band of ochres, so status and link
+ * colors move onto the blue-yellow axis that stays intact, and every
+ * pairing meets WCAG AA. Shared non-color cues: colormode-cvd.css.
+ * Structure and token meanings: colormode.css. */
+
+/* Dramatic: orange links whose visited color is blue, not red; darker orange menus so their white text passes AA. */
+html[data-ij-scheme="dramatic"] {
+    --cm-bg:              #ffffff;
+    --cm-fg:              #000000;
+    --cm-fg-muted:        #4d4d4d;
+    --cm-link:            #9a3f00;
+    --cm-link-visited:    #4b3fb5;
+    --cm-link-hover:      #000000;
+    --cm-error:           #c43c00;
+    --cm-title-fg:        #9a3f00;
+    --cm-header-band:     #ffffff;
+    --cm-bar-bg:          #FFD97C;
+    --cm-bar-fg:          #000000;
+    --cm-bar-hover-bg:    #000000;
+    --cm-bar-hover-fg:    #ffffff;
+    --cm-chrome-bg:       #a4500f;
+    --cm-chrome-fg:       #ffffff;
+    --cm-chrome-head-fg:  #ffffff;
+    --cm-chrome-hover-bg: #222222;
+    --cm-chrome-hover-fg: #ffffe0;
+    --cm-surface:         #ffffd6;
+    --cm-surface-alt:     #ffffe0;
+    --cm-accent-bg:       #FFD97C;
+    --cm-accent-fg:       #000000;
+    --cm-accent-line:     #a4500f;
+    --cm-on-accent-line:  #ffffff;
+    --cm-border:          #b3b3b3;
+    --cm-border-strong:   #333333;
+    --cm-th-bg:           #000000;
+    --cm-th-fg:           #ffffff;
+    --cm-ok-bg:           #cfe3fb;
+    --cm-warn-bg:         #f9eaa0;
+    --cm-bad-bg:          #e3e3e3;
+    --cm-picked-bg:       #ffd9b3;
+    --cm-portal-row1:     #adcada;
+    --cm-portal-row2:     #dfecfa;
+    --cm-portal-row-hover:#74a9dd;
+
+    --ups-accent:         #a4500f;
+    --ups-accent-dark:    #7a3a08;
+    --ups-accent-fg:      #ffffff;
+    --ups-text-muted:     #7a3a08;
+    --ups-bg-toolbar:     #f5e8d8;
+    --ups-bg-pagination:  #fbe4ce;
+    --ups-bg-status:      #fff5e8;
+    --ups-bg-grid:        #fff;
+    --ups-bg-cell:        #fff5e8;
+    --ups-bg-cell-hover:  #fbe4ce;
+    --ups-border:         #d9b27f;
+}
+
+/* Monodramatic: already colorless; visited links darkened to pass AA, status tints changed. */
+html[data-ij-scheme="monodramatic"] {
+    --cm-bg:              #ffffff;
+    --cm-fg:              #000000;
+    --cm-fg-muted:        #4d4d4d;
+    --cm-link:            #262626;
+    --cm-link-visited:    #5e5e5e;
+    --cm-link-hover:      #000000;
+    --cm-error:           #c43c00;
+    --cm-title-fg:        #383838;
+    --cm-header-band:     #ffffff;
+    --cm-bar-bg:          #c1c1c1;
+    --cm-bar-fg:          #000000;
+    --cm-bar-hover-bg:    #000000;
+    --cm-bar-hover-fg:    #ffffff;
+    --cm-chrome-bg:       #383838;
+    --cm-chrome-fg:       #ffffff;
+    --cm-chrome-head-fg:  #eeeeee;
+    --cm-chrome-hover-bg: #ffffff;
+    --cm-chrome-hover-fg: #000000;
+    --cm-surface:         #eeeeee;
+    --cm-surface-alt:     #f4f4f4;
+    --cm-accent-bg:       #e0e0e0;
+    --cm-accent-fg:       #000000;
+    --cm-accent-line:     #383838;
+    --cm-on-accent-line:  #ffffff;
+    --cm-border:          #9e9e9e;
+    --cm-border-strong:   #000000;
+    --cm-th-bg:           #000000;
+    --cm-th-fg:           #ffffff;
+    --cm-ok-bg:           #cfe3fb;
+    --cm-warn-bg:         #f9eaa0;
+    --cm-bad-bg:          #e3e3e3;
+    --cm-picked-bg:       #ffd9b3;
+    --cm-portal-row1:     #adcada;
+    --cm-portal-row2:     #dfecfa;
+    --cm-portal-row-hover:#74a9dd;
+
+    --ups-accent:         #383838;
+    --ups-accent-dark:    #1c1c1c;
+    --ups-accent-fg:      #ffffff;
+    --ups-text-muted:     #555555;
+}
+
+/* Worksafe: olive and tan kept; visited links turn slate blue (they were a lighter olive below AA), the olive hover is darkened to pass AA, status tints changed. */
+html[data-ij-scheme="worksafe"] {
+    --cm-bg:              #ffffff;
+    --cm-fg:              #000000;
+    --cm-fg-muted:        #4a4a3a;
+    --cm-link:            #584f34;
+    --cm-link-visited:    #44507a;
+    --cm-link-hover:      #000000;
+    --cm-error:           #c43c00;
+    --cm-title-fg:        #625e36;
+    --cm-header-band:     #EBE8DA;
+    --cm-bar-bg:          #DBD5B7;
+    --cm-bar-fg:          #000000;
+    --cm-bar-hover-bg:    #625e36;
+    --cm-bar-hover-fg:    #ffffff;
+    --cm-chrome-bg:       #EDEBD5;
+    --cm-chrome-fg:       #000000;
+    --cm-chrome-head-fg:  #000000;
+    --cm-chrome-hover-bg: #625e36;
+    --cm-chrome-hover-fg: #ffffff;
+    --cm-surface:         #F3F0E2;
+    --cm-surface-alt:     #F3F0E2;
+    --cm-accent-bg:       #EBE8DA;
+    --cm-accent-fg:       #000000;
+    --cm-accent-line:     #625e36;
+    --cm-on-accent-line:  #ffffff;
+    --cm-border:          #B9B393;
+    --cm-border-strong:   #7D7949;
+    --cm-th-bg:           #000000;
+    --cm-th-fg:           #ffffff;
+    --cm-ok-bg:           #cfe3fb;
+    --cm-warn-bg:         #f9eaa0;
+    --cm-bad-bg:          #e3e3e3;
+    --cm-picked-bg:       #ffd9b3;
+    --cm-portal-row1:     #DBD5B7;
+    --cm-portal-row2:     #EDEBD5;
+    --cm-portal-row-hover:#B9B393;
+
+    --ups-accent:         #625e36;
+    --ups-accent-dark:    #4a4729;
+    --ups-accent-fg:      #ffffff;
+    --ups-text-muted:     #4a4729;
+}

@@ -1,0 +1,36 @@
+#!/usr/bin/perl
+#
+# Slim TheSchwartz driver — registers the SendEmail funcname and
+# wires logging. All sending logic is in cgi-bin/LJ/Mail/Worker.pm.
+
+use strict;
+use warnings;
+use lib "$ENV{LJHOME}/cgi-bin";
+
+use LJ::Worker::TheSchwartz;
+use Time::HiRes ();
+
+# Force the TheSchwartz::Worker::SendEmail bridge to load — its
+# work() method is what TheSchwartz invokes for each job, and we
+# want a compile error here at startup rather than at first job
+# pickup.
+use TheSchwartz::Worker::SendEmail;
+
+my $sclient = LJ::theschwartz();
+$sclient->set_verbose(sub {
+    my ($msg, $job) = @_;
+    $msg =~ s/\s+$//;
+    warn "$msg\n";
+    return unless $LJ::DEBUG{'ts-sendemail'};
+    return if $msg =~ /found no jobs$/;
+
+    my $handle = $job->handle->as_string;
+    my $now = sprintf("%0.05f", Time::HiRes::time());
+    LJ::errobj('DieString', message => "ts_info: $now: [$handle] $msg")->log;
+});
+
+schwartz_decl('TheSchwartz::Worker::SendEmail');
+schwartz_on_idle(sub {
+    $0 = "send-email [idle]";
+});
+schwartz_work();

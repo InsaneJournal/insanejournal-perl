@@ -1,0 +1,80 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use LJ::MasterAccount::Login;
+    use LJ::MasterAccount::Switch;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    unless (LJ::MasterAccount->enabled) {
+        $body = "<?h1 $ML{'.error.unavailable.head'} h1?><?p $ML{'.error.unavailable.text'} p?>";
+        return;
+    }
+
+    # POST only. A switch changes who you are on the next page load, so a GET
+    # would let any page on the internet change a visitor's identity with an
+    # image tag -- and on this site, that page is often written by someone else.
+    unless (LJ::did_post()) {
+        $body = "<?h1 $ML{'.error.method.head'} h1?><?p " . BML::ml('.error.method.text',
+            { aopts => "href='$LJ::MASTER_SITEROOT/keyring/index.bml'" }) . " p?>";
+        return;
+    }
+
+    my ($sess, $sesserr) = LJ::MasterAccount::Session->current();
+    return LJ::MasterAccount::Login->duplicate_cookie_body(\$body)
+        if $sesserr && $sesserr eq 'duplicate';
+    unless ($sess) {
+        $body = "<?h1 $ML{'.error.needlogin.head'} h1?><?p " . BML::ml('.error.needlogin.text',
+            { aopts => "href='$LJ::MASTER_SITEROOT/keyring/login.bml'" }) . " p?>";
+        return;
+    }
+
+    unless (LJ::MasterAccount->check_form_auth(
+            session => $sess, token => $POST{master_auth})) {
+        $body = "<?h1 $ML{'.error.stale.head'} h1?><?p $ML{'.error.stale.text'} p?>";
+        return;
+    }
+
+    # Exact match, before canonical_username gets a chance to turn the
+    # sentinel into something username-shaped.
+    my $signing_out = defined $POST{user}
+        && $POST{user} eq $LJ::MasterAccount::Switch::SIGNED_OUT;
+
+    my ($ok, $why);
+    if ($signing_out) {
+        ($ok, $why) = LJ::MasterAccount::Switch->sign_out_journal(session => $sess);
+    } else {
+        my $u = LJ::load_user(LJ::canonical_username($POST{user}));
+        ($ok, $why) = $u
+            ? LJ::MasterAccount::Switch->switch_to(session => $sess, u => $u, exptype => $sess->{exptype})
+            : (0, 'nouser');
+    }
+
+    # The destination is decided here, server-side, after validation -- never
+    # taken from the form and handed to the browser as-is.
+    my $dest = LJ::MasterAccount::Switch->validate_return($POST{ret});
+
+    if ($ok) {
+        # A full top-level load, which is the point: the page comes back
+        # rendered as the account they switched to, so what they see always
+        # matches who they now are.
+        return BML::redirect($dest);
+    }
+
+    $body .= "<?h1 $ML{'.error.head'} h1?>";
+    $body .= "<?p " . ($ML{".error.$why"} || $ML{'.error.generic'}) . " p?>";
+    $body .= "<?p " . BML::ml('.error.back', { aopts => "href='$LJ::MASTER_SITEROOT/keyring/index.bml'" }) . " p?>";
+    return;
+}
+_code?>
+<?page
+head<=
+<=head
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

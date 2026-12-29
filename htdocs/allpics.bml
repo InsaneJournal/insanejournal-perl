@@ -1,0 +1,360 @@
+<?_code
+{
+    use strict;
+    use vars qw(%GET $title $body $head);
+
+    $title = "$ML{'.title'}";
+    $body = "";
+    $head = "";
+
+    my $user   = LJ::canonical_username($GET{'user'});
+    my $remote = LJ::get_remote();
+    my $u = ! $user || $remote && $remote->{'user'} eq $user ? $remote : LJ::load_user($user);
+
+    unless ($u) {
+        $body = "<?h1 $ML{'Error'} h1?><?p $ML{'.error.noparam'} p?>";
+        return;
+    }
+
+    LJ::load_user_props($u, "opt_blockrobots") if $u->is_visible;
+    if (!$u->is_visible || $u->{'opt_blockrobots'}) {
+        $head .= LJ::robot_meta_tags();
+    }
+
+    LJ::need_res(qw( stc/allpics.css ));
+
+    my $ad = LJ::ad_display(type   => 'journal',
+                            orient => 'Journal-Medrect',
+                            user   => $u->{user},
+                            );
+    $body .= "<div class='ad-sidebar'>$ad</div>" if $ad;
+
+    # no need for viewsome, due to the fact that none of this is private
+    # anyway.  just allow anybody with any version of viewall to see
+    # userpics for non-V statusvis users.
+    if ($GET{viewall} && LJ::check_priv($remote, 'canview')) {
+        LJ::statushistory_add($u->{'userid'}, $remote->{'userid'},
+                              "viewall", "allpics: $u->{'user'}, statusvis: " . $u->statusvis);
+    } else {
+        if ($u->is_suspended) {
+            $title = $ML{'error.suspended.title'};
+            $body = "<?h1 $ML{'error.suspended.name'} h1?><?p " .
+                    BML::ml('error.suspended.text', { 'user' => LJ::ljuser($u),
+                                                      'sitename' => $LJ::SITENAME }) . " p?>";
+            return;
+        }
+
+        if ($u->is_deleted) {
+            $title = $ML{'error.deleted.title'};
+            $body = "<?h1 $ML{'error.deleted.name'} h1?><?p " .
+                    BML::ml('error.deleted.text', { 'user' => LJ::ljuser($u) }) .
+                    " p?>";
+            return;
+        }
+
+        if ($u->is_expunged) {
+            $title = $ML{'error.purged.title'};
+            $body = "<?h1 $ML{'error.purged.name'} h1?><?p " .
+                    BML::ml('error.purged.text', { 'user' => LJ::ljuser($u) }) .
+                    " p?>";
+            return;
+        }
+    }
+
+    # redirect renamed users
+    if ($u->{'journaltype'} eq "R") {
+        LJ::load_user_props($u, "renamedto");
+        return BML::redirect("$LJ::SITEROOT/allpics.bml?user=$u->{'renamedto'}")
+            if $u->{'renamedto'};
+    }
+
+    my ($can_manage, $getextra);
+    if ($remote) {
+        $can_manage = LJ::can_manage($remote, $u->{'userid'});
+        $getextra   = $can_manage && $remote->{'user'} ne $u->{'user'}
+                      ? "?authas=$u->{'user'}" : '';
+    }
+
+    # Pull keyword + comment metadata for every active pic.
+    my $info = LJ::get_userpic_info($u, {'load_comments' => 1, 'load_urls' => 1});
+
+    my %keywords;
+    while (my ($kw, $pic) = each %{$info->{'kw'}}) {
+        LJ::text_out(\$kw);
+        push @{$keywords{$pic->{'picid'}}}, $kw;
+    }
+
+    my %comments;
+    while (my ($pic, $comment) = each %{$info->{'comment'}}) {
+        LJ::text_out(\$comment);
+        $comments{$pic} = $comment;
+    }
+
+    my $defaultpicid = $u ? $u->{'defaultpicid'} : undef;
+
+    # Allow support staff to view inactive userpics for debugging; the
+    # owner always sees their own inactive pics so they understand
+    # what's still on file.
+    my $view_inactive = $GET{inactive} && (LJ::check_priv($remote, "supportviewscreened") ||
+                                           LJ::check_priv($remote, "supporthelp"));
+    $view_inactive ||= $can_manage;
+
+    # Default pic first, then the rest in picid-ascending order
+    # (cheaper than a full per-keyword sort and stable across reloads).
+    my @pics;
+    push @pics, $info->{'pic'}->{$defaultpicid} if $defaultpicid;
+    push @pics, map { $info->{'pic'}->{$_} }
+                sort { $a <=> $b }
+                grep { $_ != ($defaultpicid // 0)
+                       && ($info->{'pic'}->{$_}->{'state'} eq 'N' || $view_inactive)
+                       && $info->{'pic'}->{$_}->{'state'} ne 'X' }
+                keys %{$info->{'pic'}};
+
+    my $total = scalar @pics;
+
+    if (!$total) {
+        if ($can_manage) {
+            $body .= "<?h1 $ML{'.nopics.title'} h1?><?p "
+                  .  BML::ml('.nopics.text3',
+                             {'aopts' => "href='$LJ::SITEROOT/editpics.bml$getextra#upload'"})
+                  .  " p?>";
+        } else {
+            $body .= "<?h1 $ML{'.nopics.title'} h1?><?p "
+                  .  BML::ml('.nopics.text.other2',
+                             {'aopts' => "href='$LJ::SITEROOT/manage/subscriptions/user.bml?journal=$u->{user}'"})
+                  .  " p?>";
+        }
+        return;
+    }
+
+    # ---- pagination + columns ----
+    my @page_sizes  = (10, 25, 50, 100, 250);
+    my @col_choices = (1, 2, 3, 4);
+
+    # Prefs cookie is device-scoped (not user-scoped) so logging out
+    # and back in keeps the layout. Resolution: URL > cookie > default.
+    # Only written when the URL carries an explicit pref.
+    my %prefs;
+    if (my $raw = $COOKIE{allpics_prefs}) {
+        for my $kv (split /&/, $raw) {
+            my ($k, $v) = split /=/, $kv, 2;
+            $prefs{$k} = $v if defined $k && defined $v;
+        }
+    }
+
+    my $pagesize_raw = defined $GET{pagesize} ? $GET{pagesize}
+                     : defined $prefs{pagesize} ? $prefs{pagesize}
+                     : 25;
+    my $pagesize = $pagesize_raw eq 'all'
+                   ? 'all'
+                   : ((grep { $_ == int($pagesize_raw) } @page_sizes)[0] || 25);
+
+    # cols=auto = CSS Grid auto-fit by viewport; 1..4 forces that count.
+    my $cols_raw = defined $GET{cols} ? $GET{cols}
+                 : defined $prefs{cols} ? $prefs{cols}
+                 : 'auto';
+    my $cols = $cols_raw eq 'auto'
+               ? 'auto'
+               : ((grep { $_ == int($cols_raw) } @col_choices)[0] || 'auto');
+
+    # Persist on explicit URL pref. 1-year expiry, path-scoped to
+    # /allpics.bml so it doesn't bloat unrelated requests.
+    if (defined $GET{pagesize} || defined $GET{cols}) {
+        my $cv = "pagesize=$pagesize&cols=$cols";
+        BML::set_cookie('allpics_prefs', $cv, time() + 31_536_000,
+                        '/allpics.bml', $LJ::COOKIE_DOMAIN);
+    }
+
+    my $totalPages = ($pagesize eq 'all' || $pagesize == 0)
+                     ? 1
+                     : int(($total + $pagesize - 1) / $pagesize) || 1;
+    my $page = int($GET{page} || 1);
+    $page = 1            if $page < 1;
+    $page = $totalPages  if $page > $totalPages;
+
+    my @page_pics;
+    if ($pagesize eq 'all' || $pagesize == 0) {
+        @page_pics = @pics;
+    } else {
+        my $start = ($page - 1) * $pagesize;
+        my $end   = $start + $pagesize - 1;
+        $end = $#pics if $end > $#pics;
+        @page_pics = @pics[$start .. $end];
+    }
+
+    # ---- query-string helpers for the footer link selectors ----
+    my $base_qs = "?user=" . LJ::eurl($u->{user});
+    my $build_qs = sub {
+        my %override = @_;
+        my %p = ( pagesize => $pagesize, cols => $cols, page => $page, %override );
+        my @parts = ( "user=" . LJ::eurl($u->{user}) );
+        push @parts, "pagesize=$p{pagesize}" if defined $p{pagesize};
+        push @parts, "cols=$p{cols}"         if defined $p{cols};
+        push @parts, "page=$p{page}"         if defined $p{page} && $p{page} > 1;
+        return "allpics.bml?" . join("&amp;", @parts);
+    };
+
+    # ---- header copy ----
+    $body .= "<?h1 $ML{'.current'} h1?><?p ";
+    if ($can_manage) {
+        $body .= BML::ml('.pics.owner', {'user' => LJ::ljuser($u)});
+        my $hook_text = LJ::run_hook('allpics_upsell_text', $u, $getextra);
+        if ($hook_text eq "") {
+            $body .= ' ' . BML::ml('.edit4',
+                                   {'aopts' => "href='$LJ::SITEROOT/editpics.bml$getextra'"});
+        } else {
+            $body .= $hook_text;
+        }
+    } else {
+        $body .= BML::ml('.pics2', {
+            'user'  => LJ::ljuser($u),
+            'aopts' => "href='$LJ::SITEROOT/manage/subscriptions/user.bml?journal=$u->{user}'",
+        });
+    }
+    $body .= " p?>\n";
+
+    # ---- pic grid (each cell = image-left + text-right pair) ----
+    # CSS Grid auto-fills pairs across the available width when
+    # cols=auto, falling out of the way to one column on phones.
+    # Specific cols=N forces an exact column count via inline style
+    # so the link selector still does what it advertises.
+    my $grid_attr = '';
+    if ($cols ne 'auto') {
+        $grid_attr = " style='grid-template-columns: repeat($cols, minmax(0, 1fr));'";
+    }
+    $body .= "<div class='allpics-wrap'>\n";
+    $body .= "<div class='allpics-grid'$grid_attr>\n";
+
+    foreach my $pic (@page_pics) {
+        my $pid = $pic->{picid};
+        my @kws = sort { lc($a) cmp lc($b) } @{$keywords{$pid} || []};
+        my $kw_text  = LJ::ehtml(join(", ", @kws));
+        my $is_def   = ($defaultpicid && $defaultpicid == $pid) ? 1 : 0;
+        my $inactive = ($pic->{state} eq 'I') ? 1 : 0;
+
+        # Comment goes through CleanHTML so legitimate markup
+        # (<a href>, <i>, etc.) still renders, but anything
+        # dangerous gets nuked. Same call shape as the legacy view.
+        my $cleaned = $comments{$pid} // '';
+        if (length $cleaned) {
+            LJ::CleanHTML::clean(\$cleaned, {
+                wordlength => 40,
+                addbreaks  => 0,
+                tablecheck => 1,
+                mode       => 'deny',
+            });
+        }
+
+        $body .= "<div class='allpics-pair'>\n";
+
+        # ---- image side ----
+        $body .= "  <div class='allpics-img'>";
+        my $apre  = $pic->{url} ? "<a href='" . LJ::ehtml($pic->{url}) . "'>" : '';
+        my $apost = $pic->{url} ? "</a>" : '';
+        $body .= "$apre<img src='$LJ::USERPIC_ROOT/$pid/$u->{userid}' "
+              .  "width='$pic->{width}' height='$pic->{height}' "
+              .  "alt='" . LJ::ehtml($kws[0] // '') . "' border='0' />$apost";
+        $body .= "</div>\n";
+
+        # ---- text side ----
+        $body .= "  <div class='allpics-text'>";
+        if ($is_def) {
+            # Don't ehtml — the translation string is "<u>Default</u>"
+            # in en_IJ.dat (intentional underline) and the legacy
+            # view emitted it raw.
+            $body .= ($ML{'.default'} || 'Default') . "<br />";
+        }
+        if ($inactive) {
+            $body .= "<i>[" . ($ML{'userpic.inactive'} || 'Inactive') . "]</i>&nbsp;"
+                  .  LJ::help_icon('userpic_inactive') . "<br />";
+        }
+        if (length $kw_text) {
+            $body .= "<b>" . ($ML{'.keywords'} || 'Keywords:') . "</b> $kw_text<br />";
+        }
+        if (length $cleaned) {
+            $body .= "$cleaned\n";
+        }
+        $body .= "</div>\n";
+
+        $body .= "</div>\n";
+    }
+
+    $body .= "</div>\n";
+    $body .= "</div>\n";
+
+    # ---- footer: page links + per-page + columns (plain text) ----
+    # Subdued, link-only — no toolbar styling, no form widgets.
+    if ($totalPages > 1 || @page_pics) {
+        $body .= "<div class='allpics-footer'>\n";
+
+        if ($pagesize ne 'all' && $totalPages > 1) {
+            $body .= "  <div class='allpics-pages'>";
+            $body .= "Page: ";
+            my @page_links;
+            if ($page > 1) {
+                push @page_links,
+                    "<a href='" . $build_qs->(page => $page - 1) . "'>&laquo; Prev</a>";
+            }
+            for (my $p = 1; $p <= $totalPages; $p++) {
+                if ($p == $page) {
+                    push @page_links, "<strong>$p</strong>";
+                } else {
+                    push @page_links,
+                        "<a href='" . $build_qs->(page => $p) . "'>$p</a>";
+                }
+            }
+            if ($page < $totalPages) {
+                push @page_links,
+                    "<a href='" . $build_qs->(page => $page + 1) . "'>Next &raquo;</a>";
+            }
+            $body .= join(" &middot; ", @page_links);
+            $body .= "</div>\n";
+        }
+
+        $body .= "  <div class='allpics-prefs'>";
+        $body .= "Per page: ";
+        my @ps_links;
+        foreach my $sz (@page_sizes, 'all') {
+            my $label = $sz eq 'all' ? 'All' : $sz;
+            my $is_cur = ($pagesize eq 'all' && $sz eq 'all')
+                      || ($pagesize ne 'all' && $sz ne 'all' && $pagesize == $sz);
+            if ($is_cur) {
+                push @ps_links, "<strong>$label</strong>";
+            } else {
+                push @ps_links,
+                    "<a href='" . $build_qs->(pagesize => $sz, page => 1) . "'>$label</a>";
+            }
+        }
+        $body .= join(" &middot; ", @ps_links);
+
+        $body .= " &nbsp;|&nbsp; Columns: ";
+        my @col_links;
+        foreach my $c ('auto', @col_choices) {
+            my $label  = $c eq 'auto' ? 'Auto' : $c;
+            my $is_cur = ($cols eq 'auto' && $c eq 'auto')
+                      || ($cols ne 'auto' && $c ne 'auto' && $cols == $c);
+            if ($is_cur) {
+                push @col_links, "<strong>$label</strong>";
+            } else {
+                push @col_links,
+                    "<a href='" . $build_qs->(cols => $c) . "'>$label</a>";
+            }
+        }
+        $body .= join(" &middot; ", @col_links);
+
+        $body .= " &nbsp;&middot;&nbsp; <span class='allpics-count'>$total userpic"
+              .  ($total == 1 ? '' : 's') . "</span>";
+        $body .= "</div>\n";
+
+        $body .= "</div>\n";
+    }
+
+    return;
+}
+_code?><?page
+title=><?_code return $title; _code?>
+head=><?_code return $head; _code?>
+body=><?_code return $body; _code?>
+page?><?_c <LJDEP>
+link: htdocs/editpics.bml
+</LJDEP> _c?>

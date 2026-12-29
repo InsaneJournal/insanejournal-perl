@@ -1,0 +1,47 @@
+.title=Delete your keyring
+
+.head=Delete your keyring
+.intro=This deletes the keyring itself. It does not delete any of your journals.
+.effect.journals=[[count]] journal(s) will be released from this keyring.
+.effect.signin=Those journals are not changed. Each one keeps its own password, and you sign in to it directly as you did before.
+.effect.recovery="Email me a password reset" comes back for those journals after about [[hours]] hours, not straight away.
+.effect.email=The email address on this keyring becomes free, so you can start a new keyring with it.
+.effect.final=This cannot be undone. A keyring's whole purpose is the journals on it, and those are released -- so there is nothing meaningful to restore later.
+.confirm.label=I understand my journals are not deleted, and that this keyring cannot be brought back.
+.btn.delete=Delete this keyring
+.cancel=Cancel
+
+.stepup.label=Confirm your keyring password:
+.stepup.code.label=Enter a code from your authenticator:
+.stepup.oidc.note=You will be sent to [[provider]] to confirm it is you, and brought back here to finish.
+.stepup.oidc.done=Confirmed with [[provider]]. Press the button to finish.
+.provider.google=Google
+.provider.microsoft=Microsoft
+.provider.apple=Apple
+
+.error.stale=That form expired. Please try again.
+.error.confirm=Please tick the box to confirm you understand.
+.error.stepupfail=That was not correct. Please try again.
+.error.generic=The keyring could not be deleted. Please try again.
+.error.alreadygone=That keyring has already been deleted.
+.error.nomaster=That keyring could not be found.
+
+.done.head=Keyring deleted
+.done.text=Your keyring is gone, and [[count]] journal(s) were released from it.
+.done.journals=Your journals were not deleted. Sign in to any of them directly with its own password, exactly as before.
+.done.recovery="Email me a password reset" works again for those journals after about [[hours]] hours.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.error.needlogin.head=Please sign in
+.error.needlogin.text=<a [[aopts]]>Sign in to your keyring</a> first.
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.
+.stepup.email.send=Email me a code
+.stepup.email.sent=A code has been emailed to you. Enter it above.
+.stepup.email.notsent=A code could not be sent just now. Please wait a moment and try again.
+.stepup.passkey=You will be asked for your passkey when you press the button.
+.stepup.passkey.wait=Follow the prompt from your device...
+.stepup.passkey.unsupported=This browser cannot use passkeys. Use one that can, or enter a code below if you have an authenticator.
+.stepup.passkey.noscript=Confirming with a passkey needs JavaScript.
+.stepup.passkey.fail=That did not work. Press the button to try again, or enter a code below if you have an authenticator.

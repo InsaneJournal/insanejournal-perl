@@ -1,0 +1,28 @@
+;; -*- coding: utf-8 -*-
+.available.subtitle|staleness=1
+.available.subtitle=Frank the Goat thinks you might enjoy these features:
+
+.available.title|staleness=1
+.available.title=Currently Available
+
+.noshow.text|staleness=1
+.noshow.text=Don't show me this again
+
+.notdisplayed.subtitle|staleness=1
+.notdisplayed.subtitle=You may already know this stuff, or else it doesn't apply to your current account level.
+
+.notdisplayed.title|staleness=1
+.notdisplayed.title=Not Displayed
+
+.notips.text|staleness=1
+.notips.text=You've hidden one or more tips, and so you won't see them here. If this makes you sad, you can restore them:
+
+.notips.title|staleness=1
+.notips.title=Hidden Tips
+
+.notips.value|staleness=1
+.notips.value=Restore All
+
+.title|staleness=1
+.title=Did you know?
+

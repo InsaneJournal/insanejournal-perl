@@ -1,0 +1,40 @@
+<?_code
+{
+    use strict;
+    use vars qw(%GET %POST);
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Session;
+    use JSON;
+
+    my $r = eval { Apache2::RequestUtil->request };
+
+    # Never JSONP. A callback parameter would turn this into a script a hostile
+    # page could include and read cross-origin, which is exactly what the
+    # same-origin policy is doing for us here -- there are deliberately no CORS
+    # headers, so a cross-origin fetch gets an opaque response.
+    #
+    # nosniff matters for the same reason: without it a browser that decides
+    # this looks like script can undo the protection the content type provides.
+    BML::set_content_type('application/json; charset=utf-8');
+    if ($r) {
+        $r->err_headers_out->set('X-Content-Type-Options' => 'nosniff');
+        $r->err_headers_out->set('Cache-Control' => 'private, no-store');
+        $r->err_headers_out->set('Vary' => 'Cookie');
+    }
+    BML::finish();
+
+    return to_json({ ok => 0 }) unless LJ::MasterAccount->enabled;
+
+    my ($sess) = LJ::MasterAccount::Session->current();
+    return to_json({ ok => 0 }) unless $sess;
+
+    my $entries = LJ::MasterAccount->switcher_entries($sess->{masterid});
+    my $remote = LJ::get_remote();
+
+    return to_json({
+        ok      => 1,
+        current => ($remote ? $remote->user : undef),
+        entries => $entries,
+    });
+}
+_code?>

@@ -1,0 +1,58 @@
+;; -*- coding: utf-8 -*-
+.intro|staleness=1
+.intro=This page shows you all of your currently logged in sessions on [[sitename]] as well as some of your prior login sessions. You can individually log out any logged in session if, for example, you forgot to log out when leaving a friend's computer.
+
+.loggedin.header|staleness=1
+.loggedin.header=Currently Logged In Sessions
+
+.loggedin.header.user|staleness=1
+.loggedin.header.user=Currently Logged In Sessions for [[user]]
+
+.loggedin.table.bound|staleness=1
+.loggedin.table.bound=Bound to IP
+
+.loggedin.table.create|staleness=1
+.loggedin.table.create=Creation Time
+
+.loggedin.table.current|staleness=1
+.loggedin.table.current=Current Session
+
+.loggedin.table.expire|staleness=1
+.loggedin.table.expire=Expiration Time
+
+.loggedin.table.exptype|staleness=1
+.loggedin.table.exptype=Expiration Type
+
+.loggedin.table.ip|staleness=1
+.loggedin.table.ip=IP Address
+
+.loggedin.table.logout|staleness=1
+.loggedin.table.logout=Log Out
+
+.loggedin.table.time|staleness=1
+.loggedin.table.time=Login Time
+
+.loggedin.table.useragent|staleness=1
+.loggedin.table.useragent=User Agent
+
+.prior.header|staleness=1
+.prior.header=Prior Login Sessions
+
+.prior.header.user|staleness=1
+.prior.header.user=Prior Login Sessions for [[user]]
+
+.prior.table.ip|staleness=1
+.prior.table.ip=IP Address
+
+.prior.table.time|staleness=1
+.prior.table.time=Login Time
+
+.prior.table.useragent|staleness=1
+.prior.table.useragent=User Agent
+
+.title|staleness=1
+.title=Manage Your Login Sessions
+
+.user|staleness=1
+.user=Username:
+

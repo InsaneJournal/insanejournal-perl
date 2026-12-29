@@ -1,0 +1,75 @@
+<?_code # -*-bml-*-
+{
+    use strict;
+    use vars qw(%POST);
+    use LJ::Auth;
+
+    my $err = sub {
+        my $msg = shift;
+        return LJ::js_dumper({
+            'alert' => $msg,
+        });
+    };
+
+    # get user
+    my $u = LJ::get_remote()
+        or return $err->("User logged in");
+
+    # check referers. should only be accessed from update.bml at the moment
+    LJ::check_referer("/update.bml")
+        or return $err->("Invalid referer");
+
+    # Referer alone is not a CSRF control -- it is not unguessable, and
+    # a cross-site page can suppress it entirely via Referrer-Policy (which is
+    # why LJ::check_referer now fails closed on a missing header). Require the
+    # ajax auth token, like the sibling endpoints changerelation/esn_subs do.
+    #
+    # The token deliberately binds NO post vars -- same shape as widget.bml --
+    # because saveDraft's payload changes on every autosave, so binding the body
+    # would require minting a fresh token per save. It still binds userid +
+    # session id + this URI, which is what defeats a cross-site POST. The
+    # referer check is kept as defence in depth.
+    #
+    # Callers must send auth_token: update.bml and update2.bml mint it into
+    # LJDraft.authToken, and entry.js posts it (see htdocs/js/entry.js).
+    return $err->("Invalid auth token")
+        unless LJ::Auth->check_ajax_auth_token($u, '/__rpc_draft',
+                                               auth_token => delete $POST{'auth_token'});
+
+    my $ret = {};
+
+    # Subject / userpic / "post to" are stored in their own prop rather than
+    # inside entry_draft: set_draft_text diffs that blob to shorten its SQL,
+    # and every pre-existing draft is bare body text, so changing its format
+    # would corrupt drafts already in flight. Built server-side from discrete
+    # fields (not client-supplied JSON) and length-capped to the form's limits.
+    my $save_meta = sub {
+        my %meta = (
+            subject         => substr($POST{'saveDraftSubject'} || '', 0, 100),
+            picture_keyword => substr($POST{'saveDraftPicKw'}   || '', 0, 255),
+            usejournal      => substr($POST{'saveDraftJournal'} || '', 0, 25),
+        );
+        my $any = grep { length $_ } values %meta;
+        $u->set_prop('entry_draft_meta', $any ? LJ::json_encode(\%meta) : '');
+    };
+
+    if (defined $POST{'saveDraft'}) {
+        $u->set_draft_text($POST{'saveDraft'});
+        $save_meta->();
+
+    } elsif ($POST{'clearDraft'}) {
+        $u->set_draft_text('');
+        $u->set_prop('entry_draft_meta', '');
+
+    } else {
+        $ret->{draft} = $u->draft_text;
+    }
+
+    sleep 1 if $LJ::IS_DEV_SERVER;
+
+    BML::set_content_type('text/javascript; charset=utf-8');
+    BML::finish();
+
+    return LJ::js_dumper($ret);
+}
+_code?>

@@ -1,0 +1,14 @@
+# MariaDB settings the site's schema and code depend on. The schema was
+# built on MariaDB 10.1, and newer versions changed these defaults.
+[mysqld]
+# 10.2.4+ adds STRICT_TRANS_TABLES and more to the default sql_mode;
+# the code relies on the old, lenient behaviour (truncation, zero dates).
+sql_mode = NO_ENGINE_SUBSTITUTION,NO_AUTO_CREATE_USER
+# 10.10+ turns this on, which changes the default of TIMESTAMP columns.
+explicit_defaults_for_timestamp = OFF
+# 10.2.2+ turns this on, which rejects some of the older table definitions.
+innodb_strict_mode = OFF
+# Tables are latin1 and hold UTF-8 bytes; the code sets no connection
+# character set. 11.6+ would otherwise default to utf8mb4.
+character-set-server = latin1
+collation-server = latin1_swedish_ci

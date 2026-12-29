@@ -1,0 +1,22 @@
+.title=Set a new keyring password
+
+.head=Set a new keyring password
+.intro=Choose a new password for your keyring. Every browser signed in to it will be signed out. If you use an authenticator app or emailed codes, you will still need them to sign in.
+.field.email=Keyring:
+.field.password=New password:
+.field.password2=New password again:
+.btn=Set new password
+
+.done.head=Password changed
+.done.text=Your keyring has a new password, and every browser that was signed in to it has been signed out.
+.done.next=<a [[aopts]]>Sign in</a>.
+
+.bad.head=That link is no longer valid
+.bad.text=It may have been used already, or its hour may have passed. <a [[aopts]]>Ask for a new one</a>.
+
+.error.stale=That form expired. Please try again.
+.error.short=Choose a password of at least 8 characters.
+.error.mismatch=The two passwords do not match.
+.error.generic=That did not work. Please try again.
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.

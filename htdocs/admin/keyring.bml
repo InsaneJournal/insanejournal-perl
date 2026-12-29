@@ -1,0 +1,249 @@
+<?page
+title=>Keyring Support
+body<=
+<?_code
+{
+    use strict;
+    use vars qw(%POST %GET);
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Link;
+    use LJ::MasterAccount::Recovery;
+    use LJ::MasterAccount::Support;
+
+    my $err = sub { return "<?h1 Error h1?><?p $_[0] p?>"; };
+
+    my $remote = LJ::get_remote();
+    return $err->("Please login") unless $remote;
+    return $err->("No access") unless LJ::check_priv($remote, 'keyring');
+    return $err->("Keyrings are not enabled") unless LJ::MasterAccount->enabled;
+
+    my $ret = "";
+    my @msg;
+    my $self = "$LJ::SITEROOT/admin/keyring.bml";
+    my $dbh = LJ::get_dbh("masteracct") or return $err->("No master database");
+    my $date = sub { $_[0] ? LJ::mysql_time($_[0]) : '-' };
+
+    # What the page is looking at: a journal (a journal-side ticket) or a
+    # keyring by its address (a keyring-side ticket). The two are shown
+    # differently on purpose. From a journal, only that journal's link is
+    # shown -- never the keyring's other journals, or a made-up ticket
+    # becomes a way to learn which journals share an owner. From a keyring,
+    # the journal list appears only once its recovery phrase has been
+    # checked, and only to the agent who checked it, for a short while.
+    my $user  = LJ::canonical_username($POST{user} || $GET{user} || '');
+    my $email = LJ::trim($POST{email} || $GET{email} || '');
+    my $note  = LJ::trim($POST{note} || '');
+    my $verified = 0;
+
+    my $u = $user ? LJ::load_user($user) : undef;
+    my $acct = $email =~ /\@/ ? LJ::MasterAccount->load_by_email($email) : undef;
+    $verified = 1 if $acct && LJ::MasterAccount::Recovery->recently_verified($acct->{masterid}, $remote->userid);
+
+    if (LJ::did_post()) {
+        return $err->($ML{'error.invalidform'}) unless LJ::check_form_auth();
+        my $action = $POST{action} || '';
+
+        if ($action eq 'verify' && $acct) {
+            my ($ok, $why) = LJ::MasterAccount::Recovery->verify(
+                $acct->{masterid}, $POST{phrase}, actorid => $remote->userid);
+            if ($ok) { $verified = 1; push @msg, "<b>Recovery phrase matches.</b>" }
+            else {
+                push @msg, $why eq 'wrong'     ? "<b>Recovery phrase does not match.</b>"
+                         : $why eq 'nophrase'  ? "<b>This keyring has no recovery phrase.</b> It was made before phrases existed and the owner never set one; there is nothing to check against."
+                         : $why eq 'ratelimit' ? "<b>Too many failed checks on this keyring today.</b>"
+                         :                       "<b>Could not check.</b>";
+            }
+        }
+        elsif ($action eq 'unlink' && $u) {
+            my ($ok, $what, $qid) = LJ::MasterAccount::Support->unlink(
+                agent => $remote, u => $u, note => $note);
+            if ($ok && $what eq 'done')   { push @msg, "<b>" . LJ::ljuser($u) . " removed from its keyring.</b> The journal's addresses, the keyring and its other journals have been told. Email password recovery for the journal returns after the hold." }
+            elsif ($ok && $what eq 'queued') { push @msg, "<b>Queued as #$qid for a second agent.</b> This keyring has already lost " . LJ::MasterAccount::Support->_second_agent_after() . " or more journals to support in the last 30 days, so another agent must approve this one." }
+            else {
+                push @msg, $what eq 'notlinked' ? "<b>That journal is not on a keyring.</b>"
+                         : $what eq 'agentcap'  ? "<b>You have reached today's unlink limit.</b>"
+                         :                        "<b>Unlink failed:</b> " . LJ::ehtml($what);
+            }
+        }
+        elsif ($action eq 'approve' && $POST{qid}) {
+            my ($ok, $what, $qid) = LJ::MasterAccount::Support->approve(
+                agent => $remote, qid => $POST{qid} + 0, note => $note);
+            if ($ok) { push @msg, "<b>Approved and done.</b>" }
+            else {
+                push @msg, $what eq 'sameagent' ? "<b>The agent who queued a request cannot approve it.</b>"
+                         : $what eq 'noqueue'   ? "<b>That request is no longer in the queue.</b>"
+                         : $what eq 'agentcap'  ? "<b>You have reached today's unlink limit.</b>"
+                         :                        "<b>Approval failed:</b> " . LJ::ehtml($what);
+            }
+        }
+        elsif ($action eq 'discard' && $POST{qid}) {
+            LJ::MasterAccount::Support->discard(agent => $remote, qid => $POST{qid} + 0);
+            push @msg, "<b>Discarded.</b>";
+        }
+        elsif ($action eq 'delete' && $acct) {
+            my ($ok, $why, %e) = LJ::MasterAccount::Support->delete_keyring(
+                agent => $remote, masterid => $acct->{masterid}, note => $note);
+            if ($ok) { push @msg, "<b>Keyring deleted.</b> Its address has been told."; $acct = undef }
+            else {
+                push @msg, $why eq 'haslinks' ? "<b>Not deleted: the keyring still holds $e{count} journal(s).</b> Remove them first."
+                         :                      "<b>Delete failed:</b> " . LJ::ehtml($why);
+            }
+        }
+    }
+
+    $ret .= "<?p <a href='$LJ::SITEROOT/admin/keyring_help.bml'>How to handle keyring tickets</a> p?>";
+    $ret .= "<?p " . join("<br />", @msg) . " p?>" if @msg;
+
+    # --- lookup ---------------------------------------------------------------
+    $ret .= "<form method='get' action='$self'>";
+    $ret .= "<table summary=''>";
+    $ret .= "<tr><td>Journal:</td><td><input type='text' name='user' size='20' maxlength='25' value='" . LJ::ehtml($user) . "' /></td></tr>";
+    $ret .= "<tr><td>Keyring email:</td><td><input type='text' name='email' size='40' value='" . LJ::ehtml($email) . "' /></td></tr>";
+    $ret .= "</table>";
+    $ret .= "<input type='submit' value='Look up' />";
+    $ret .= "</form>";
+
+    my $hidden = sub { LJ::form_auth() . LJ::html_hidden(@_) };
+    my $notefield = "<br />Ticket / reason: <input type='text' name='note' size='50' maxlength='255' value='" . LJ::ehtml($note) . "' />";
+
+    # --- a journal ------------------------------------------------------------
+    if ($user) {
+        $ret .= "<?h1 Journal h1?>";
+        if (!$u) {
+            $ret .= "<?p <b>No such journal.</b> p?>";
+        } else {
+            my $link = $dbh->selectrow_hashref(
+                "SELECT masterid, status, linkmethod, timecreate, timeactive, timelockout " .
+                "FROM master_link WHERE userid=?", undef, $u->userid);
+            my $hold = $dbh->selectrow_hashref(
+                "SELECT holduntil, reason FROM master_recovery_hold WHERE userid=?", undef, $u->userid);
+            $ret .= "<?p " . LJ::ljuser($u) . " p?>";
+            if ($link) {
+                my $status = $link->{status} eq 'A' ? 'linked' : 'link pending';
+                my $cooling = $link->{timelockout} && time() < $link->{timelockout};
+                $ret .= "<table summary=''>";
+                $ret .= "<tr><td>Status:</td><td>$status" . ($cooling ? " (cooling off until " . $date->($link->{timelockout}) . ")" : "") . "</td></tr>";
+                $ret .= "<tr><td>Keyring:</td><td>#$link->{masterid}</td></tr>";
+                $ret .= "<tr><td>Requested:</td><td>" . $date->($link->{timecreate}) . "</td></tr>";
+                $ret .= "<tr><td>Active since:</td><td>" . $date->($link->{timeactive}) . "</td></tr>";
+                $ret .= "<tr><td>Email recovery:</td><td>" . ($cooling || $link->{status} ne 'A' ? "still works" : "blocked by the link") . "</td></tr>";
+                $ret .= "</table>";
+                # The evidence support adjudicates on, in one place.
+                my $log = $dbh->selectall_arrayref(
+                    "SELECT action, actortype, ip, useragent, timecreate, detail FROM master_log " .
+                    "WHERE userid=? ORDER BY timecreate DESC LIMIT 20", { Slice => {} }, $u->userid) || [];
+                my $notes = $dbh->selectall_arrayref(
+                    "SELECT event, addrhint, source, outcome, timesent FROM master_notify_log " .
+                    "WHERE userid=? ORDER BY timesent DESC LIMIT 20", { Slice => {} }, $u->userid) || [];
+                $ret .= "<?h2 Keyring log for this journal h2?><table summary='' border='1' cellpadding='3'>";
+                $ret .= "<tr><th>When</th><th>Action</th><th>By</th><th>IP</th><th>Browser</th><th>Detail</th></tr>";
+                foreach my $l (@$log) {
+                    $ret .= "<tr><td>" . $date->($l->{timecreate}) . "</td><td>" . LJ::ehtml($l->{action}) . "</td><td>" .
+                            ($l->{actortype} eq 'P' ? 'support' : $l->{actortype} eq 'S' ? 'keyring' : LJ::ehtml($l->{actortype})) .
+                            "</td><td>" . LJ::ehtml($l->{ip} // '') . "</td><td>" . LJ::ehtml(substr($l->{useragent} // '', 0, 80)) .
+                            "</td><td>" . LJ::ehtml($l->{detail} // '') . "</td></tr>";
+                }
+                $ret .= "</table>";
+                $ret .= "<?h2 Notices sent about this journal h2?><table summary='' border='1' cellpadding='3'>";
+                $ret .= "<tr><th>When</th><th>Event</th><th>Address</th><th>Source</th><th>Outcome</th></tr>";
+                foreach my $n (@$notes) {
+                    $ret .= "<tr><td>" . $date->($n->{timesent}) . "</td><td>" . LJ::ehtml($n->{event}) . "</td><td>" .
+                            LJ::ehtml($n->{addrhint}) . "</td><td>" . ($n->{source} eq 'C' ? 'current' : 'previous') .
+                            "</td><td>" . ($n->{outcome} eq 'Q' ? 'queued' : $n->{outcome} eq 'P' ? 'suppressed' : LJ::ehtml($n->{outcome})) . "</td></tr>";
+                }
+                $ret .= "</table>";
+                $ret .= "<?h2 Remove from keyring h2?>";
+                $ret .= "<?p This restores the journal's own email password recovery after the " . int(($LJ::MASTER_UNLINK_HOLD || 0) / 3600) . "-hour hold. It does not change the journal's password or content. The journal's current address and the keyring's address are told, in one mail if they are the same. p?>";
+                $ret .= "<form method='post' action='$self'>" . $hidden->(action => 'unlink', user => $u->user, email => $email) .
+                        $notefield . " <input type='submit' value='Remove " . LJ::ehtml($u->user) . " from its keyring' /></form>";
+            } else {
+                $ret .= "<?p Not on a keyring. p?>";
+                $ret .= "<?p Email recovery hold until " . $date->($hold->{holduntil}) . " (" .
+                        ($hold->{reason} eq 'S' ? 'support unlink' : 'unlink') . "). p?>"
+                    if $hold && $hold->{holduntil} > time();
+            }
+        }
+    }
+
+    # --- a keyring ------------------------------------------------------------
+    if ($email =~ /\@/) {
+        $ret .= "<?h1 Keyring h1?>";
+        if (!$acct) {
+            $ret .= "<?p <b>No keyring has that address.</b> p?>";
+        } else {
+            my $mid = $acct->{masterid};
+            my $links = $dbh->selectrow_array(
+                "SELECT COUNT(*) FROM master_link WHERE masterid=? AND status='A'", undef, $mid) || 0;
+            my $has_phrase = LJ::MasterAccount::Recovery->has_phrase($mid);
+            $ret .= "<table summary=''>";
+            $ret .= "<tr><td>Keyring:</td><td>#$mid</td></tr>";
+            $ret .= "<tr><td>Address:</td><td>" . LJ::ehtml($acct->{email}) . ($acct->{email_status} eq 'A' ? ' (confirmed)' : ' (unconfirmed)') . "</td></tr>";
+            $ret .= "<tr><td>Status:</td><td>" . ($acct->{status} eq 'A' ? 'active' : LJ::ehtml($acct->{status})) . "</td></tr>";
+            $ret .= "<tr><td>Created:</td><td>" . $date->($acct->{timecreate}) . "</td></tr>";
+            $ret .= "<tr><td>Journals:</td><td>$links</td></tr>";
+            $ret .= "<tr><td>Recovery phrase:</td><td>" . ($has_phrase ? 'set' : 'none') . "</td></tr>";
+            $ret .= "<tr><td>Support unlinks, 30 days:</td><td>" . LJ::MasterAccount::Support->master_unlinks_month($mid) . "</td></tr>";
+            $ret .= "</table>";
+
+            $ret .= "<?h2 Check recovery phrase h2?>";
+            $ret .= "<?p Ask the owner for the six-word phrase they were shown when the keyring was made. Every check is logged; " .
+                    ($LJ::MASTER_SUPPORT_VERIFY_MAX_PER_DAY || 10) . " failures in a day lock checks on this keyring until tomorrow. " .
+                    "A match shows the keyring's journals to you for " . int(($LJ::MASTER_SUPPORT_VERIFIED_TTL || 1800) / 60) . " minutes. p?>";
+            $ret .= "<?p <b>Phrase checked; the journal list below is open to you.</b> p?>" if $verified;
+            $ret .= "<form method='post' action='$self'>" . $hidden->(action => 'verify', email => $email, user => $user) .
+                    "<input type='text' name='phrase' size='60' autocomplete='off' /> <input type='submit' value='Check' /></form>";
+
+            if ($verified) {
+                $ret .= "<?h2 Journals on this keyring h2?>";
+                my $list = LJ::MasterAccount->linked_users($mid) || [];
+                if (@$list) {
+                    $ret .= "<table summary='' border='1' cellpadding='3'><tr><th>Journal</th><th>Ticket / reason</th><th></th></tr>";
+                    foreach my $ju (@$list) {
+                        $ret .= "<tr><form method='post' action='$self'><td>" . LJ::ljuser($ju) . "</td><td>" .
+                                $hidden->(action => 'unlink', user => $ju->user, email => $email) .
+                                "<input type='text' name='note' size='40' maxlength='255' value='" . LJ::ehtml($note) . "' /></td><td>" .
+                                "<input type='submit' value='Remove' /></td></form></tr>";
+                    }
+                    $ret .= "</table>";
+                } else {
+                    $ret .= "<?p None. p?>";
+                }
+            }
+
+            if ($links == 0) {
+                $ret .= "<?h2 Delete keyring h2?>";
+                $ret .= "<?p The keyring holds no journals. Deleting it frees its address for a new keyring and removes every way of signing in to it. Its address is told. p?>";
+                $ret .= "<form method='post' action='$self'>" . $hidden->(action => 'delete', email => $email) .
+                        $notefield . " <input type='submit' value='Delete this keyring' /></form>";
+            } else {
+                $ret .= "<?p A keyring can be deleted only once it holds no journals. p?>";
+            }
+        }
+    }
+
+    # --- the queue ------------------------------------------------------------
+    my $queue = LJ::MasterAccount::Support->queue;
+    if (@$queue) {
+        $ret .= "<?h1 Waiting for a second agent h1?>";
+        $ret .= "<table summary='' border='1' cellpadding='3'><tr><th>#</th><th>Journal</th><th>Keyring</th><th>Requested by</th><th>When</th><th>Note</th><th></th></tr>";
+        foreach my $q (@$queue) {
+            my $ju = LJ::load_userid($q->{userid});
+            my $by = LJ::load_userid($q->{requested_by});
+            $ret .= "<tr><td>$q->{qid}</td><td>" . ($ju ? LJ::ljuser($ju) : $q->{userid}) . "</td><td>#$q->{masterid}</td><td>" .
+                    ($by ? LJ::ljuser($by) : $q->{requested_by}) . "</td><td>" . $date->($q->{timecreate}) . "</td><td>" .
+                    LJ::ehtml($q->{note} // '') . "</td><td>";
+            if ($q->{requested_by} != $remote->userid) {
+                $ret .= "<form method='post' action='$self' style='display:inline'>" . $hidden->(action => 'approve', qid => $q->{qid}) .
+                        "<input type='submit' value='Approve' /></form> ";
+            }
+            $ret .= "<form method='post' action='$self' style='display:inline'>" . $hidden->(action => 'discard', qid => $q->{qid}) .
+                    "<input type='submit' value='Discard' /></form></td></tr>";
+        }
+        $ret .= "</table>";
+    }
+
+    return $ret;
+}
+_code?>
+<=body
+page?>

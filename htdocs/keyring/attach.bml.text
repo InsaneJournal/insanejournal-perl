@@ -1,0 +1,18 @@
+.title=Create a journal on this keyring
+
+.head=Create a journal on this keyring
+.intro=You were creating a journal, and you are signed in to the keyring [[email]]. Continuing takes you back to the creation page, where you can tick a box to put the new journal on this keyring as it is made.
+.code=Your invite code <strong>[[code]]</strong> is carried over, so you will not have to type it again.
+.nocode=You will need your invite code on the creation page, as usual.
+
+.btn=Continue
+.cancel=Go back without the keyring
+
+.back=<a [[aopts]]>Back to your keyring</a>.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.error.needlogin.head=Please sign in
+.error.needlogin.text=<a [[aopts]]>Sign in to your keyring</a> first, then use <em>Create a journal on this keyring</em> from your keyring page.
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.

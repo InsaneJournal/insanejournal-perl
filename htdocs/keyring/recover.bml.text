@@ -1,0 +1,71 @@
+.title=Recover a keyring
+
+.head=Lost access to your keyring?
+.intro=If you cannot sign in to your keyring any more &mdash; no password, no passkey, no external sign-in, no codes &mdash; this starts a recovery. It works only on the email address the keyring confirmed.
+.intro.journals=Your journals are not lost either way. Each one still has its own password, and you can take any journal off a keyring at any time using that journal's own password.
+
+.field.email=Keyring email address:
+.choose=What should happen?
+.choose.release=<strong>Release my journals.</strong> Every journal comes off the keyring and the keyring is deleted. Each journal goes back to ordinary email password recovery. This is the safer choice, and it is the one to pick if you are not sure.
+.choose.keep=<strong>Give me the keyring back.</strong> The keyring survives with a new password. This asks for more proof: your recovery phrase if you set one, a code if you use two-factor, and the passwords of some of the journals on the keyring. Afterwards every journal on it is told and offered a way off.
+
+.btn.request=Start recovery
+
+.sent.head=Check your email
+.sent.text=If that address has a keyring, we have sent it instructions. If it does not, nothing has been sent.
+.sent.next=Follow the link in that message to finish. If you did not ask for this, the same message has a link that cancels it.
+
+.bad.head=That link is no longer valid
+.bad.text=It may already have been used, it may have been cancelled, or it may have expired. Nothing has changed.
+
+.release.head=Release the journals on this keyring
+.release.intro=This is the safe option: it gives you nothing that could be taken from you, and gives anyone else nothing worth having.
+.release.effect.unlink=Every journal comes off the keyring. The journals themselves are not changed &mdash; same passwords, same entries.
+.release.effect.recovery=Ordinary email password recovery starts working again for each of them shortly afterwards.
+.release.effect.gone=The keyring itself is deleted, and its email address becomes free to use for a new one.
+.btn.release=Release the journals and delete the keyring
+
+.keep.head=Take back this keyring
+.keep.intro=The keyring will survive with a new password. Everything else that could open it is removed &mdash; passkeys, external sign-ins and two-factor &mdash; because there is no way to tell from here which of them you set up and which of them somebody else did.
+.keep.journals.note=Proving [[n]] of the keyring's own journals is what separates you from somebody who has only reached your email. Any [[n]] will do, and they must be different journals.
+.field.phrase=Recovery phrase:
+.field.twofa=Code from your authenticator, a recovery code, or an emailed code:
+.field.journal=Journal [[n]] and its password:
+.field.newpassword=New keyring password:
+.btn.keep=Take back the keyring
+
+.keep.code.send=Email me a code
+.keep.code.sent=A code has been sent to the keyring's address.
+.keep.code.ratelimited=Several codes have been sent already. Wait a few minutes before asking for another.
+
+.done.release.head=Done
+.done.release.text=[[count]] journal(s) came off the keyring, and the keyring has been deleted.
+.done.release.next=Email password recovery for each journal starts working again shortly. You can then <a [[aopts]]>reset each journal's password</a> the usual way.
+.done.release.told=Every journal that was on the keyring has been told it came off.
+
+.done.keep.head=The keyring is yours again
+.done.keep.text=It has the new password you just set, and nothing else can open it. Every other browser has been signed out. If you used passkeys, an external sign-in or two-factor before, set them up again from the Security page.
+.done.keep.phrase=This is your new recovery phrase. The old one no longer works. It is shown once.
+.done.keep.detach=The [[count]] journal(s) on this keyring have each been told the keyring changed hands, and each has been sent a link that takes it off. For the next [[days]] days you cannot change any of their passwords from the keyring, so that offer is a real one.
+.done.keep.next=<a [[aopts]]>Sign in to your keyring</a>.
+
+.cancel.confirm.head=Cancel this recovery?
+.cancel.confirm.text=This stops the request to recover the keyring. Nothing about the keyring or its journals changes.
+.btn.cancel=Cancel the recovery
+
+.cancel.done.head=Recovery cancelled
+.cancel.done.text=Nothing has been changed. The keyring and its journals are exactly as they were.
+.cancel.bad.head=Nothing to cancel
+.cancel.bad.text=That request has already been cancelled, completed, or expired.
+
+.error.generic=That did not work. Please try again.
+.error.stale=That form expired. Please try again.
+.error.gone=That request is no longer outstanding. It was cancelled, or somebody signed in to the keyring.
+.error.badphrase=That recovery phrase does not match.
+.error.bad2fa=That code was not accepted.
+.error.throttled=Too many wrong codes. Wait a while, then try again.
+.error.badjournals=[[proven]] of [[need]] journals proven. Each one needs its own username and its own password, and they must be different journals on this keyring.
+.error.badpassword=Choose a keyring password of at least 8 characters.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.

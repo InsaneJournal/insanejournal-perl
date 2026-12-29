@@ -1,0 +1,58 @@
+;; -*- coding: utf-8 -*-
+.deleted.body2|staleness=1
+.deleted.body2=The comments have been deleted. You can view the rest of the thread <a [[aopts]]>here</a>.
+
+.deleted.title|staleness=1
+.deleted.title=Comments deleted
+
+.error.comms_deleted|staleness=1
+.error.comms_deleted=One of the comments has been deleted since you selected it. For security reasons, please go back and try again.
+
+.error.inconsistent_data|staleness=1
+.error.inconsistent_data=The supplied data is inconsistent.
+
+.error.invalid|staleness=1
+.error.invalid=Invalid parameters specified.
+
+.error.invalid_mode|staleness=1
+.error.invalid_mode<<
+You have not selected one of the actions. Please go back and choose
+if you would like to screen, unscreen, or delete the comments.
+.
+
+.error.login|staleness=1
+.error.login=You are not logged in.
+
+.error.none_selected|staleness=1
+.error.none_selected=You have not selected any comments.
+
+.error.privs.delete|staleness=1
+.error.privs.delete=You do not have permission to delete these comments.
+
+.error.privs.screen|staleness=1
+.error.privs.screen=You do not have permission to screen these comments.
+
+.error.privs.unscreen|staleness=1
+.error.privs.unscreen=You do not have permission to unscreen these comments.
+
+.screened.body2|staleness=1
+.screened.body2=The comments have been screened. You can view them <a [[aopts]]>here</a>.
+
+.screened.title|staleness=1
+.screened.title=Comments screened
+
+.title.delete|staleness=1
+.title.delete=Delete Multiple Comments
+
+.title.screen|staleness=1
+.title.screen=Screen Multiple Comments
+
+.title.unscreen|staleness=1
+.title.unscreen=Unscreen Multiple Comments
+
+.unscreened.body2|staleness=1
+.unscreened.body2=The comments have been unscreened. You can view them <a [[aopts]]>here</a>.
+
+.unscreened.title|staleness=1
+.unscreened.title=Comments unscreened
+

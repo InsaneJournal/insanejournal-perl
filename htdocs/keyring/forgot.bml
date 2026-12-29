@@ -1,0 +1,55 @@
+<?_code
+{
+    use strict;
+    use vars qw($body %GET %POST $title);
+
+    use LJ::MasterAccount;
+    use LJ::MasterAccount::Login;
+
+    $title = $ML{'.title'};
+    $body = "";
+
+    unless (LJ::MasterAccount->enabled) {
+        $body .= "<?h1 $ML{'.error.unavailable.head'} h1?><?p $ML{'.error.unavailable.text'} p?>";
+        return;
+    }
+
+    my @errors;
+    if (LJ::did_post()) {
+        push @errors, $ML{'.error.stale'} unless LJ::check_form_auth();
+        my $email = LJ::trim($POST{email});
+        push @errors, $ML{'.error.noemail'} if !@errors && $email !~ /\@/;
+        unless (@errors) {
+            # The answer never depends on what happened: whether the address
+            # has a keyring, whether it has a password, or whether a limit was
+            # reached. Anything else is a way to ask which addresses have one.
+            my $r = eval { Apache2::RequestUtil->request };
+            LJ::MasterAccount::Login->request_password_reset(
+                $email, ip => ($r ? LJ::get_remote_ip() : undef));
+            $body .= "<?h1 $ML{'.sent.head'} h1?>";
+            $body .= "<?p " . BML::ml('.sent.text', { email => LJ::ehtml($email) }) . " p?>";
+            $body .= "<?p " . BML::ml('.sent.next',
+                { aopts => "href='$LJ::MASTER_SITEROOT/keyring/login.bml'" }) . " p?>";
+            return;
+        }
+    }
+
+    $body .= "<?h1 $ML{'.head'} h1?>";
+    $body .= "<?errorbar " . join("<br />", @errors) . " errorbar?>" if @errors;
+    $body .= "<?p $ML{'.intro'} p?>";
+    $body .= "<form method='post' action='forgot.bml'>";
+    $body .= LJ::form_auth();
+    $body .= "<p><label for='email'>$ML{'.field.email'}</label> " .
+             "<input type='email' name='email' id='email' size='34' maxlength='255' " .
+             "autocomplete='username' /></p>";
+    $body .= "<input type='submit' value='" . LJ::ehtml($ML{'.btn'}) . "' />";
+    $body .= "</form>";
+    $body .= "<?p " . BML::ml('.recover',
+        { aopts => "href='$LJ::MASTER_SITEROOT/keyring/recover.bml'" }) . " p?>";
+    return;
+}
+_code?>
+<?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>

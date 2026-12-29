@@ -1,0 +1,256 @@
+#
+# Welcome to the hand.look scheme
+#
+# by ....
+#        Jason Vervlied
+#        squeaky@insanejournal.com
+#
+############################################
+
+##################### little stuff ######################
+_parent=>global.look
+
+H1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#DDDDDD"><B>%%DATA%%</B></FONT>
+H1/FOLLOW_CHOICES=>{D}<FONT FACE="Arial,Helvetica" COLOR="#DDDDD"><B>%%DATA%%</B></FONT>
+HEAD1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#DDDDDD"><B>%%DATA%%</B></FONT>
+
+H2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#DDDDDD" SIZE=-1><B>%%DATA%%</B></FONT>
+HEAD2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#DDDDDD" SIZE=-1><B>%%DATA%%</B></FONT>
+
+BH=>{D}<P ALIGN=CENTER><FONT FACE="Arial,Helvetica" COLOR="#DDDDDD" SIZE=-1><B>%%DATA%%</B></FONT>
+
+HR=><P ALIGN="CENTER"><FONT COLOR=#FFFFFF>*</FONT></P>
+
+NEWLINE=>{D}<BR>
+
+STANDOUTO<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT><TABLE ALIGN=CENTER CELLPADDING=8 BORDER=1 BGCOLOR=#AAAAAA BORDERCOLORLIGHT=#333333 BORDERCOLORDARK=#BBBBBB><TR><TD VALIGN=CENTER>
+%%DATA%%
+</TD></TR></TABLE></CENTER>
+<=STANDOUTO
+
+STANDOUT<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT>
+<table cellspacing=0 cellpadding=0 border=0 bgcolor="#AAAAAA">
+ <tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr><tr>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td valign=top>
+%%DATA%%
+
+  </td>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+ </tr><tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr>
+</table>
+</FONT>
+</CENTER>
+<=STANDOUT
+
+CHOICE=>{P}<DT><A HREF="%%DATA2%%"><FONT FACE="Arial,Helvetica"><B>%%DATA1%%</B></FONT></A><DD><FONT SIZE="2">%%DATA3%%</FONT>
+
+CHOICES<=
+{F}<P><DIV CLASS="choice"><TABLE WIDTH="100%" CELLPADDING="2" CELLSPACING="5">
+<TR>
+<TD VALIGN=TOP WIDTH="80%">
+<DL>
+%%ITEMS%%
+</DL>
+</TD>
+<TD VALIGN=TOP WIDTH="80%">
+<DL>
+%%ITEMSB%%
+</DL>
+</TD>
+</TR>
+</TABLE></DIV>
+<=CHOICES
+
+EMCOLOR=>{S}#BBBBBB
+HOTCOLOR=>{S}#ff0000
+EMCOLORLITE=>{S}#BFBFBF
+screenedbarcolor=>{S}#d0d0d0
+
+#####################################
+##########Main Page##################
+#####################################
+
+
+PAGE<=
+{F}<!DOCTYPE html>
+<HTML>
+<meta http-equiv="Content-Language" content="en-us">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<head>
+  <?LOAD_PAGE_INFO?>
+  <?schemecss brown.css schemecss?>
+  <link href="<?siteroot?>/stc/default.css" rel="stylesheet" type="text/css">
+  <style type=text/css>
+  <!--
+   %%css%%
+  -->
+  </style>
+<?_code
+    use strict;
+    LJ::need_res("stc/lj_base-app.css");
+
+    my $crumb_up;
+    if(LJ::get_active_crumb() ne '')
+    {
+        my $parentcrumb = LJ::get_parent_crumb();
+        $crumb_up = "<link rel='up' title='$parentcrumb->[0]' href='$parentcrumb->[1]' />";
+    }
+    return $crumb_up;
+_code?>
+<TITLE>%%title%%</TITLE>
+<?_code LJ::res_includes() _code?>
+%%head%%
+</head>
+
+<body %%bodyopts%%>
+<?_code LJ::MasterAccount->strip_frame_html(LJ::MasterAccount::current_url()) _code?>
+
+<?_code LJ::notify_pm() _code?>
+
+<table border=0 class=banner>
+ <tr>
+  <td width=400 height=151>
+   <img border="0" src="<?imgprefix?>/bribri/brown/logo.jpg" align="left" width="400" height="151">
+  </td>
+  <td valign=top>
+   <table width=100% height=152 border=0>
+    <tr>
+     <td valign=top>
+       <?_code
+        my $remote = LJ::get_remote();
+        my $remuser;
+        if ($remote->{'user'}){
+         $remuser = $remote->{'user'};
+        }
+        my $uri = BML::get_uri();
+        if ($remuser) {
+         $ret .= '<p style="font-size:15px"><?_ml loggedin _ml?></b>&nbsp;';
+         $ret .= '<?ljuser ';
+         $ret .= $remuser;
+         $ret .= ' ljuser?>';
+         $ret .= '</p>';
+        } else {
+         $ret .= "<form action=\"$LJ::SITEROOT/login.bml\" method=\"post\">";
+         $ret .= "<input type='hidden' name='mode' value='login'>";
+         $ret .= "<?_ml Username _ml?>:&nbsp;<input type=\"text\" name=\"user\" size=\"15\" class=\"login\"><br><?_ml Password _ml?>:&nbsp;<input type=\"password\" name=\"password\" size=\"10\" class=\"login\">&nbsp;&nbsp;<input type=image src=\"$LJ::IMGPREFIX/insane/login_but.gif\" width=\"48\" height=\"15\" border=\"0\">";
+         $ret .= '</form>';
+        }
+        return $ret;
+       _code?>
+      </td>
+     </tr>
+     <tr>
+      <td valign=center>
+       <form action="<?siteroot?>/multisearch.bml">
+        <?_ml honeycomb.searchij _ml?>:
+        <?_code
+         my $ret;
+         my ($cur, $val) = ("user", "");
+         my ($uri, $args) = (BML::get_uri(), BML::get_query_string());
+         if ($uri eq '/interests.bml' && $args =~ /int=(.+?)(&|$)/) {
+          $cur = "int";
+          $val = LJ::durl($1);
+         }
+         if ($FORM{'s_loc'}) {
+          $cur = "region";
+         }
+
+         my $hval = LJ::ehtml($val);
+         $ret .= "<input id='searchlj' type='text' name='q' size='15' class='login' value='$hval'> ";
+         $ret .= "<br>";
+         $ret .= BML::ml("honeycomb.searchby"),":&nbsp;\n";
+         $ret .= '<select style="FONT-SIZE: 10px; FONT-FAMILY: verdana, arial, helvetica" name=type>';
+         foreach my $it (
+          ["user", BML::ml("Username")],
+          ["email", BML::ml("Email")],
+          ["region", BML::ml("honeycomb.search.region")],
+          ["int", BML::ml("honeycomb.search.int")],
+          ["aolim", BML::ml("honeycomb.search.aolim")],
+          ["icq", BML::ml("honeycomb.search.icq")],
+          ["yahoo", BML::ml("honeycomb.search.yahoo")],
+          ["msn", BML::ml("honeycomb.search.msn")],
+          ["jabber", BML::ml("honeycomb.search.jabber")],
+         ) {
+          next if ($it->[0] eq "region" && $LJ::DISABLED{'directory'});
+          my $sel = $cur eq $it->[0] ? " SELECTED" : "";
+          $ret .= "<option value=$it->[0]$sel>$it->[1]";
+         }
+         return BML::noparse($ret);
+        _code?>
+        </select>
+        <img src="<?imgprefix?>/dot.gif" width="1" height="5">
+        <input type=submit value="<?_ml btn.search _ml?>" class="login">
+       </form>
+      </td>
+     </tr>
+    </table>
+  </td>
+</table>
+<table width=95%>
+ <tr>
+   <td valign=top style="width:120px" class=links>
+<?_include
+bml=>1
+code=>1
+file=>stylelinks
+_include?>
+  </td>
+  <td valign=top>
+   <?breadcrumbs?>
+   %%BODY%%
+  </td>
+  <td width=120 valign=top>
+    <?_code
+     {
+      my $now = time();
+      unless ((defined $LJ::CACHE_STAT_ACCTS || defined $LJ::CACHE_STAT_ACCTS_ACTIVE) &&
+             (! defined $LJ::CACHE_STAT_ACCTS_TIME || $LJ::CACHE_STAT_ACCTS_TIME > $now-600)) {
+        my $db = LJ::get_db_reader();
+        $LJ::CACHE_STAT_ACCTS = $db->selectrow_array("SELECT statval FROM stats WHERE statcat='size' AND statkey='accounts'")+0;
+        $LJ::CACHE_STAT_ACCTS_ACTIVE = $db->selectrow_array("SELECT statval FROM stats WHERE statcat='size' AND statkey='accounts_active'")+0;
+        $LJ::CACHE_STAT_ACCTS_TIME = $now;
+       }
+       return unless $LJ::CACHE_STAT_ACCTS && $LJ::CACHE_STAT_ACCTS_ACTIVE;
+       return <<"END_BOX";
+        <table style='margin-top: 10px;' width="120" class=nav" border="0" cellpadding="1" cellspacing="0">
+        <tr><td class=head><b class=nav2>&nbsp;<a href="<?siteroot?>/stats.bml" class=nav2><?_ml portal.ministats.title _ml?></a></b></td></tr>
+        <tr><td><table width="120"><tr><td valign='top' align='center'>
+
+        <table class=nav><tr><td align="right"><strong><?_ml portal.ministats.total _ml?></strong></td><td align="right">$LJ::CACHE_STAT_ACCTS</td></tr>
+        <tr><td align="right"><strong><?_ml portal.ministats.active _ml?></strong></td><td align="right">$LJ::CACHE_STAT_ACCTS_ACTIVE</td></tr></table>
+
+        </td></tr></table>
+        </td></tr></table>
+
+END_BOX
+
+     }
+    _code?>
+    <br><br>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=3 align=center>
+   Please read our <a href='<?siteroot?>/legal/coppa.bml'>COPPA</a>, <a href='<?siteroot?>/legal/tos.bml'>TOS</a>, and <a href='<?siteroot?>/legal/privacy.bml'>Privacy Policies</a>
+  </td>
+</table>
+
+</body>
+
+</html>
+<=PAGE

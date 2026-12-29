@@ -1,0 +1,249 @@
+<?page
+title=>Writing InsaneJournal Clients
+body<=
+
+<?h1 Introduction h1?>
+<?p
+This document is for developers who want to write their own InsaneJournal client &mdash;
+a program that talks to the InsaneJournal server to post entries, read friends pages,
+edit entries, and so on. End users <i>do not</i> need to know any of this.
+p?>
+
+<?h1 It's just HTTPS h1?>
+<?p
+The client protocol rides on ordinary HTTPS. Your client makes an HTTPS <b>POST</b>
+request to one of the protocol endpoints, sends the request parameters in the body, and
+reads the response. Any HTTP library in your language of choice handles opening the
+connection and the TLS for you.
+p?>
+<?p
+<b>TLS is required.</b> All InsaneJournal traffic is HTTPS (port 443); requests to
+plain-text HTTP on port 80 are redirected to HTTPS. Because some authentication methods
+send your password, always connect to an <code>https://</code> URL and never disable
+certificate verification.
+p?>
+
+<?h1 Two interfaces h1?>
+<?p
+There are two equivalent endpoints. Use whichever is easier in your language:
+p?>
+<ul>
+  <li><b>XML-RPC</b> &mdash;
+      <code>https://www.insanejournal.com/interface/xmlrpc</code>.
+      Methods live under the <code>LJ.XMLRPC</code> namespace (for example
+      <code>LJ.XMLRPC.login</code>, <code>LJ.XMLRPC.postevent</code>). Parameters and
+      responses are XML-RPC structs. <b>Recommended for new clients</b> &mdash; your
+      XML-RPC library does all the encoding.</li>
+  <li><b>Flat</b> &mdash;
+      <code>https://www.insanejournal.com/interface/flat</code>.
+      A simple <code>application/x-www-form-urlencoded</code> POST of
+      <code>key=value</code> pairs; the response is alternating lines of a variable name
+      then its value. Easy to use with nothing but an HTTP client.</li>
+</ul>
+
+<?h1 Authentication h1?>
+<?p
+Any request that acts on an account must be authenticated. Account passwords are stored
+<b>hashed</b> (bcrypt) on the server and cannot be recovered &mdash; this determines which
+authentication methods are available. Set the <code>auth_method</code> parameter to one
+of the following.
+p?>
+
+<?h2 clear &mdash; send the password (the default) h2?>
+<?p
+Send <code>auth_method=clear</code> (or omit it; <code>clear</code> is the default) along
+with your account <b>password</b> in the <code>password</code> parameter. The server
+verifies it against the stored hash. This is the simplest method and works for every
+account.
+p?>
+<?p
+Because the password travels in the request body, <b>clear authentication is only safe
+over HTTPS</b> &mdash; which is exactly why TLS is required. Do not use it over plain
+HTTP.
+p?>
+
+<?h2 challenge &mdash; sign a one-time challenge with an API key h2?>
+<?p
+Challenge/response avoids sending a long-lived secret on every request:
+p?>
+<ol>
+  <li>Request a challenge using the <code>getchallenge</code> mode/method. The server
+      returns a <code>challenge</code> string, valid for a short time.</li>
+  <li>Compute <code>auth_response = MD5( challenge + MD5( secret ) )</code>, taking the
+      lowercase hex digest at each step.</li>
+  <li>Send <code>auth_method=challenge</code>, <code>auth_challenge=</code> the challenge
+      you were given, and <code>auth_response=</code> your computed value.</li>
+</ol>
+<?p
+<b>Important:</b> the <code>secret</code> must be an <b>API key</b>, <i>not</i> your
+account password. Because passwords are stored hashed, the server cannot reproduce
+<code>MD5(password)</code> to compare against, so password-based challenge/response has
+been retired. Generate a personal API key at
+<a href="/manage/apikeys.bml">/manage/apikeys.bml</a> and use that string as the secret.
+API keys are revocable and scoped to the client protocol, so they are safer to store in a
+client than your password.
+p?>
+
+<?h2 What is no longer accepted h2?>
+<ul>
+  <li><b>Password-based challenge/response</b> &mdash; instead use <code>clear</code> with
+      your password, or <code>challenge</code> with an API key.</li>
+  <li><b>hpassword</b> (sending <code>MD5(password)</code> in place of the password)
+      &mdash; same reason; send the real password via <code>clear</code> over HTTPS.</li>
+</ul>
+
+<table border="1" cellpadding="4" cellspacing="0">
+<tr><th align="left">auth_method</th><th align="left">Secret you supply</th><th align="left">Status</th></tr>
+<tr><td>clear</td><td>account password</td><td>Supported (HTTPS only)</td></tr>
+<tr><td>challenge</td><td>API key</td><td>Supported</td></tr>
+<tr><td>challenge</td><td>account password</td><td><b>Retired</b></td></tr>
+<tr><td>hpassword</td><td>MD5(password)</td><td><b>Retired</b></td></tr>
+</table>
+
+<?h1 A flat-interface example h1?>
+<?p
+Logging in over the flat interface with clear authentication looks like this:
+p?>
+<pre>
+POST /interface/flat HTTP/1.1
+Host: www.insanejournal.com
+Content-type: application/x-www-form-urlencoded
+Content-length: 34
+
+mode=login&amp;user=test&amp;password=test
+</pre>
+<?p
+You should also send <code>ver=1</code> (so the server treats your text as UTF-8) and a
+<code>clientversion</code> string identifying your client, e.g.
+<code>clientversion=Foo%2F1.0</code> &mdash; remember to update the
+<code>Content-length</code> accordingly. A typical successful response:
+p?>
+<pre>
+success
+OK
+name
+Test Account
+message
+Hello Test Account!
+</pre>
+<?p
+The response is alternating lines: a variable name, then its value, in no particular
+order &mdash; read them into a hash/dictionary. Always check <code>success</code>: it is
+<code>OK</code> on success, or <code>FAIL</code> with an <code>errmsg</code> on failure,
+for example:
+p?>
+<pre>
+errmsg
+Invalid password
+success
+FAIL
+</pre>
+
+<?h1 A flat example with challenge authentication h1?>
+<?p
+Challenge authentication is two requests. First, ask for a challenge:
+p?>
+<pre>
+mode=getchallenge
+</pre>
+<?p
+The response carries a <code>challenge</code> value and its expiry:
+p?>
+<pre>
+challenge
+c0:1780000000:120:...:8f3a2b...
+expire_time
+1780000120
+server_time
+1780000000
+success
+OK
+</pre>
+<?p
+Then log in, signing the challenge with your API key as the secret:
+p?>
+<pre>
+mode=login&amp;user=test&amp;auth_method=challenge&amp;auth_challenge=c0:1780000000:120:...:8f3a2b...&amp;auth_response=<i>MD5(challenge + MD5(apikey))</i>
+</pre>
+<?p
+Compute <code>auth_response</code> as <code>MD5( auth_challenge + MD5( api_key ) )</code>,
+taking the lowercase hex digest at each step, and send that hex string. Every
+authenticated mode (<code>postevent</code>, <code>getevents</code>, &hellip;) takes
+the same <code>auth_method</code> / <code>auth_challenge</code> /
+<code>auth_response</code> fields &mdash; or, for clear auth, simply
+<code>password</code>.
+p?>
+
+<?h1 An XML-RPC example h1?>
+<?p
+The XML-RPC endpoint exposes the same operations under the
+<code>LJ.XMLRPC</code> namespace, with struct parameters and responses. Here it is
+in Python, both authentication ways:
+p?>
+<pre>
+import xmlrpc.client, hashlib
+
+server = xmlrpc.client.ServerProxy("https://www.insanejournal.com/interface/xmlrpc")
+
+# (1) clear auth -- send the password (HTTPS only)
+r = server.LJ.XMLRPC.login({
+    "username":      "test",
+    "password":      "your-password",
+    "auth_method":   "clear",
+    "ver":           1,
+    "clientversion": "Python-Example/1.0",
+})
+print(r["fullname"])
+
+# (2) challenge auth -- sign a challenge with an API key (from /manage/apikeys.bml)
+chal   = server.LJ.XMLRPC.getchallenge()["challenge"]
+secret = "your-api-key"
+resp   = hashlib.md5((chal + hashlib.md5(secret.encode()).hexdigest()).encode()).hexdigest()
+r = server.LJ.XMLRPC.login({
+    "username":       "test",
+    "auth_method":    "challenge",
+    "auth_challenge": chal,
+    "auth_response":  resp,
+    "ver":            1,
+    "clientversion":  "Python-Example/1.0",
+})
+</pre>
+<?p
+Posting an entry has the same shape &mdash; call
+<code>server.LJ.XMLRPC.postevent({ ... })</code> with the same authentication keys
+plus the entry fields. See the <a href="modelist.bml">mode documentation</a> for
+every mode's parameters.
+p?>
+
+<?h1 Encoding the request (flat interface) h1?>
+<?p
+Flat request values are URL-encoded form fields, so you must escape them:
+p?>
+<ul>
+  <li>Leave <code>a-z</code>, <code>A-Z</code>, and <code>0-9</code> alone.</li>
+  <li>Encode a space as <code>+</code>.</li>
+  <li>Encode every other byte as <code>%hh</code>, the two-digit hex of its value.</li>
+</ul>
+<?p
+Send text as UTF-8 and pass <code>ver=1</code> so the server interprets it correctly.
+Most languages ship a URL-encoding helper. The XML-RPC interface handles all of this for
+you.
+p?>
+
+<?h1 Protocol modes h1?>
+<?p
+The full list of operations (login, getfriends, checkfriends, postevent, editevent,
+getevents, syncitems, and more) and their parameters is documented here:
+p?>
+<p style="text-align: center">
+<a href="modelist.bml"><b>Protocol Mode Documentation</b></a>
+</p>
+
+<?h1 Need more help? h1?>
+<?p
+If anything is unclear, our <a href="/support/">support area</a> can point you in the
+right direction.
+p?>
+
+<=body
+page?>

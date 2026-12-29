@@ -1,0 +1,97 @@
+;; -*- coding: utf-8 -*-
+.back2|staleness=1
+.back2=Return To Editor
+
+.btn.create|staleness=1
+.btn.create=Create
+
+.btn.delete|staleness=1
+.btn.delete=Delete
+
+.btn.edit|staleness=1
+.btn.edit=Edit
+
+.btn.savechanges|staleness=1
+.btn.savechanges=Save Changes
+
+.btn.use|staleness=1
+.btn.use=Use
+
+.createtheme.header|staleness=1
+.createtheme.header=Create a New Theme
+
+.createtheme.label.name|staleness=1
+.createtheme.label.name=Name:
+
+.editingtheme.header|staleness=1
+.editingtheme.header=Editing Theme [[name]]
+
+.editingtheme.label.name|staleness=1
+.editingtheme.label.name=Theme Name:
+
+.error.cantcreatetheme|staleness=1
+.error.cantcreatetheme=There was an error creating this moodtheme.
+
+.error.cantcreatethemes|staleness=1
+.error.cantcreatethemes=Sorry, your account type does not allow creation of custom mood themes.
+
+.error.cantdeletetheme|staleness=1
+.error.cantdeletetheme=There was an error deleting this moodtheme.
+
+.error.cantupdatetheme|staleness=1
+.error.cantupdatetheme=There was an error updating this moodtheme.
+
+.error.nonamegiven|staleness=1
+.error.nonamegiven=You must specify a name for this theme.
+
+.error.notyourtheme|staleness=1
+.error.notyourtheme=You do not have permission to edit this theme.
+
+.mood.deleted|staleness=1
+.mood.deleted=[[mood]] was deleted and will now be represented by its parent.
+
+.mood.label.height|staleness=1
+.mood.label.height=Height:
+
+.mood.label.inherit|staleness=1
+.mood.label.inherit=Inherit from [[mood]]:
+
+.mood.label.url|staleness=1
+.mood.label.url=URL:
+
+.mood.label.width|staleness=1
+.mood.label.width=Width:
+
+.mood.setpic|staleness=1
+.mood.setpic=[[mood]] is set to [[url]].
+
+.saved|staleness=1
+.saved=Changes have been successfully saved.
+
+.title|staleness=1
+.title=Custom Mood Theme Editor
+
+.usepublictheme|staleness=1
+.usepublictheme=Select a public mood theme as your default at the <a [[aopts]]>Modify Journal page</a>.
+
+.yourthemes.delete.confirm|staleness=1
+.yourthemes.delete.confirm=Are you sure you want to delete this mood theme?
+
+.yourthemes.example.angry|staleness=1
+.yourthemes.example.angry=Angry
+
+.yourthemes.example.happy|staleness=1
+.yourthemes.example.happy=Happy
+
+.yourthemes.example.none|staleness=1
+.yourthemes.example.none=[no image]
+
+.yourthemes.example.sad|staleness=1
+.yourthemes.example.sad=Sad
+
+.yourthemes.header|staleness=1
+.yourthemes.header=Your Mood Themes
+
+.yourthemes.nothemes|staleness=1
+.yourthemes.nothemes=You have not yet made any custom mood themes.
+

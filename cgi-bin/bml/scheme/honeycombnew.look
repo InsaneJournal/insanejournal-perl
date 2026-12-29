@@ -1,0 +1,478 @@
+#
+# Welcome to the anime.look scheme
+#
+# by ....
+#        Jason Vervlied
+#        squeaky@insanejournal.com
+#
+############################################
+
+##################### little stuff ######################
+_parent=>global.look
+
+H1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#F9933E" SIZE=+2><B>%%DATA%%</B></FONT>
+H1/FOLLOW_CHOICES=>{D}<FONT FACE="Arial,Helvetica" COLOR="#F9933E"><B>%%DATA%%</B></FONT>
+HEAD1=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#F9933E"><B>%%DATA%%</B></FONT>
+
+H2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#F9933E" SIZE=-1><B>%%DATA%%</B></FONT>
+HEAD2=>{D}<P><FONT FACE="Arial,Helvetica" COLOR="#F9933E" SIZE=-1><B>%%DATA%%</B></FONT>
+
+BH=>{D}<P ALIGN=CENTER><FONT FACE="Arial,Helvetica" COLOR="#FE7300" SIZE=-1><B>%%DATA%%</B></FONT>
+
+HR=><P ALIGN="CENTER"><FONT COLOR=#FE7300>*</FONT></P>
+
+NEWLINE=>{D}<BR>
+
+STANDOUTO<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT><TABLE ALIGN=CENTER CELLPADDING=8 BORDER=1 BGCOLOR=#FFFFFF BORDERCOLORLIGHT=#BBBBBB BORDERCOLORDARK=#777777><TR><TD VALIGN=CENTER>
+%%DATA%%
+</TD></TR></TABLE></CENTER>
+<=STANDOUTO
+
+STANDOUT<=
+{Ds}<CENTER><FONT SIZE=1><BR></FONT>
+<table cellspacing=0 cellpadding=0 border=0 bgcolor="#FEC46D">
+ <tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr><tr>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td valign=top>
+%%DATA%%
+
+  </td>
+  <td width=7>
+   <img width=7 height=1 src="<?siteroot?>/imgdot.gif" alt=""></td>
+ </tr><tr>
+  <td width=7 align=left valign=top>
+  <td height=7>
+   <img height=7 src="<?siteroot?>/imgdot.gif" alt=""></td>
+  <td width=7 valign=top align=right>
+ </tr>
+</table>
+</FONT>
+</CENTER>
+<=STANDOUT
+
+EMCOLOR=>{S}#FEC46D
+HOTCOLOR=>{S}#ff0000
+EMCOLORLITE=>{S}#ffdfb2
+screenedbarcolor=>{S}#d0d0d0
+
+#####################################
+##########Main Page##################
+#####################################
+
+
+PAGE<=
+{F}<!DOCTYPE html>
+<HTML>
+<meta http-equiv="Content-Language" content="en-us">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<head>
+  <?LOAD_PAGE_INFO?>
+  <?schemecss honeycomb.css schemecss?>
+  <?schemecss default.css schemecss?>
+  <style type=text/css>
+  <!--
+%%css%%
+  -->
+  </style>
+<?_code
+    use strict;
+    my $crumb_up;
+    if(LJ::get_active_crumb() ne '')
+    {
+        my $parentcrumb = LJ::get_parent_crumb();
+        $crumb_up = "<link rel='up' title='$parentcrumb->[0]' href='$parentcrumb->[1]' />";
+    }
+    return $crumb_up;
+_code?>
+<TITLE>%%title%%</TITLE>
+<?_code LJ::res_includes() _code?>
+%%head%%
+</head>
+
+<body %%bodyopts%%>
+<?_code LJ::MasterAccount->strip_frame_html(LJ::MasterAccount::current_url()) _code?>
+
+<?_code LJ::notify_pm() _code?>
+
+<table border=0 class=banner>
+ <tr>
+  <td width=306 height=128>
+   <img border="0" src="<?imgprefix?>/etteluap/honeycomb_new/ijlogo.gif" align="left" width="306" height="128" usemap="#logo_map" ismap="ismap" />
+   <map name='logo_map' id='logo_map'>
+    <area shape='rectangle' alt='write' coords='148,18,185,37' href='/update.bml?mode=full&rich=1' />
+    <area shape='rectangle' alt='read'  coords='188,35,218,47' href='/directorysearch.bml' />
+    <area shape='rectangle' alt='share' coords='217,46,256,57'  href='<?siteroot?>/create.bml' />
+   </map>
+  </td>
+  <td valign=top>
+   <table width=100% height=128 border=0>
+    <tr>
+     <td valign=center>
+       <?_code
+        my $remote = LJ::get_remote();
+        my $remuser;
+        if ($remote->{'user'}){
+         $remuser = $remote->{'user'};
+        }
+        my $uri = BML::get_uri();
+        if ($remuser) {
+         $ret .= '<p style="font-size:15px"><?_ml loggedin _ml?></b>&nbsp;';
+         $ret .= '<?ljuser ';
+         $ret .= $remuser;
+         $ret .= ' ljuser?>';
+         $ret .= '</p>';
+        } else {
+         $ret .= "<form action=\"$LJ::SITEROOT/login.bml\" method='post'>";
+         $ret .= "<input type='hidden' name='mode' value='login'>";
+         $ret .= '<?_ml Username _ml?>:&nbsp;<input type="text" name="user" size="15" class="login"><br><?_ml Password _ml?>:&nbsp;<input type="password" name="password" size="10" class="login">&nbsp;&nbsp;<input type=image src="<?imgprefix?>/insane/login_but.gif" width="48" height="15" border="0" align="center">';
+         $ret .= '</form>';
+        }
+        return $ret;
+       _code?>
+      </td>
+      <td width=100px>
+      &nbsp;
+      </td>
+      <td valign=center>
+       <form action="/multisearch.bml">
+        <?_ml honeycomb.searchij _ml?>:
+        <?_code
+         my $ret;
+         my ($cur, $val) = ("user", "");
+         my ($uri, $args) = (BML::get_uri(), BML::get_query_string());
+         if ($uri eq '/interests.bml' && $args =~ /int=(.+?)(&|$)/) {
+          $cur = "int";
+          $val = LJ::durl($1);
+         }
+         if ($FORM{'s_loc'}) {
+          $cur = "region";
+         }
+
+         my $hval = LJ::ehtml($val);
+         $ret .= "<input id='searchlj' type='text' name='q' size='15' class='login' value='$hval'> ";
+         $ret .= "<br>";
+         $ret .= BML::ml("honeycomb.searchby"),":&nbsp;\n";
+         $ret .= '<select style="FONT-SIZE: 10px; FONT-FAMILY: verdana, arial, helvetica" name=type>';
+         foreach my $it (
+          ["user", BML::ml("Username")],
+          ["email", BML::ml("Email")],
+          ["region", BML::ml("honeycomb.search.region")],
+          ["int", BML::ml("honeycomb.search.int")],
+          ["aolim", BML::ml("honeycomb.search.aolim")],
+          ["icq", BML::ml("honeycomb.search.icq")],
+          ["yahoo", BML::ml("honeycomb.search.yahoo")],
+          ["msn", BML::ml("honeycomb.search.msn")],
+          ["jabber", BML::ml("honeycomb.search.jabber")],
+         ) {
+          next if ($it->[0] eq "region" && $LJ::DISABLED{'directory'});
+          my $sel = $cur eq $it->[0] ? " SELECTED" : "";
+          $ret .= "<option value=$it->[0]$sel>$it->[1]";
+         }
+         return BML::noparse($ret);
+        _code?>
+        </select>
+        <img src="<?imgprefix?>/dot.gif" width="1" height="5">
+        <input type=submit value="<?_ml btn.search _ml?>" class="login">
+       </form>
+      </td>
+     </tr>
+    </table>
+  </td>
+</table>
+<table width=100%>
+ <tr>
+   <td>
+     <?breadcrumbs?>
+   </td>
+ </tr>
+</table>
+<table width=95% align=center>
+ <tr>
+  <td valign=top style="width:125px;min-width:120px;max-width:120px;white-space:nowrap">
+        <table class=nav style="font-size: 16px">
+         <tr>
+          <td class=head>
+           <a href=<?siteroot?>/create.bml class=nav2><b class=nav2><?_ml link.create _ml?></b></a>
+          </td>
+         </tr>
+        </table>
+        <br>
+        <?_code
+         my $remote = LJ::get_remote();
+         my $remuser;
+         my $ret;
+         if ($remote->{'user'}){
+          $remuser =$remote->{'user'};
+         }
+
+         if ($remuser) {
+          $ret .= '<table class=nav>';
+          $ret .= "<tr>\n";
+          $ret .= "<td class=head>\n";
+          $ret .= "<b class=nav2><?_ml greeting _ml?> <?ljuser ";
+          $ret .= $remuser;
+          $ret .= " ljuser?></b>\n";
+          $ret .= "</td>\n";
+          $ret .= "</tr>\n";
+          $ret .= "<tr>\n";
+          $ret .= "<td>\n";
+          $ret .= "&nbsp;&nbsp;&nbsp;-&nbsp;<a href='/users/";
+          $ret .= $remuser;
+          $ret .= "' class=nav><?_ml link.recent _ml?></a>";
+          $ret .= "<br>&nbsp;&nbsp;&nbsp;-&nbsp;<a href='/users/";
+          $ret .= $remuser;
+          $ret .= "/calendar' class=nav><?_ml link.calendar _ml?></a>";
+          $ret .= "<br>&nbsp;&nbsp;&nbsp;-&nbsp;<a href='/users/";
+          $ret .= $remuser;
+          $ret .= "/friends' class=nav><?_ml link.friends _ml?></a>";
+          $ret .= "<br>&nbsp;-&nbsp;<a href='/userinfo.bml?user=";
+          $ret .= $remuser;
+          $ret .= "' class=nav><?_ml link.userinfo _ml?></a>";
+          $ret .= "<br>&nbsp;-&nbsp;<a href='/memories.bml?user=";
+          $ret .= $remuser;
+          $ret .= "' class=nav><?_ml link.memories _ml?></a>";
+          $ret .= "<br>&nbsp;-&nbsp;<a href='/logout.bml' class=nav>";
+          $ret .= "<?_ml link.logout _ml?></a>";
+          $ret .= "</td>\n";
+          $ret .= "</tr>\n";
+          $ret .= "</table><br>\n";
+         } else {
+          $ret .= "<table class=nav style='font-size: 16px'>\n";
+          $ret .= "<tr><td class=head>\n";
+          $ret .= "<a href=\"$LJ::SITEROOT/login.bml\" class=nav2><b class=nav2><?_ml link.login _ml?></b></a>";
+          $ret .= "</td></tr>\n";
+          $ret .= "</table><br>\n";
+         }
+         return $ret;
+        _code?>
+        <table class=nav>
+        <tr>
+        <td class=head>
+        <b><a href=/index.bml class=nav2><b class=nav2><?_ml link.home _ml?></b></a>
+        </td>
+        <tr>
+        <td>
+        &nbsp;-&nbsp;<a href=/update.bml?mode=full class=nav><?_ml link.update _ml?></a>
+        <br>&nbsp;&nbsp;-&nbsp;<a href=/update.bml?mode=full&rich=1 class=nav><?_ml link.richupdate _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=/privatemessages.bml class=nav><?_ml link.privatemessages _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=/asylum/ class=nav><?_ml link.communities _ml?></a>
+        <br>&nbsp;&nbsp;&nbsp;-&nbsp;<a href=/asylum/create.bml class=nav><?_ml link.createcomm _ml?></a>
+        <br>&nbsp;&nbsp;&nbsp;-&nbsp;<a href=/asylum/manage.bml class=nav><?_ml link.managecomm _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=/syn/ class=nav><?_ml link.syn _ml?></a>
+        </td>
+        </tr>
+        </table>
+        <br>
+        <table class=nav>
+          <tr>
+           <td class=head>
+             <b class=nav2>Find Users</b>
+           </td>
+          </tr>
+          <tr>
+           <td>
+            &nbsp;-&nbsp;<a href=/directory.bml class=nav><?_ml link.dirlocation _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=/interests.bml class=nav><?_ml link.dirinterest _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=/random.bml class=nav><?_ml link.random _ml?></a>
+          </td>
+         </tr>
+        </table>
+        <br>
+        <table class=nav>
+         <tr>
+           <td class=head>
+            <b class=nav2><?_ml needhelp _ml?></b>
+          </td>
+         </tr>
+         <tr>
+          <td>
+            &nbsp;-&nbsp;<a href=/lostinfo.bml class=nav><?_ml link.lostpassword _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=/support/faq.bml class=nav><?_ml link.faq _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=/support/ class=nav><?_ml link.support _ml?></a>
+          </td>
+         </tr>
+        </table>
+  </td>
+  <td valign=top>
+   %%BODY%%
+  </td>
+  <td width=120 valign=top>
+    <?_code
+     {
+      my $now = time();
+      unless ((defined $LJ::CACHE_STAT_ACCTS || defined $LJ::CACHE_STAT_ACCTS_ACTIVE) &&
+             (! defined $LJ::CACHE_STAT_ACCTS_TIME || $LJ::CACHE_STAT_ACCTS_TIME > $now-600)) {
+        my $db = LJ::get_db_reader();
+        $LJ::CACHE_STAT_ACCTS = $db->selectrow_array("SELECT statval FROM stats WHERE statcat='size' AND statkey='accounts'")+0;
+        $LJ::CACHE_STAT_ACCTS_ACTIVE = $db->selectrow_array("SELECT statval FROM stats WHERE statcat='size' AND statkey='accounts_active'")+0;
+        $LJ::CACHE_STAT_ACCTS_TIME = $now;
+       }
+       return unless $LJ::CACHE_STAT_ACCTS && $LJ::CACHE_STAT_ACCTS_ACTIVE;
+       return <<"END_BOX";
+        <table class=nav>
+         <tr>
+          <td class=head>
+           <b class=nav2>&nbsp;<a href="/stats.bml"><?_ml portal.ministats.title _ml?></a></b>
+          </td>
+         </tr>
+         <tr>
+          <td>
+           <table width="120">
+            <table>
+             <tr>
+              <td align="right"><strong><?_ml portal.ministats.total _ml?></strong>
+              </td>
+              <td align="right">$LJ::CACHE_STAT_ACCTS
+              </td>
+             </tr>
+             <tr>
+              <td align="right"><strong><?_ml portal.ministats.active _ml?></strong></td>
+              <td align="right">$LJ::CACHE_STAT_ACCTS_ACTIVE</td>
+             </tr>
+            </table>
+           </td>
+          </tr>
+         </table>
+END_BOX
+     }
+    _code?>
+    <?_code
+    {
+        return unless @LJ::MEMCACHE_SERVERS;
+
+        my $stat = LJ::MemCache::get("blob:ljcom_latestposts_stats");
+        return unless ref $stat eq 'ARRAY';
+
+        my $delta = $stat->[1] - $stat->[2];
+        return unless $delta;
+
+        my $rate_sec = $stat->[0] / $delta;
+
+        my $rate_min = $rate_sec * 60;
+        my $fmt_min = $rate_min > 10 ? "%.0f" : "%.2f";
+
+        my $rate_hour = $rate_min * 60;
+        my $fmt_hour = $rate_hour > 10 ? "%.0f" : "%.2f";
+
+        my $post_min  = sprintf($fmt_min, $rate_min);
+        my $post_hour = sprintf($fmt_hour, $rate_hour);
+
+       return <<"END_BOX";
+       <br>
+       <table class=nav>
+         <tr>
+           <td class=head>
+             <b>&nbsp;<a href="/stats.bml">$ML{'portal.ministats.post'}</a></b>
+           </td>
+         </tr>
+        <tr>
+          <td>
+            <table width="120">
+                <tr>
+                  <td align="right"><strong>$ML{'portal.ministats.post.hour'}</strong></td>
+                  <td align="right">$post_hour</td>
+                </tr>
+                <tr>
+                  <td align="right" style="white-space:nowrap"><strong>$ML{'portal.ministats.post.min'}</strong></td>
+                  <td align="right">$post_min</td>
+                </tr>
+                <tr>
+                  <td align="right" style="white-space: nowrap">
+                    <a href='/stats/latest.bml'><strong>$ML{'portal.ministats.post.latest'}</strong></a>
+                  </td>
+                  <td align="right">
+                    <a href='/stats/latest-rss.bml'><img src="<?imgprefix?>/xml.gif" width='36' height='14' alt='RSS version' align='right' border='0' /></a>
+                  </td>
+                </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+END_BOX
+}
+_code?>
+  <br>
+  <table class=nav style="font-size: 16px">
+         <tr>
+          <td class=head>
+           <a href=/paidaccounts/ class=nav2><b class=nav2><?_ml link.paidaccounts _ml?></b></a>
+          </td>
+         </tr>
+        </table>
+    <br>
+  <table class=nav>
+         <tr>
+          <td class=head>
+           <b class=nav2>Customize your Journal</b>
+          </td>
+         </tr>
+         <tr>
+          <td>
+        &nbsp;-&nbsp;<a href=/modify.bml class=nav><?_ml link.modify _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=/createstyle.bml class=nav><?_ml link.style _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=/editstyle.bml class=nav><?_ml link.editstyle _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=/customize/ class=nav><?_ml link.s2 _ml?></a>
+        <br>&nbsp;&nbsp;-&nbsp;<a href=/manage/links.bml class=nav><?_ml link.s2.links _ml?></a>
+          </tr>
+         </td>
+        </table>
+        <br>
+ <table class=nav>
+         <tr>
+          <td class=head>
+           <b class=nav2><?_ml editjournal _ml?></b>
+          </td>
+         </tr>
+         <tr>
+          <td>
+           &nbsp;-&nbsp;<a href=/editinfo.bml class=nav><?_ml link.editinfo _ml?></a>
+        <br>&nbsp;-&nbsp;<?_code LJ::MasterAccount->nav_link_html(class => "nav") _code?>
+        <br>&nbsp;-&nbsp;<a href=/friends/index.bml class=nav><?_ml link.editfriends _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=/editjournal.bml class=nav><?_ml link.oldentries _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=/manage/emailpost.bml class=nav><?_ml link.emailpost _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=/editpics.bml class=nav><?_ml link.pictures _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=/accountstatus.bml class=nav><?_ml link.journalstatus _ml?></a
+>
+        <br>&nbsp;-&nbsp;<a href=https://www.insanejournal.com/changepassword.bml class=nav><?_ml link.password _ml?></a>
+        <br>&nbsp;-&nbsp;<a href=/manage/siteopts.bml class=nav><?_ml link.siteopts _ml?></a>
+          </td>
+         </tr>
+        </table>
+        <br>
+        <table class=nav>
+         <tr>
+          <td class=head>
+            <a href=/developer/ class=nav2><b class=nav2><?_ml link.developer _ml?></b></a>
+          </td>
+         </tr>
+         <tr>
+          <td>
+            &nbsp;-&nbsp;<a href=/developer/styles.bml class=nav><?_ml link.stylesystem _ml?></a>
+            <br>&nbsp&nbsp;-&nbsp;<a href=/developer/views.bml class=nav><?_ml link.viewtypes _ml?></a>
+            <br>&nbsp&nbsp;-&nbsp;<a href=/developer/varlist.bml class=nav><?_ml link.variablelist _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=/developer/embedding.bml class=nav><?_ml link.embedding _ml?></a>
+            <br>&nbsp;-&nbsp;<a href=/developer/protocol.bml class=nav><?_ml link.protocol _ml?></a>
+            <br>&nbsp&nbsp;-&nbsp;<a href=/developer/modelist.bml class=nav><?_ml link.modelist _ml?></a>
+         </td>
+        </tr>
+       </table>
+  </td>
+ </tr>
+ <tr>
+  <td colspan=3 align=center>
+   Please read our <a href='/legal/coppa.bml'>COPPA</a>, <a href='/legal/tos.bml'>TOS</a>, and <a href='/legal/privacy.bml'>Privacy Policies</a>
+  </td>
+</table>
+
+</body>
+
+</html>
+<=PAGE

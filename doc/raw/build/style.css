@@ -1,0 +1,104 @@
+li { margin-top: 10px; }
+body {
+  font-family: Times, "Times New Roman", serif;
+  background: #ffffff;
+  color: #000000;
+  margin: 0; padding: 0;
+}
+/* IE hack, works around no child-selector bug */
+* html body {
+  margin: 15px;
+  m\argin: 15px;
+}
+body > * { margin: 15px; padding: auto; }
+body > div.navheader { margin: 0; padding: 0;}
+body > div.ijbanner { margin: 0; padding: 8px 15px; }
+
+div.ijbanner {
+  background: #ebe8da;
+  border-bottom: 2px solid #dbd5b7;
+}
+div.ijbanner img { border: 0; vertical-align: middle; }
+div.ijbanner .ijbanner-title { font-size: 1.4em; font-weight: bold; margin-left: 12px; }
+div.ijbanner a, div.ijbanner a:visited { color: #584f34; text-decoration: none; }
+
+a { color: #584f34; }
+a:visited { color: #7a6c43; }
+h1, h2, h3 { color: #000000; }
+
+a.linkhere, a.linkhere:visited {
+  color: black; text-decoration: none;
+  margin-right: 5px;
+}
+
+h2 a { color: black; }
+h3 a { color: black; }
+dt a { color: black; }
+
+dt { font-weight: bold; font-style: italic; margin-top: 7px; }
+dl { margin-left: 40px; }
+
+h2 {
+   border-top: 2px solid #dbd5b7;
+   border-left: 2px solid #dbd5b7;
+   padding: 3px;
+   background: #ebe8da;
+}
+h3 {
+   border-bottom: 2px dotted #584f34;
+   margin-bottom: 3px;
+}
+h3+p { margin-top: 4px; }
+
+p.toplink { font-size: 0.8em; }
+
+hr { display: none; }
+
+div.navheader
+{
+  width: 100%;
+  background-color: #dbd5b7;
+  color: #000;
+  border-top-style: solid;
+  border-top-width: 1px;
+}
+
+div.navfooter
+{
+  border-top: 1px solid #dbd5b7;
+}
+
+div.navheader a, div.navheader a:visited {
+  color: #584f34;
+}
+
+.question { font-weight: bold; }
+
+.toc dt { font-weight: normal; }
+.toc dt a { font-weight: bold; }
+
+.ulink { color: #584f34; }
+.ulink img { border: 0; }
+
+.informaltable table tr td {
+  padding-right: 5px;
+}
+
+.programlisting {
+  background-color: #edebd5;
+  padding-left: 15px;
+  border-left: 2px solid #584f34;
+}
+
+.screen { font-weight: bold; }
+
+.guibutton {
+  border: 1px solid #000;
+  padding-left: 2px;
+  padding-right: 2px;
+  background-color: #ebe8da;
+  color: #000;
+  font-weight: bold;
+  font-family: monospace;
+}
+.guilabel { font-family: monospace; }

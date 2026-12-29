@@ -1,0 +1,49 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html>
+<head>
+<script src="core.js"></script>
+<script src="dom.js"></script>
+<script src="image-region-select.js"></script>
+<script>
+
+var regsel;
+
+function onRegionChange (c) {
+    $("coords1").innerHTML = [c.x1, c.y1, c.x2, c.y2 ].join(", ");
+}
+
+function onRegionChanged (c) {
+    $("coords2").innerHTML = [c.x1, c.y1, c.x2, c.y2 ].join(", ");
+}
+
+DOM.addEventListener(window, "load", function () {
+   regsel = new ImageRegionSelect({
+       src: $("testImg"),  /* or just "testImg" */
+       onRegionChange:  onRegionChange,
+       onRegionChanged: onRegionChanged,
+       onClick: function (p) { $("coords3").innerHTML = [p.x, p.y].join(", "); }
+   });
+
+});
+
+</script>
+</head>
+<body>
+
+<div>
+ImageRegionSelect test page.
+
+<input type='button' value='reset' onclick='regsel.reset()' />
+<input type='button' value='disable' onclick='regsel.setEnabled(false)' />
+<input type='button' value='enable' onclick='regsel.setEnabled(true)' />
+</div>
+
+<div style='font-size: 8pt'>
+  <b>Live region:</b> <span id='coords1'></span> <b>Final region:</b> <span id='coords2'></span> <b>Clicked:</b> <span id='coords3'></span>
+</div>
+
+<img id='testImg' src='test.jpg' width=640 height=480 alt='peeps' />
+
+</body>
+</html>
+

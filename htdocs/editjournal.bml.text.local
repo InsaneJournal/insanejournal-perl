@@ -1,0 +1,37 @@
+;; -*- coding: utf-8 -*-
+.auth.poster|staleness=1
+.auth.poster=Poster:
+
+.btn.proceed|staleness=1
+.btn.proceed=Proceed...
+
+.certainday|staleness=1
+.certainday=Certain Day:
+
+.desc|staleness=1
+.desc=Please use the form below to find the entry you would like to edit.
+
+.in|staleness=1
+.in=In community:
+
+.recententries|staleness=1
+.recententries=most recent entries
+
+.recententry|staleness=1
+.recententry=Most recent entry
+
+.success.delete|staleness=1
+.success.delete=Journal entry was deleted.
+
+.success.deletespam|staleness=1
+.success.deletespam=Additionally, the entry was marked as spam.  Thank you for your report.
+
+.success.head|staleness=1
+.success.head=Success
+
+.title|staleness=1
+.title=Edit Journal Entries
+
+.viewwhat|staleness=1
+.viewwhat=View What Entries:
+

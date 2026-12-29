@@ -1,0 +1,48 @@
+.title=Keyring security
+
+.head=Security
+.intro=How this keyring is opened, and what protects it. Each line says what is set today and leads to where it is changed.
+
+.waysin.head=Ways in
+.password.head=Password
+.password.has=set.
+.password.none=none; this keyring is opened by a passkey or an external sign-in.
+.password.manage=Change or remove
+.password.set=Set one
+.passkeys.head=Passkeys
+.passkeys.count=[[count]] registered.
+.passkeys.manage=Manage
+.passkeys.add=Add one
+.oidc.head=External sign-in
+.oidc.none=none linked.
+.oidc.link=Link [[provider]]
+.oidc.unlink=(unlink)
+.provider.google=Google
+.provider.microsoft=Microsoft
+.provider.apple=Apple
+
+.passwordless.offer=This keyring can be opened without a password. If you would rather it had nothing to phish or guess, you can <a [[aopts]]>remove the password</a> and sign in with a passkey or an external sign-in only.
+.passwordless.is=This keyring has no password. Nothing about it can be phished or guessed; a passkey or an external sign-in is the only way in.
+
+.twofa.head=Second step
+.twofa.off=Two-factor authentication is off.
+.twofa.totp=Two-factor authentication is on, with an authenticator app.
+.twofa.email=Two-factor authentication is on, with emailed codes.
+.twofa.both=Two-factor authentication is on, with an authenticator app and emailed codes.
+.twofa.setup=Set it up
+.twofa.manage=Manage
+
+.back=<a [[aopts]]>Back to your keyring</a>.
+
+.error.unavailable.head=Keyrings are not available
+.error.unavailable.text=Keyring accounts are not enabled on this site right now.
+.error.needlogin.head=Please sign in
+.error.needlogin.text=<a [[aopts]]>Sign in to your keyring</a> first.
+.error.duplicate.head=Please sign in again
+.error.duplicate.text=Your browser sent more than one keyring cookie, so we could not tell which was yours and cleared them. You have also been signed out of your journal account. Please sign in again.
+
+.recovery.head=Recovery
+.recovery.has=A recovery phrase is set. If you lose every way of signing in, support will ask you for it.
+.recovery.none=No recovery phrase is set. Without one, support cannot confirm the keyring is yours if you lose every way of signing in.
+.recovery.set=Set one
+.recovery.reissue=Get a new one

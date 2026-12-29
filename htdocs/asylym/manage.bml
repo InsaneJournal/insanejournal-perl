@@ -1,0 +1,164 @@
+<?_code
+
+ use strict;
+ use vars qw(%GET %POST $title $body);
+
+ if ($LJ::SERVER_DOWN) {
+     $body = LJ::server_down_html();
+     return;
+ }
+
+ LJ::set_active_crumb('managecommunity');
+
+ $title = $ML{'.title'};
+ my $dbr = LJ::get_db_reader();
+
+ my $remote = LJ::get_remote();
+
+ unless ($remote) {
+    $body .= "<?needlogin?>";
+    return;
+ }
+
+ $body .= "<?h1 $ML{'.commlist.header'} h1?><?p $ML{'.commlist.text'} p?>";
+ $body .= "<div style='margin: 15px 0 15px 40px'>";
+
+ my %show;
+
+ # what communities does remote 
+ my $cids = LJ::load_rel_target($remote, 'A');
+ my %admin;
+ if ($cids) { foreach (@$cids) { $admin{$_} = $show{$_} = 1; } }
+
+ # keep track of what communities remote moderates
+ my $mods = LJ::load_rel_target($remote, 'M');
+ my %mods; 
+ my %modcount;
+ if ($mods) { foreach (@$mods) { $mods{$_} = $show{$_} = 1; } }
+
+ my %names = ();
+ my %pending = ();
+ if (%show) {
+    my $in = join(',', keys %show);
+    my $us = LJ::load_userids(keys %show);
+    my $sth = $dbr->prepare("SELECT userid, membership FROM community ".
+                            "WHERE userid IN ($in)");
+    $sth->execute;
+    my $udbr;
+    while (my ($uid, $membership) = $sth->fetchrow_array) {
+        my $cu = $us->{$uid};
+        next unless $cu && $cu->{statusvis} eq "V";
+        $names{$uid} = [ $cu->{user}, $cu->{name}, -1 ];
+        if ($mods{$uid}) {
+            $udbr = LJ::get_cluster_reader($cu);
+            my $sql = "SELECT COUNT(*) FROM modlog WHERE journalid=$uid";
+            $modcount{$uid} = $names{$uid}[2] = $udbr->selectrow_array($sql) || 0; 
+        }
+        if ($membership eq 'closed') {
+            my $ids = LJ::get_pending_members($uid) || [];
+            $pending{$uid} = scalar @$ids;
+        }
+    }
+ }
+
+ # deleted and expunged communities won't show up in this
+ if (%names) {
+    # Make up the first table row, linking to the other sort methods
+    my @snames;
+    $body .= "<table cellpadding='5'><tr style='text-align: left;'>";
+
+    if (!defined $GET{'sortby'} || $GET{'sortby'} eq 'username') {
+        $body .= "<th>$ML{'.commlist.username'}</th>";
+        @snames = sort { $names{$a}->[0] cmp $names{$b}->[0] } keys %names;
+    } else {
+        $body .= "<th><a href='".BML::self_link({'sortby' => 'username'}) . "'>$ML{'.commlist.username'}</a></th>";
+    }
+
+    if ($GET{'sortby'} eq 'title') {
+        $body .= "<th>$ML{'.commlist.title'}</th>";
+        @snames = sort { $names{$a}->[1] cmp $names{$b}->[1] } keys %names;
+    } else {
+        $body .= "<th><a href='".BML::self_link({'sortby' => 'title'}) . "'>$ML{'.commlist.title'}</a></th>";
+    }
+
+    $body .= "<th>$ML{'.commlist.actions'}</th>";
+
+    if ($GET{'sortby'} eq 'mod') {
+        $body .= "<th>$ML{'.commlist.moderation'}</th>";
+        @snames = sort { $names{$b}->[2] <=> $names{$a}->[2] } keys %names;
+    } elsif (defined $mods) {
+        $body .= "<th><a href='".BML::self_link({'sortby' => 'mod'}) . "'>$ML{'.commlist.moderation'}</a></th>";
+    }
+
+    foreach my $id (@snames) {
+        my $user = $names{$id}->[0];
+        my $name = $names{$id}->[1];
+        $body .= "<tr><td><?ljcomm $user ljcomm?></td><td>" . LJ::eall($name) . "</td><td>";
+        if ($admin{$id}) {
+            $body .= BML::ml('Actionlink', {
+                'link'=>"<a href='/editinfo.bml?authas=$user'>$ML{'.commlist.actinfo'}</a>"}) . "&nbsp;&nbsp;";
+            $body .= BML::ml('Actionlink', {
+                'link'=>"<a href='/asylum/settings.bml?comm=$user'>$ML{'.commlist.actsettings2'}</a>"}) . "&nbsp;&nbsp;";
+            my $pend = $pending{$id} ? BML::ml('.commlist.actpending', { num => $pending{$id},
+                                               aopts => "href=\"/asylum/pending.bml?comm=$user\"" }) : '';
+            $body .= BML::ml('Actionlink', {
+                'link'=>"<a href='/asylum/members.bml?comm=$user'>$ML{'.commlist.actmembers2'}</a>$pend"}) . "&nbsp;&nbsp;";
+        }
+        $body .= "</td><td align='center'>";
+        if ($mods{$id}) {
+            my $num = $modcount{$id} || "0"; # relying on this to be <b>-wrapped
+            $body .= "<a href='/asylum/moderate.bml?comm=$user'>$num</a>";
+        }
+        $body .= "</td></tr>";
+    }
+    $body .= "</table>";
+ } else {
+    $body .= "$ML{'.commlist.none'}";
+ }
+
+ $body .= "</div>";
+
+ # save any changes
+ if (LJ::did_post() && LJ::check_form_auth()) {
+     my $op = $POST{email};
+     $op = '' if $op && $op !~ /[N]/; # add D back in here when Digest goes live
+     LJ::set_userprop($remote, 'opt_communityjoinemail', $op);
+ }
+
+ # load up our userprop
+ LJ::load_user_props($remote, 'opt_communityjoinemail');
+ my $op = $remote->{opt_communityjoinemail};
+ $op ||= 'Y';
+
+ # form for setting email option
+ $body .= "<?h1 $ML{'.joinmail.title'} h1?>";
+ $body .= "<?p $ML{'.joinmail.body'} p?>";
+ $body .= "<form method='post' action='manage.bml'>";
+ $body .= LJ::form_auth();
+ $body .= "<div style='margin-left: 30px;'>";
+ $body .= LJ::html_check({ type => 'radio', name => 'email', id => 'email_all',
+                          value => '', selected => ($op eq 'Y') });
+ $body .= "<label for='email_all'>$ML{'.joinmail.email.all'}</label><br />";
+ if (0) {
+     # we don't do this right now, because the maintenance job to send email isn't
+     # ready for use on LJ.  this will be removed and the option enabled when that
+     # task is rewritten.  NOTE: add D up above in did_post() block.
+     $body .= LJ::html_check({ type => 'radio', name => 'email', id => 'email_digest',
+                              value => 'D', selected => ($op eq 'D') });
+     $body .= "<label for='email_digest'>$ML{'.joinmail.email.digest'}</label><br />";
+ }
+ $body .= LJ::html_check({ type => 'radio', name => 'email', id => 'email_none',
+                          value => 'N', selected => ($op eq 'N') });
+ $body .= "<label for='email_none'>$ML{'.joinmail.email.none'}</label><br />";
+ $body .= LJ::html_submit($ML{'.joinmail.save'});
+ $body .= "</form></div>";
+ $body .= "<?h1 $ML{'.create.header'} h1?>";
+ $body .= "<?p " . BML::ml('.create.text', {'link'=>'/asylum/create.bml'}) . " p?>";
+
+ return;
+
+_code?><?page
+title=><?_code return $title; _code?>
+body=><?_code return $body; _code?>
+page?>
+
