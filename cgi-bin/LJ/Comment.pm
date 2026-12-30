@@ -720,6 +720,22 @@ sub email_messageid {
     return "<" . join("-", "comment", $self->journal->id, $self->dtalkid) . "\@$LJ::DOMAIN>";
 }
 
+# The comment being replied to, as quoted in a notification to $targetu.
+# A notification is sent because the reply is visible to the recipient,
+# but the comment it answers can be screened again before the mail goes
+# out (or was never visible to them), so check it separately rather than
+# quoting text they can't read on the site.
+sub parent_text_for_email {
+    my ($self, $targetu, $format) = @_;
+    my $parent = $self->parent or return '';
+
+    return "(You can't view this comment.)"
+        unless $parent->visible_to($targetu);
+
+    return $format eq 'html' ? $parent->body_for_html_email($targetu)
+                             : $parent->body_for_text_email($targetu);
+}
+
 sub format_text_mail {
     my $self = shift;
     my $targetu = shift;
@@ -767,7 +783,8 @@ sub format_text_mail {
         }
     } else {
         if ($parent) {
-            my $pwho = $parent->poster ? $parent->poster->user : "somebody else";
+            my $pwho = $parent->poster && $parent->visible_to($targetu)
+                ? $parent->poster->user : "somebody else";
             $text .= "$who replied to a $LJ::SITENAMESHORT comment in which $pwho said:";
         } else {
             my $pwho = $entry->poster->user;
@@ -775,7 +792,7 @@ sub format_text_mail {
         }
     }
     $text .= "\n\n";
-    $text .= indent($parent ? $parent->body_for_text_email($targetu)
+    $text .= indent($parent ? $self->parent_text_for_email($targetu, 'text')
                             : $entry->event_for_text_email($targetu), ">") . "\n\n";
     $text .= (LJ::u_equals($targetu, $posteru) ? 'Your' : 'Their') . " reply was:\n\n";
     if (my $subj = $self->subject_for_text_email($targetu)) {
@@ -862,7 +879,9 @@ sub format_html_mail {
             " (<a href=\"$p_profile_url\">" . $entry->poster->{user} . "</a>)";
     } elsif ($parent) {
         my $threadu = $parent->poster;
-        if ($threadu && ! LJ::u_equals($threadu, $targetu)) {
+        if (! $parent->visible_to($targetu)) {
+            $pwho = 'somebody';
+        } elsif ($threadu && ! LJ::u_equals($threadu, $targetu)) {
             my $p_profile_url = $threadu->profile_url;
             $pwho = LJ::ehtml($threadu->{name}) .
                 " (<a href=\"$p_profile_url\">" . $threadu->{user} . "</a>)";
@@ -920,7 +939,7 @@ sub format_html_mail {
         $html .= "<table><tr valign='top'><td width='100%'>$intro</td></tr></table>\n";
     }
 
-    $html .= blockquote($parent ? $parent->body_for_html_email($targetu)
+    $html .= blockquote($parent ? $self->parent_text_for_email($targetu, 'html')
                                 : $entry->event_for_html_email($targetu));
 
     $html .= "\n\n" . (LJ::u_equals($targetu, $posteru) ? 'Your' : 'Their') . " reply was:\n\n";
@@ -964,6 +983,8 @@ sub format_html_mail {
         $html .= "If your mail client supports it, you can also reply here:\n";
         $html .= "<blockquote><form method='post' target='ljreply' action=\"$LJ::SITEROOT/talkpost_do.bml\">\n";
 
+        # the notice above already says replying unscreens it
+        $html .= LJ::html_hidden(confirm_unscreen => 1) if $self->is_screened;
         $html .= LJ::html_hidden
             ( usertype     =>  "user",
               parenttalkid =>  $self->jtalkid,
@@ -1007,9 +1028,11 @@ sub _format_template_mail {
     $t->param(encoding => $encoding);
 
     #   comment data
-    $t->param(parent_userpic     => ($parent->userpic) ? $parent->userpic->imgtag : '');
-    $t->param(parent_profile_url => $parent->poster->profile_url);
-    $t->param(parent_username    => $parent->poster->username);
+    unless ($self->parent && ! $self->parent->visible_to($targetu)) {
+        $t->param(parent_userpic     => ($parent->userpic) ? $parent->userpic->imgtag : '');
+        $t->param(parent_profile_url => $parent->poster->profile_url);
+        $t->param(parent_username    => $parent->poster->username);
+    }
     $t->param(poster_userpic     => ($self->userpic) ? $self->userpic->imgtag : '' );
     $t->param(poster_profile_url => $self->poster->profile_url);
     $t->param(poster_username    => $self->poster->username);
@@ -1022,7 +1045,8 @@ sub _format_template_mail {
     $t->param(delete_url    => $self->delete_url) if $self->user_can_delete($targetu);
     $t->param(want_form     => ($self->is_active || $can_unscreen));
     $t->param(form_action   => "$LJ::SITEROOT/talkpost_do.bml");
-    $t->param(hidden_fields => LJ::html_hidden
+    $t->param(hidden_fields => ($self->is_screened ? LJ::html_hidden(confirm_unscreen => 1) : '') .
+                               LJ::html_hidden
                                     ( usertype     =>  "user",
                                       parenttalkid =>  $self->jtalkid,
                                       itemid       =>  $entry->ditemid,
@@ -1059,7 +1083,9 @@ sub format_template_html_mail {
     $self->_format_template_mail($targetu, $t);
 
     # add specific for HTML params
-    $t->param(parent_text        => LJ::Talk::Post::blockquote($parent->body_for_html_email($targetu)));
+    my $parent_text = $self->parent ? $self->parent_text_for_email($targetu, 'html')
+                                    : $parent->body_for_html_email($targetu);
+    $t->param(parent_text        => LJ::Talk::Post::blockquote($parent_text));
     $t->param(poster_text        => LJ::Talk::Post::blockquote($self->body_for_html_email($targetu)));
 
     my $email_subject = $self->subject_for_html_email($targetu);
@@ -1082,7 +1108,8 @@ sub format_template_text_mail {
     $self->_format_template_mail($targetu, $t);
 
     # add specific for PLAIN-TEXT params
-    $t->param(parent_text        => $parent->body_for_text_email($targetu));
+    $t->param(parent_text        => $self->parent ? $self->parent_text_for_email($targetu, 'text')
+                                                  : $parent->body_for_text_email($targetu));
     $t->param(poster_text        => $self->body_for_text_email($targetu));
 
     my $email_subject = $self->subject_for_text_email($targetu);

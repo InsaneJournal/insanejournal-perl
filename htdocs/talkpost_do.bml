@@ -195,9 +195,11 @@ body<=
         my $dbcr = LJ::get_cluster_def_reader($journalu);
         return LJ::bad_input('No database connection present.  Please go back and try again.') unless $dbcr;
 
+        # the comment being replied to, so the form can warn when it's
+        # screened (0 when replying to the entry itself: no row, no warning)
         $sth = $dbcr->prepare("SELECT posterid, state FROM talk2 ".
                               "WHERE journalid=? AND jtalkid=?");
-        $sth->execute($journalu->{userid}, $POST{itemid}+0);
+        $sth->execute($journalu->{userid}, $POST{parenttalkid}+0);
         $parpost = $sth->fetchrow_hashref;
 
         $title = $ML{'.title.error'} unless $need_captcha;
@@ -205,11 +207,11 @@ body<=
         return LJ::Talk::talkform({ 'remote'      => $remote,
                                     'journalu'    => $journalu,
                                     'parpost'     => $parpost,
-                                    'replyto'     => $POST{replyto},
+                                    'replyto'     => $POST{replyto} || $POST{parenttalkid},
                                     'ditemid'     => $POST{itemid},
                                     'require_tos' => $require_tos,
                                     'do_captcha'  => $need_captcha,
-                                    'stylemine'   => $GET{'style'} eq "mine",
+                                    'stylemine'   => $POST{stylemine} || $GET{'style'} eq "mine",
                                     'errors'      => \@errors,
                                     'form'        => \%POST });
     }
@@ -230,6 +232,25 @@ body<=
     my $parent   = $init->{parent};
     my $comment  = $init->{comment};
     my $item     = $init->{item};
+
+    # Replying to a screened comment unscreens it, and anyone tracking the
+    # entry is mailed the reply with that comment quoted.  The full reply
+    # form, and the reply form in a "screened comment" notification, say
+    # so and carry confirm_unscreen; quick reply has no room for the
+    # warning, so send it to the full form once instead.
+    if ($parent->{state} eq 'S' && ! $POST{'confirm_unscreen'}) {
+        $title = $ML{'.title.error'};
+        return LJ::Talk::talkform({ 'remote'    => $remote,
+                                    'journalu'  => $journalu,
+                                    'parpost'   => { state => 'S' },
+                                    # the form in a notification email sends
+                                    # only parenttalkid
+                                    'replyto'   => $POST{replyto} || $POST{parenttalkid},
+                                    'ditemid'   => $POST{itemid},
+                                    'stylemine' => $POST{stylemine} || $GET{'style'} eq "mine",
+                                    'errors'    => [ $ML{'.error.confirm_unscreen'} ],
+                                    'form'      => \%POST });
+    }
 
     # check max comments
     return LJ::bad_input("Sorry, this entry already has the maximum number of comments allowed.")

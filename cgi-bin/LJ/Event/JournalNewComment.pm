@@ -313,6 +313,7 @@ sub matches_filter {
     my $watcher  = $subscr->owner;
     my $journalu = $self->event_journal;
     return 0 unless $comment->visible_to($watcher);
+    return 0 if $comment->is_deleted;
 
     # ban-based suppression, both directions, against all three parties
     # this comment can be attributed to -- see

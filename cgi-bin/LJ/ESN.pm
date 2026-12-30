@@ -289,6 +289,12 @@ sub work {
         $subsc->{_debug_headers} = $debug_headers;
     }
 
+    # The filter ran when the event was split into per-subscription jobs,
+    # and this job can run minutes later (retries back off up to 10
+    # minutes).  Ask again so that a comment screened or deleted in the
+    # meantime, or a ban added since, isn't mailed anyway.
+    return $job->completed unless $evt->matches_filter($subsc);
+
     # TODO: do inbox notification method here, first.
 
     # NEXT: do sub's ntypeid, unless it's inbox, then we're done.

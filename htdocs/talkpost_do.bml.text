@@ -12,6 +12,8 @@
 
 .error.blankmessage=Your message was blank.  Please type at least something in the message field.
 
+.error.confirm_unscreen=Your reply hasn't been posted yet. The comment you're replying to is screened, and replying will unscreen it and make it visible to everyone. Anyone tracking this entry will also be emailed your reply with that comment quoted. If that's what you want, post your reply again below.
+
 .error.confused_identity=You entered a username, but selected to post anonymously or as the currently logged in user.  Go back and decide which you really want to do.
 
 .error.deleted=Your journal has been deleted.  You can't post messages.

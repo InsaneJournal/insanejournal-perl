@@ -1460,6 +1460,12 @@ sub talkform {
                             "journal", $journalu->{'user'},
                             "stylemine", $opts->{stylemine});
 
+    # this form shows the "replying will unscreen it" notice above, so a
+    # submit from it has been warned; talkpost_do sends unwarned replies
+    # (quick reply) back here first
+    $ret .= LJ::html_hidden("confirm_unscreen", 1)
+        if $parpost && $parpost->{'state'} eq "S";
+
     # rate limiting challenge
     {
         my ($time, $secret) = LJ::get_secret();
@@ -2483,6 +2489,8 @@ sub format_html_mail {
         $html .= "If your mail client supports it, you can also reply here:\n";
         $html .= "<blockquote><form method='post' target='ljreply' action=\"$LJ::SITEROOT/talkpost_do.bml\">\n";
 
+        # the notice above already says replying unscreens it
+        $html .= LJ::html_hidden(confirm_unscreen => 1) if $comment->{state} eq 'S';
         $html .= LJ::html_hidden(
             usertype     =>  "user",
             parenttalkid =>  $comment->{talkid},
