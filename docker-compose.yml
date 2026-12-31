@@ -30,7 +30,7 @@ x-site: &site
 
 services:
   db:
-    image: mariadb:11.4
+    image: mariadb:13.1
     environment:
       MARIADB_DATABASE: livejournal
       MARIADB_USER: lj
