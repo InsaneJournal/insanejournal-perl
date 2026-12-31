@@ -75,8 +75,23 @@
                       ? "?authas=$u->{'user'}" : '';
     }
 
+    # The API only knows a visible journal's active pics, so owners,
+    # staff views and the inactive-pics view stay on the Perl code.
+    my $api_mode = LJ::APIClient->page_mode('allpics');
+    $api_mode = '' if $can_manage || $GET{inactive} || !$u->is_visible;
+
     # Pull keyword + comment metadata for every active pic.
-    my $info = LJ::get_userpic_info($u, {'load_comments' => 1, 'load_urls' => 1});
+    my $info;
+    $info = LJ::APIClient->userpic_info($u) if $api_mode eq 'on';
+    $info ||= LJ::get_userpic_info($u, {'load_comments' => 1, 'load_urls' => 1});
+
+    if ($api_mode eq 'compare' && $info) {
+        if (my $api_info = LJ::APIClient->userpic_info($u)) {
+            my @diffs = LJ::APIClient::diff_userpic_info($info, $api_info);
+            splice @diffs, 10 if @diffs > 10;
+            warn "allpics API compare for $u->{user}: " . join('; ', @diffs) . "\n" if @diffs;
+        }
+    }
 
     my %keywords;
     while (my ($kw, $pic) = each %{$info->{'kw'}}) {

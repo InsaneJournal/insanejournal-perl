@@ -57,6 +57,15 @@
     # controlled by $USERPIC_ROOT / $STATIC_URL, not this variable.
     # $CLOUDFRONT_DISTRIBUTION_ID = "EXXXXXXXXXXXXXXXXX";
 
+    # liveopenjournal API (optional). Pages listed in %API_PAGES get their
+    # data from it and fall back to the Perl code when it is slow or down;
+    # 'compare' renders from Perl and logs where the API disagrees.
+    # Use a private address, not the public site. See cgi-bin/LJ/APIClient.pm.
+    #$API_URL = "http://api.internal:3001";
+    #%API_PAGES = (allpics => 'compare');
+    #$API_TIMEOUT = 0.5;      # seconds per network step
+    #$API_RETRY_AFTER = 30;   # seconds to stop calling it after a failure
+
     # set this if you're running an FTP server that mirrors your htdocs/files
     #$FTPPREFIX = "ftp://ftp.$DOMAIN";
 
