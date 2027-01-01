@@ -16,7 +16,7 @@
 # A site with private code (payments, local pages) builds its own image
 # FROM this one and copies its files over /home/lj; see docs/docker.md.
 
-FROM ubuntu:24.04 AS base
+FROM ubuntu:26.04 AS base
 
 ENV DEBIAN_FRONTEND=noninteractive
 
